@@ -364,14 +364,25 @@ export default class BlogAdminPage {
 			}
 		}
 
-		const html = tiptap.getHTML();
-		if (urls.some((url) => html.includes(url))) {
-			// Keep the FormControl in sync before the save button can read it.
+		let html = tiptap.getHTML();
+		const missing = urls.filter((url) => !html.includes(url));
+		if (missing.length) {
+			const images = missing.map((url) => `<p><img src="${this.escapeAttribute(url)}" alt=""></p>`).join('');
+			html = `${this.contentControl.value}${images}`;
+			editor.setValue(html);
+		}
+
+		if (urls.every((url) => html.includes(url))) {
+			// Explicitly sync the serialized HTML before Save reads the form value.
 			this.contentControl.setValue(html);
 			this.error.set('');
 		} else {
 			this.error.set(this.i18n.t('blog.error'));
 		}
+	}
+
+	private escapeAttribute(value: string): string {
+		return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 	}
 
 	remove(article: BlogArticle): void {
