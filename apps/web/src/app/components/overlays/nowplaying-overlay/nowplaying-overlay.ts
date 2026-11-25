@@ -15,10 +15,14 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { DomSanitizer } from '@angular/platform-browser';
+import { MediaService } from '@api/media.service';
 import { MusicService } from '@api/music.service';
 import { WidgetConfigService } from '@api/widgets.service';
 import { TuiMedia } from '@taiga-ui/cdk';
 import { catchError, of, switchMap, timer } from 'rxjs';
+
+interface PlayerInfo { playerState?: number; currentTime?: number; duration?: number }
+interface PlayerMessage { event?: string; info?: number | PlayerInfo }
 
 @Component({
 	selector: 'app-nowplaying-overlay',
@@ -28,6 +32,7 @@ import { catchError, of, switchMap, timer } from 'rxjs';
 })
 export class NowPlayingOverlay {
 	private readonly music = inject(MusicService);
+	private readonly mediaService = inject(MediaService);
 	private readonly configService = inject(WidgetConfigService);
 	private readonly sanitizer = inject(DomSanitizer);
 	private readonly destroyRef = inject(DestroyRef);
@@ -35,6 +40,7 @@ export class NowPlayingOverlay {
 	private gestureTimer: ReturnType<typeof setTimeout> | null = null;
 	private advancing = false;
 	private queue: string[] = [];
+	private completedTracks = this.loadCompletedTracks();
 
 	@ViewChild('player')
 	private player?: ElementRef<HTMLIFrameElement>;
@@ -66,7 +72,10 @@ export class NowPlayingOverlay {
 			.sort((left, right) => Date.parse(left.lastAddedAt) - Date.parse(right.lastAddedAt));
 	});
 
-	readonly currentId = signal<string | null>(this.storedCurrentId());
+	private readonly restoredPlayback = this.storedPlayback();
+	private restoredPositionApplied = false;
+	private videoSeekApplied = false;
+	readonly currentId = signal<string | null>(this.restoredPlayback.id);
 	readonly serverCurrent = signal<Track | null>(null);
 	private serverCurrentApplied = false;
 	readonly reloadKey = signal(0);
@@ -80,9 +89,13 @@ export class NowPlayingOverlay {
 	readonly playbackStarted = signal(false);
 	readonly needsGesture = signal(false);
 	readonly paused = signal(false);
-	readonly mediaCurrentTime = signal(0);
+	readonly mediaCurrentTime = signal(this.restoredPlayback.time);
 	readonly mediaDuration = signal(0);
 	readonly videoError = signal(false);
+	readonly activeAudioUrl = signal('');
+	readonly searchingAudio = signal(false);
+	private audioFallbacks: string[] = [];
+	private audioFallbackIndex = -1;
 	readonly thumbnailUrl = computed(() => {
 		const videoId = this.currentId();
 
@@ -145,32 +158,46 @@ export class NowPlayingOverlay {
 			});
 
 		effect(() => {
+			const state = this.state();
 			const track = this.serverCurrent();
-			const ids = this.playlist().map((item) => item.videoId);
+			if (!state || this.serverCurrentApplied) return;
 
-			if (!this.serverCurrentApplied && track && ids.includes(track.videoId)) {
-				this.serverCurrentApplied = true;
+			this.serverCurrentApplied = true;
+			const current = track && this.playlist().find((item) => item.videoId === track.videoId);
+			if (current && !this.completedTracks.has(this.completedTrackKey(current))) {
 				this.finished.set(false);
 				this.currentId.set(track.videoId);
 			}
 		});
 
 		effect(() => {
-			const playlist = this.playlist();
-			const ids = playlist.map((track) => track.videoId);
+			const state = this.state();
+			if (!state) return;
 
-			if (!ids.length) {
+			const playlist = this.playlist();
+			const ids = playlist
+				.filter((track) => !this.completedTracks.has(this.completedTrackKey(track)))
+				.map((track) => track.videoId);
+
+			if (!playlist.length) {
 				this.queue = [];
 				this.currentId.set(null);
-				this.finished.set(false);
-
 				return;
 			}
 
 			let added: string[] = [];
-
 			if (!this.queue.length) {
 				this.queue = [...ids];
+				if (!ids.length) {
+					this.currentId.set(null);
+					this.finished.set(true);
+					return;
+				}
+				if (this.finished()) {
+					this.finished.set(false);
+					this.currentId.set(ids[0]);
+					return;
+				}
 			} else {
 				const current = this.currentId();
 				const existing = this.queue.filter((id) => ids.includes(id));
@@ -178,32 +205,42 @@ export class NowPlayingOverlay {
 				const index = current ? existing.indexOf(current) : -1;
 
 				if (added.length) {
-					if (index >= 0) {
-						existing.splice(index + 1, 0, ...added);
-					} else {
-						existing.push(...added);
-					}
+					if (index >= 0) existing.splice(index + 1, 0, ...added);
+					else existing.push(...added);
 				}
-
 				this.queue = existing;
 			}
 
-			if (!this.currentId() || !this.queue.includes(this.currentId() ?? '')) {
+			if (this.finished()) {
 				if (added.length) {
 					this.finished.set(false);
 					this.currentId.set(added[added.length - 1]);
 				}
+				return;
+			}
+
+			if (!this.currentId() || !this.queue.includes(this.currentId() ?? '')) {
+				const nextId = added.length ? added[added.length - 1] : this.queue[0];
+				if (nextId) this.currentId.set(nextId);
 			}
 		});
 
 		effect(() => {
 			const videoId = this.currentId();
 			this.reloadKey();
-			this.persistCurrent(videoId);
+			const restorePosition = !this.restoredPositionApplied && videoId === this.restoredPlayback.id;
+			this.restoredPositionApplied = true;
+			this.mediaCurrentTime.set(restorePosition ? this.restoredPlayback.time : 0);
+			this.videoSeekApplied = false;
+			this.persistCurrent(videoId, restorePosition ? this.restoredPlayback.time : 0);
 			this.music.setCurrent(videoId).subscribe({ error: () => undefined });
 			this.thumbnailFailed.set(false);
+			this.videoError.set(false);
+			this.activeAudioUrl.set('');
+			this.searchingAudio.set(false);
+			this.audioFallbacks = [];
+			this.audioFallbackIndex = -1;
 			this.playbackStarted.set(false);
-			this.mediaCurrentTime.set(0);
 			this.needsGesture.set(false);
 			this.clearEndTimer();
 			this.clearGestureTimer();
@@ -241,10 +278,10 @@ export class NowPlayingOverlay {
 			this.applyPlayerState(typeof payload.info === 'number' ? payload.info : undefined);
 		}
 
-		if (payload?.event === 'infoDelivery') {
-			this.applyPlayerState(
-				typeof payload.info === 'object' ? payload.info.playerState : undefined,
-			);
+		if (payload?.event === 'infoDelivery' && typeof payload.info === 'object') {
+			this.applyPlayerState(payload.info.playerState);
+			if (typeof payload.info.currentTime === 'number') this.onMediaTime(payload.info.currentTime);
+			if (typeof payload.info.duration === 'number') this.mediaDuration.set(payload.info.duration);
 		}
 
 		if (payload?.event === 'onError') {
@@ -258,6 +295,26 @@ export class NowPlayingOverlay {
 		this.listenToPlayer(frame);
 		setTimeout(() => this.listenToPlayer(frame), 1000);
 		setTimeout(() => this.listenToPlayer(frame), 3000);
+		const resumeVideo = (): void => {
+			if (
+				this.currentId() !== this.restoredPlayback.id ||
+				this.videoSeekApplied ||
+				this.restoredPlayback.time < 1
+			) {
+				return;
+			}
+			this.videoSeekApplied = true;
+			frame.contentWindow?.postMessage(
+				JSON.stringify({
+					event: 'command',
+					func: 'seekTo',
+					args: [this.restoredPlayback.time, true],
+				}),
+				'*',
+			);
+		};
+		setTimeout(resumeVideo, 1000);
+		setTimeout(resumeVideo, 3000);
 
 		for (const func of ['playVideo', 'unMute']) {
 			frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*');
@@ -335,6 +392,11 @@ export class NowPlayingOverlay {
 	}
 
 	handleVideoError(): void {
+		if (this.currentKind() === 'audio') {
+			this.recoverAudio();
+			return;
+		}
+
 		this.clearEndTimer();
 		this.clearGestureTimer();
 		this.videoError.set(true);
@@ -349,6 +411,44 @@ export class NowPlayingOverlay {
 		}, 1500);
 	}
 
+	private recoverAudio(): void {
+		const track = this.current();
+		if (!track || this.searchingAudio()) return;
+
+		this.clearEndTimer();
+		this.clearGestureTimer();
+		this.playbackStarted.set(false);
+		this.paused.set(true);
+		if (this.audioFallbackIndex + 1 < this.audioFallbacks.length) {
+			this.audioFallbackIndex += 1;
+			this.activeAudioUrl.set(this.mediaService.playUrl(this.audioFallbacks[this.audioFallbackIndex]));
+			return;
+		}
+		if (this.audioFallbacks.length) {
+			this.nextTrack();
+			return;
+		}
+
+		this.searchingAudio.set(true);
+		this.music.searchAudio(track.title, track.author, track.url).subscribe({
+			next: ({ sources }) => {
+				this.searchingAudio.set(false);
+				this.audioFallbacks = sources.map((source) => source.url);
+				this.audioFallbackIndex = 0;
+				if (this.audioFallbacks.length) {
+					this.activeAudioUrl.set(this.mediaService.playUrl(this.audioFallbacks[0]));
+				} else {
+					this.nextTrack();
+				}
+			},
+			error: () => {
+				if (this.currentId() !== track.videoId) return;
+				this.searchingAudio.set(false);
+				this.nextTrack();
+			},
+		});
+	}
+
 	skipTrack(): void {
 		this.clearEndTimer();
 		this.nextTrack(true);
@@ -360,6 +460,7 @@ export class NowPlayingOverlay {
 		}
 
 		this.advancing = true;
+		this.rememberCompletedTrack(this.currentId() ?? '');
 		const index = this.queue.indexOf(this.currentId() ?? '');
 		const next = index >= 0 ? this.queue[index + 1] : undefined;
 
@@ -466,33 +567,55 @@ export class NowPlayingOverlay {
 		);
 	}
 
-	private storedCurrentId(): string | null {
+	private completedTrackKey(track: Track): string {
+		return `${track.videoId}|${track.lastAddedAt}`;
+	}
+
+	private loadCompletedTracks(): Set<string> {
 		try {
-			const raw = localStorage.getItem('nsh.nowplaying.current');
-
-			if (!raw) {
-				return null;
-			}
-
-			const saved = JSON.parse(raw) as { id?: string; at?: number };
-			if (!saved.id || !saved.at || Date.now() - saved.at > 15000) {
-				localStorage.removeItem('nsh.nowplaying.current');
-
-				return null;
-			}
-
-			return saved.id;
+			const raw = localStorage.getItem('nsh.nowplaying.completed');
+			const values: unknown = raw ? JSON.parse(raw) : [];
+			return new Set(Array.isArray(values) ? values.filter((value): value is string => typeof value === 'string') : []);
 		} catch {
-			return null;
+			return new Set();
 		}
 	}
 
-	private persistCurrent(videoId: string | null): void {
+	private rememberCompletedTrack(videoId: string): void {
+		const track = this.playlist().find((item) => item.videoId === videoId);
+		if (!track) return;
+
+		this.completedTracks.add(this.completedTrackKey(track));
+		try {
+			localStorage.setItem('nsh.nowplaying.completed', JSON.stringify([...this.completedTracks].slice(-1000)));
+		} catch {
+			// storage may be unavailable
+		}
+	}
+
+	private storedPlayback(): { id: string | null; time: number } {
+		try {
+			const raw = localStorage.getItem('nsh.nowplaying.current');
+			if (!raw) return { id: null, time: 0 };
+
+			const saved = JSON.parse(raw) as { id?: string; at?: number; time?: number };
+			if (!saved.id || !saved.at || Date.now() - saved.at > 6 * 60 * 60 * 1000) {
+				localStorage.removeItem('nsh.nowplaying.current');
+				return { id: null, time: 0 };
+			}
+
+			return { id: saved.id, time: Math.max(0, Number(saved.time) || 0) };
+		} catch {
+			return { id: null, time: 0 };
+		}
+	}
+
+	private persistCurrent(videoId: string | null, time = this.mediaCurrentTime()): void {
 		try {
 			if (videoId) {
 				localStorage.setItem(
 					'nsh.nowplaying.current',
-					JSON.stringify({ id: videoId, at: Date.now() }),
+					JSON.stringify({ id: videoId, at: Date.now(), time }),
 				);
 			} else {
 				localStorage.removeItem('nsh.nowplaying.current');
@@ -504,9 +627,9 @@ export class NowPlayingOverlay {
 
 	private parseMessage(
 		data: unknown,
-	): { event?: string; info?: number | { playerState?: number } } | null {
+	): { event?: string; info?: number | { playerState?: number; currentTime?: number; duration?: number } } | null {
 		if (typeof data === 'object' && data !== null) {
-			return data as { event?: string; info?: number | { playerState?: number } };
+			return data as PlayerMessage;
 		}
 
 		if (typeof data !== 'string') {
@@ -514,7 +637,7 @@ export class NowPlayingOverlay {
 		}
 
 		try {
-			return JSON.parse(data) as { event?: string; info?: number | { playerState?: number } };
+			return JSON.parse(data) as PlayerMessage;
 		} catch {
 			return null;
 		}

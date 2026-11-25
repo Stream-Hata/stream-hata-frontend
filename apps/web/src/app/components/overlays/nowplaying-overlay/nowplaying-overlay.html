@@ -7,7 +7,7 @@
           class="nowplaying-media nowplaying-media-audio"
           autoplay
           #media
-          [src]="track.url"
+          [src]="activeAudioUrl() || track.url"
           [currentTime]="mediaCurrentTime()"
           (currentTimeChange)="onMediaTime($event)"
           (playing)="onMediaPlaying()"
@@ -56,7 +56,10 @@
         } @else if (!showVideo() || videoError()) {
           <span class="nowplaying-cover nowplaying-cover-empty" aria-hidden="true">♪</span>
         }
-        @if (videoError()) {
+        @if (searchingAudio()) {
+          <span class="nowplaying-error">Ищу рабочую аудиоссылку…</span>
+        }
+        @if (videoError() && track.kind !== 'audio') {
           <span class="nowplaying-error">Видео недоступно встраиванию</span>
         }
         @if (needsGesture()) {

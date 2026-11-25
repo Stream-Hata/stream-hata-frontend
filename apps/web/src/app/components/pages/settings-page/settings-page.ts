@@ -33,6 +33,7 @@ import { WelcomeService } from '@api/welcome.service';
 import { decryptRecovery, encryptRecovery } from '@shared/crypto/recovery';
 import { contrastRatio } from '@shared/helpers/color';
 import { signalControl } from '@shared/helpers/form-control';
+import { openOAuthInSystemBrowser } from '@shared/helpers/open-oauth-in-system-browser';
 import {
 	TuiButton,
 	TuiDialog,
@@ -724,7 +725,7 @@ export default class SettingsPage {
 	connectDonationAlerts(): void {
 		this.donationError.set('');
 		this.donationsService.getDonationAlertsAuthUrl().subscribe({
-			next: ({ url }) => location.assign(url),
+			next: ({ url }) => openOAuthInSystemBrowser(url),
 			error: (response) =>
 				this.donationError.set(response.error?.error ?? 'DonationAlerts не настроен'),
 		});

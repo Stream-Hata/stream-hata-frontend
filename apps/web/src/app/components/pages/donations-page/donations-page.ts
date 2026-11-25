@@ -3,6 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { DonationsService } from '@api/donations.service';
+import { openOAuthInSystemBrowser } from '@shared/helpers/open-oauth-in-system-browser';
 import {
 	TuiTable,
 	TuiTableTbody,
@@ -74,7 +75,7 @@ export default class DonationsPage {
 	connectDonationAlerts(): void {
 		this.authError.set('');
 		this.service.getDonationAlertsAuthUrl().subscribe({
-			next: ({ url }) => location.assign(url),
+			next: ({ url }) => openOAuthInSystemBrowser(url),
 			error: (response) => this.authError.set(response.error?.error ?? 'DonationAlerts не настроен'),
 		});
 	}

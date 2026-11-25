@@ -13,6 +13,12 @@ import { TuiButton, TuiInput, TuiTextfield } from '@taiga-ui/core';
 import { provideTuiEditor, TuiEditor, TuiEditorTool } from '@taiga-ui/editor';
 import { catchError, forkJoin, of } from 'rxjs';
 
+interface BlogEditorNode {
+	type: string;
+	attrs?: Record<string, string>;
+	content?: BlogEditorNode[];
+}
+
 const EDITOR_TOOLS: readonly TuiEditorToolType[] = [
 	TuiEditorTool.Bold,
 	TuiEditorTool.Italic,
@@ -275,7 +281,7 @@ export default class BlogAdminPage {
 					return;
 				}
 
-				this.insertUploadedContent(`<p><img src="${result.url}" alt="" /></p>`);
+				this.insertUploadedContent({ type: 'paragraph', content: [{ type: 'image', attrs: { src: result.url, alt: '' } }] });
 			});
 	}
 
@@ -307,24 +313,26 @@ export default class BlogAdminPage {
 					return;
 				}
 
-				const rows: string[] = [];
+				const rows: BlogEditorNode[] = [];
 				for (let index = 0; index < uploads.length; index += 2) {
-					const cells = uploads
-						.slice(index, index + 2)
-						.map(({ url }) => `<td><p><img src="${url}" alt="Screenshot" /></p></td>`)
-						.join('');
-					rows.push(`<tr>${cells}</tr>`);
+					const cells = uploads.slice(index, index + 2).map(({ url }) => ({
+						type: 'tableCell',
+						content: [{
+							type: 'paragraph',
+							content: [{ type: 'image', attrs: { src: url, alt: 'Screenshot' } }],
+						}],
+					}));
+					rows.push({ type: 'tableRow', content: cells });
 				}
-				this.insertUploadedContent(`<table><tbody>${rows.join('')}</tbody></table><p></p>`);
+				this.insertUploadedContent([{ type: 'table', content: rows }, { type: 'paragraph' }]);
 			});
 	}
 
-	private insertUploadedContent(content: string): void {
+	private insertUploadedContent(content: BlogEditorNode | BlogEditorNode[]): void {
 		const editor = this.articleEditor()?.editorService;
 		const tiptap = editor?.getOriginTiptapEditor();
 		if (!editor || !tiptap) {
-			const current = this.contentControl.value;
-			this.contentControl.setValue(`${current}${current ? '\n' : ''}${content}`);
+			this.error.set(this.i18n.t('blog.error'));
 			return;
 		}
 
