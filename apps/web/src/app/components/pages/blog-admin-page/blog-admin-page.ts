@@ -13,12 +13,6 @@ import { TuiButton, TuiInput, TuiTextfield } from '@taiga-ui/core';
 import { provideTuiEditor, TuiEditor, TuiEditorTool } from '@taiga-ui/editor';
 import { catchError, forkJoin, of } from 'rxjs';
 
-interface BlogEditorNode {
-	type: string;
-	attrs?: Record<string, string>;
-	content?: BlogEditorNode[];
-}
-
 const EDITOR_TOOLS: readonly TuiEditorToolType[] = [
 	TuiEditorTool.Bold,
 	TuiEditorTool.Italic,
@@ -333,8 +327,7 @@ export default class BlogAdminPage {
 			});
 		}
 
-		// Taiga's image extension uses its own command to insert an editable image node.
-		editor.setImage(url);
+		this.insertImageNodes([url]);
 	}
 
 	private insertUploadedImages(urls: string[]): void {
@@ -353,8 +346,31 @@ export default class BlogAdminPage {
 			});
 		}
 
+		this.insertImageNodes(urls);
+	}
+
+	private insertImageNodes(urls: string[]): void {
+		const editor = this.articleEditor()?.editorService;
+		const tiptap = editor?.getOriginTiptapEditor();
+		if (!editor || !tiptap) {
+			this.error.set(this.i18n.t('blog.error'));
+			return;
+		}
+
 		for (const url of urls) {
 			editor.setImage(url);
+			if (!tiptap.getHTML().includes(url)) {
+				tiptap.chain().focus().insertContent({ type: 'image', attrs: { src: url, alt: '' } }).run();
+			}
+		}
+
+		const html = tiptap.getHTML();
+		if (urls.some((url) => html.includes(url))) {
+			// Keep the FormControl in sync before the save button can read it.
+			this.contentControl.setValue(html);
+			this.error.set('');
+		} else {
+			this.error.set(this.i18n.t('blog.error'));
 		}
 	}
 

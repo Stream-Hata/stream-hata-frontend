@@ -568,14 +568,33 @@ export class NowPlayingOverlay {
 	}
 
 	private completedTrackKey(track: Track): string {
-		return `${track.videoId}|${track.lastAddedAt}`;
+		const day = new Date(track.lastAddedAt).toLocaleDateString('en-CA');
+		return `${day}|${track.videoId}`;
 	}
 
 	private loadCompletedTracks(): Set<string> {
 		try {
 			const raw = localStorage.getItem('nsh.nowplaying.completed');
 			const values: unknown = raw ? JSON.parse(raw) : [];
-			return new Set(Array.isArray(values) ? values.filter((value): value is string => typeof value === 'string') : []);
+			const completed = new Set<string>();
+			if (Array.isArray(values)) {
+				for (const value of values) {
+					if (typeof value !== 'string') continue;
+					const [first, ...rest] = value.split('|');
+					if (/^\d{4}-\d{2}-\d{2}$/.test(first) && rest.length) {
+						completed.add(value);
+						continue;
+					}
+					const addedAt = rest.join('|');
+					const timestamp = Date.parse(addedAt);
+					if (first && Number.isFinite(timestamp)) {
+						completed.add(`${new Date(timestamp).toLocaleDateString('en-CA')}|${first}`);
+					} else if (first && addedAt) {
+						completed.add(value);
+					}
+				}
+			}
+			return completed;
 		} catch {
 			return new Set();
 		}
