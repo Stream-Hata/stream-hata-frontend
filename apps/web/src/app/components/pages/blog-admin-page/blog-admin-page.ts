@@ -1,7 +1,7 @@
+import type { Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import type { BlogArticle, BlogStatus } from '@api/blog.service';
 import type { TuiEditorToolType } from '@taiga-ui/editor';
 import { DatePipe } from '@angular/common';
-import { Component, computed, DestroyRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -28,7 +28,6 @@ const EDITOR_TOOLS: readonly TuiEditorToolType[] = [
 	TuiEditorTool.Color,
 	TuiEditorTool.Hilite,
 	TuiEditorTool.HR,
-	TuiEditorTool.Img,
 	TuiEditorTool.Attach,
 	TuiEditorTool.Table,
 	TuiEditorTool.CellColor,
@@ -64,8 +63,10 @@ export default class BlogAdminPage {
 	readonly role = inject(RoleService);
 	readonly tools = EDITOR_TOOLS;
 	readonly articleEditor = viewChild(TuiEditor);
+	readonly editorHost = viewChild<ElementRef<HTMLElement>>('editorHost');
 	private readonly blog = inject(BlogService);
 	private readonly destroyRef = inject(DestroyRef);
+	private toolbarHintObserver?: MutationObserver;
 
 	readonly items = signal<BlogArticle[]>([]);
 	readonly loading = signal(true);
@@ -98,6 +99,7 @@ export default class BlogAdminPage {
 
 	constructor() {
 		this.load();
+		this.destroyRef.onDestroy(() => this.toolbarHintObserver?.disconnect());
 	}
 
 	load(): void {
@@ -124,6 +126,7 @@ export default class BlogAdminPage {
 	}
 
 	newArticle(): void {
+		setTimeout(() => this.installToolbarHints(), 50);
 		this.creating.set(true);
 		this.editing.set(null);
 		this.draftStatus.set('draft');
@@ -160,6 +163,7 @@ export default class BlogAdminPage {
 				this.contentControl.setValue(full.content ?? '');
 				this.error.set('');
 				this.saved.set('');
+				setTimeout(() => this.installToolbarHints(), 50);
 				window.scrollTo({ top: 0, behavior: 'smooth' });
 			});
 	}
@@ -244,41 +248,6 @@ export default class BlogAdminPage {
 			});
 	}
 
-	pickArticleImage(input: HTMLInputElement): void {
-		this.articleEditor()?.editorService.takeSelectionSnapshot();
-		input.click();
-	}
-
-	insertImage(event: Event): void {
-		const input = event.target as HTMLInputElement;
-		const file = input.files?.[0];
-
-		input.value = '';
-
-		if (!file) {
-			return;
-		}
-
-		this.uploading.set(true);
-		this.error.set('');
-		this.blog
-			.upload(file)
-			.pipe(
-				catchError(() => of(null)),
-				takeUntilDestroyed(this.destroyRef),
-			)
-			.subscribe((result) => {
-				this.uploading.set(false);
-				if (!result) {
-					this.error.set(this.i18n.t('blog.error'));
-
-					return;
-				}
-
-				this.insertUploadedImage(result.url);
-			});
-	}
-
 	pickScreenshots(input: HTMLInputElement): void {
 		this.articleEditor()?.editorService.takeSelectionSnapshot();
 		input.click();
@@ -307,11 +276,11 @@ export default class BlogAdminPage {
 					return;
 				}
 
-				this.insertUploadedImages(uploads.map(({ url }) => url));
+				this.insertScreenshotGallery(uploads.map(({ url }) => url));
 			});
 	}
 
-	private insertUploadedImage(url: string): void {
+	private insertScreenshotGallery(urls: string[]): void {
 		const editor = this.articleEditor()?.editorService;
 		const tiptap = editor?.getOriginTiptapEditor();
 		if (!editor || !tiptap) {
@@ -327,58 +296,83 @@ export default class BlogAdminPage {
 			});
 		}
 
-		this.insertImageNodes([url]);
-	}
-
-	private insertUploadedImages(urls: string[]): void {
-		const editor = this.articleEditor()?.editorService;
-		const tiptap = editor?.getOriginTiptapEditor();
-		if (!editor || !tiptap) {
-			this.error.set(this.i18n.t('blog.error'));
-			return;
-		}
-
-		const selection = editor.getSelectionSnapshot();
-		if (selection) {
-			tiptap.commands.setTextSelection({
-				from: Math.min(selection.anchor, selection.head),
-				to: Math.max(selection.anchor, selection.head),
-			});
-		}
-
-		this.insertImageNodes(urls);
-	}
-
-	private insertImageNodes(urls: string[]): void {
-		const editor = this.articleEditor()?.editorService;
-		const tiptap = editor?.getOriginTiptapEditor();
-		if (!editor || !tiptap) {
-			this.error.set(this.i18n.t('blog.error'));
-			return;
-		}
-
-		for (const url of urls) {
-			editor.setImage(url);
-			if (!tiptap.getHTML().includes(url)) {
-				tiptap.chain().focus().insertContent({ type: 'image', attrs: { src: url, alt: '' } }).run();
-			}
-		}
+		const slides = urls.map((url) => `<img src="${this.escapeAttribute(url)}" alt="Screenshot">`).join('');
+		const gallery = `<div class="blog-screenshots-slider">${slides}</div>`;
+		tiptap.chain().focus().insertContent(gallery).run();
 
 		let html = tiptap.getHTML();
-		const missing = urls.filter((url) => !html.includes(url));
-		if (missing.length) {
-			const images = missing.map((url) => `<p><img src="${this.escapeAttribute(url)}" alt=""></p>`).join('');
-			html = `${this.contentControl.value}${images}`;
+		if (!html.includes('blog-screenshots-slider') || !urls.every((url) => html.includes(url))) {
+			html = `${this.contentControl.value}${gallery}`;
 			editor.setValue(html);
 		}
+		this.contentControl.setValue(html);
+		this.error.set('');
+	}
 
-		if (urls.every((url) => html.includes(url))) {
-			// Explicitly sync the serialized HTML before Save reads the form value.
-			this.contentControl.setValue(html);
-			this.error.set('');
-		} else {
-			this.error.set(this.i18n.t('blog.error'));
-		}
+	private installToolbarHints(): void {
+		const host = this.editorHost()?.nativeElement;
+		if (!host) return;
+		const applyTitles = (): void => {
+			for (const button of host.querySelectorAll<HTMLButtonElement>('tui-toolbar-host button')) {
+				const automationId = button.getAttribute('automation-id') ?? '';
+				const directive = button.getAttributeNames().find((name) => /^tui[a-z].*tool$/i.test(name)) ?? '';
+				const raw = automationId.replace(/^toolbar__/, '').replace(/-button$/, '') || directive.replace(/^tui/i, '').replace(/tool$/i, '');
+				const key = raw.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+				const label = this.toolbarHint(key);
+				if (label) {
+					button.title = label;
+					if (!button.getAttribute('aria-label')) button.setAttribute('aria-label', label);
+				}
+			}
+		};
+		this.toolbarHintObserver?.disconnect();
+		this.toolbarHintObserver = new MutationObserver(applyTitles);
+		this.toolbarHintObserver.observe(host, { childList: true, subtree: true });
+		applyTitles();
+	}
+
+	private toolbarHint(key: string): string {
+		const labels: Record<string, [string, string]> = {
+			'bold': ['Жирный', 'Bold'],
+			'italic': ['Курсив', 'Italic'],
+			'underline': ['Подчёркивание', 'Underline'],
+			'strikethrough': ['Зачёркивание', 'Strikethrough'],
+			'font-style': ['Стиль текста', 'Text style'],
+			'fontSize': ['Размер шрифта', 'Font size'],
+			'fontsize': ['Размер шрифта', 'Font size'],
+			'font-size': ['Размер шрифта', 'Font size'],
+			'size': ['Размер шрифта', 'Font size'],
+			'align': ['Выравнивание', 'Alignment'],
+			'link': ['Вставить ссылку', 'Insert link'],
+			'anchor': ['Якорь', 'Anchor'],
+			'orderedlist': ['Нумерованный список', 'Ordered list'],
+			'ordered-list': ['Нумерованный список', 'Ordered list'],
+			'un-ordered-list': ['Маркированный список', 'Bulleted list'],
+			'unordered-list': ['Маркированный список', 'Bulleted list'],
+			'ordering-list': ['Список', 'List'],
+			'quote': ['Цитата', 'Quote'],
+			'task-list': ['Список задач', 'Task list'],
+			'code': ['Код', 'Code'],
+			'tex': ['Формула', 'Formula'],
+			'hr': ['Горизонтальная линия', 'Horizontal line'],
+			'attach': ['Прикрепить файл', 'Attach file'],
+			'undo': ['Отменить', 'Undo'],
+			'redo': ['Повторить', 'Redo'],
+			'clear': ['Очистить форматирование', 'Clear formatting'],
+			'color': ['Цвет текста', 'Text color'],
+			'hilite': ['Цвет выделения', 'Highlight color'],
+			'subscript': ['Нижний индекс', 'Subscript'],
+			'superscript': ['Верхний индекс', 'Superscript'],
+			'insert-table': ['Вставить таблицу', 'Insert table'],
+			'add-row-table': ['Строки и столбцы', 'Rows and columns'],
+			'rowscolumnsmanaging': ['Строки и столбцы', 'Rows and columns'],
+			'merge-cell': ['Объединить ячейки', 'Merge cells'],
+			'split-cell': ['Разделить ячейки', 'Split cells'],
+			'group-add': ['Вставить группу', 'Insert group'],
+			'group-remove': ['Удалить группу', 'Remove group'],
+		};
+		const known = labels[key];
+		return known ? known[this.i18n.language() === 'en' ? 1 : 0] : key.replace(/[-_]+/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 	}
 
 	private escapeAttribute(value: string): string {

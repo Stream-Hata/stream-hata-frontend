@@ -2,7 +2,7 @@ import type { ElementRef } from '@angular/core';
 import type { SafeHtml } from '@angular/platform-browser';
 import type { BlogArticle } from '@api/blog.service';
 import { DatePipe } from '@angular/common';
-import { Component, computed, DestroyRef, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, DestroyRef, HostListener, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -28,6 +28,8 @@ export default class BlogArticlePage {
 
 	readonly article = signal<BlogArticle | null>(null);
 	readonly activeHeading = signal('');
+	readonly lightbox = signal<{ images: string[]; index: number } | null>(null);
+	private readonly sliderCleanups: (() => void)[] = [];
 	readonly contentRef = viewChild<ElementRef<HTMLElement>>('articleContent');
 	private observer?: IntersectionObserver;
 	readonly loading = signal(true);
@@ -72,7 +74,10 @@ export default class BlogArticlePage {
 	constructor() {
 		const slug = this.route.snapshot.paramMap.get('slug') ?? '';
 		this.load(slug);
-		this.destroyRef.onDestroy(() => this.observer?.disconnect());
+		this.destroyRef.onDestroy(() => {
+			this.observer?.disconnect();
+			this.sliderCleanups.forEach((cleanup) => cleanup());
+		});
 	}
 
 	load(slug: string): void {
@@ -95,10 +100,107 @@ export default class BlogArticlePage {
 				} else {
 					this.article.set(article);
 					document.title = `${article.title} · StreamHata`;
-					setTimeout(() => this.setupScrollSpy(), 50);
+					setTimeout(() => {
+						this.setupScrollSpy();
+						this.setupScreenshotSliders();
+					}, 50);
 				}
 				this.loading.set(false);
 			});
+	}
+
+	openLightbox(images: string[], index: number): void {
+		this.lightbox.set({ images, index });
+	}
+
+	closeLightbox(): void {
+		this.lightbox.set(null);
+	}
+
+	previousLightboxImage(): void {
+		this.lightbox.update((viewer) =>
+			viewer ? { ...viewer, index: (viewer.index - 1 + viewer.images.length) % viewer.images.length } : null,
+		);
+	}
+
+	nextLightboxImage(): void {
+		this.lightbox.update((viewer) =>
+			viewer ? { ...viewer, index: (viewer.index + 1) % viewer.images.length } : null,
+		);
+	}
+
+	@HostListener('window:keydown', ['$event'])
+	onLightboxKeydown(event: KeyboardEvent): void {
+		if (!this.lightbox()) return;
+		if (event.key === 'Escape') {
+			event.preventDefault();
+			this.closeLightbox();
+		}
+		if (event.key === 'ArrowLeft') {
+			event.preventDefault();
+			this.previousLightboxImage();
+		}
+		if (event.key === 'ArrowRight') {
+			event.preventDefault();
+			this.nextLightboxImage();
+		}
+	}
+
+	private setupScreenshotSliders(): void {
+		const root = this.contentRef()?.nativeElement;
+		if (!root) return;
+		for (const slider of root.querySelectorAll<HTMLElement>('.blog-screenshots-slider:not([data-ready])')) {
+			slider.dataset['ready'] = 'true';
+			const images = Array.from(slider.querySelectorAll<HTMLImageElement>(':scope > img'));
+			if (!images.length) continue;
+			const urls = images.map((image) => image.currentSrc || image.src);
+			const track = document.createElement('div');
+			track.className = 'blog-screenshots-track';
+			track.tabIndex = 0;
+			track.setAttribute('aria-label', this.i18n.t('blog.screenshots'));
+			images.forEach((image, index) => {
+				image.addEventListener('click', () => this.openLightbox(urls, index));
+				image.addEventListener('keydown', (event) => {
+					if (event.key === 'Enter' || event.key === ' ') {
+						event.preventDefault();
+						this.openLightbox(urls, index);
+					}
+				});
+				image.tabIndex = 0;
+				image.setAttribute('role', 'button');
+				image.setAttribute('aria-label', `${this.i18n.t('blog.imageViewer')} ${index + 1} / ${images.length}`);
+				track.append(image);
+			});
+			const previous = document.createElement('button');
+			previous.type = 'button';
+			previous.className = 'blog-screenshots-nav blog-screenshots-prev';
+			previous.textContent = '‹';
+			previous.setAttribute('aria-label', this.i18n.t('blog.previousScreenshot'));
+			const next = document.createElement('button');
+			next.type = 'button';
+			next.className = 'blog-screenshots-nav blog-screenshots-next';
+			next.textContent = '›';
+			next.setAttribute('aria-label', this.i18n.t('blog.nextScreenshot'));
+			slider.replaceChildren(previous, track, next);
+			const updateButtons = (): void => {
+				const max = track.scrollWidth - track.clientWidth;
+				previous.disabled = track.scrollLeft <= 1;
+				next.disabled = max <= 1 || track.scrollLeft >= max - 1;
+			};
+			const prevClick = (): void => track.scrollBy({ left: -track.clientWidth * 0.85, behavior: 'smooth' });
+			const nextClick = (): void => track.scrollBy({ left: track.clientWidth * 0.85, behavior: 'smooth' });
+			previous.addEventListener('click', prevClick);
+			next.addEventListener('click', nextClick);
+			track.addEventListener('scroll', updateButtons, { passive: true });
+			window.addEventListener('resize', updateButtons);
+			updateButtons();
+			this.sliderCleanups.push(() => {
+				previous.removeEventListener('click', prevClick);
+				next.removeEventListener('click', nextClick);
+				track.removeEventListener('scroll', updateButtons);
+				window.removeEventListener('resize', updateButtons);
+			});
+		}
 	}
 
 	private setupScrollSpy(): void {

@@ -55,4 +55,18 @@
       }
     </div>
   }
+
+  @if (lightbox(); as viewer) {
+    <div class="blog-lightbox" role="dialog" aria-modal="true" [attr.aria-label]="i18n.t('blog.imageViewer')" (click)="closeLightbox()">
+      <button class="blog-lightbox-close" type="button" [attr.aria-label]="i18n.t('blog.closeViewer')" (click)="closeLightbox()">×</button>
+      @if (viewer.images.length > 1) {
+        <button class="blog-lightbox-nav blog-lightbox-prev" type="button" [attr.aria-label]="i18n.t('blog.previousScreenshot')" (click)="$event.stopPropagation(); previousLightboxImage()">‹</button>
+      }
+      <img [src]="viewer.images[viewer.index]" alt="" (click)="$event.stopPropagation()" />
+      @if (viewer.images.length > 1) {
+        <button class="blog-lightbox-nav blog-lightbox-next" type="button" [attr.aria-label]="i18n.t('blog.nextScreenshot')" (click)="$event.stopPropagation(); nextLightboxImage()">›</button>
+        <span class="blog-lightbox-count">{{ viewer.index + 1 }} / {{ viewer.images.length }}</span>
+      }
+    </div>
+  }
 </div>
