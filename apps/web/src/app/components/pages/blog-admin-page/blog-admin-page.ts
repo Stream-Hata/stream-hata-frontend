@@ -1,7 +1,7 @@
-import type { Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import type { BlogArticle, BlogStatus } from '@api/blog.service';
 import type { TuiEditorToolType } from '@taiga-ui/editor';
 import { DatePipe } from '@angular/common';
+import { Component, computed, DestroyRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -63,7 +63,6 @@ export default class BlogAdminPage {
 	readonly role = inject(RoleService);
 	readonly tools = EDITOR_TOOLS;
 	readonly articleEditor = viewChild(TuiEditor);
-	readonly editorHost = viewChild<ElementRef<HTMLElement>>('editorHost');
 	private readonly blog = inject(BlogService);
 	private readonly destroyRef = inject(DestroyRef);
 	private toolbarHintObserver?: MutationObserver;
@@ -297,7 +296,7 @@ export default class BlogAdminPage {
 		}
 
 		const slides = urls.map((url) => `<img src="${this.escapeAttribute(url)}" alt="Screenshot">`).join('');
-		const gallery = `<div class="blog-screenshots-slider">${slides}</div>`;
+		const gallery = `<p class="blog-screenshots-slider">${slides}</p>`;
 		tiptap.chain().focus().insertContent(gallery).run();
 
 		let html = tiptap.getHTML();
@@ -310,7 +309,7 @@ export default class BlogAdminPage {
 	}
 
 	private installToolbarHints(): void {
-		const host = this.editorHost()?.nativeElement;
+		const host = document.querySelector<HTMLElement>('.blog-admin-page tui-editor');
 		if (!host) return;
 		const applyTitles = (): void => {
 			for (const button of host.querySelectorAll<HTMLButtonElement>('tui-toolbar-host button')) {

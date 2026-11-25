@@ -48,7 +48,7 @@ export default class BlogArticlePage {
 	});
 
 	readonly rendered = computed(() => {
-		const source = this.article()?.content ?? '';
+		const source = this.normalizeScreenshotGalleries(this.article()?.content ?? '');
 		const toc: { id: string; text: string; level: number }[] = [];
 		let index = 0;
 		const html = source.replace(/<h([23])([^>]*)>([\s\S]*?)<\/h\1>/gi, (_match, level, attrs, inner) => {
@@ -107,6 +107,23 @@ export default class BlogArticlePage {
 				}
 				this.loading.set(false);
 			});
+	}
+
+	private normalizeScreenshotGalleries(source: string): string {
+		return source.replace(
+			/(?:<p>)?&lt;div class=(?:&#34;|&quot;)blog-screenshots-slider(?:&#34;|&quot;)&gt;([\s\S]*?)&lt;\/div&gt;(?:<\/p>)?/gi,
+			(match, escapedImages: string) => {
+				const urls = Array.from(
+					escapedImages.matchAll(
+						/&lt;img\s+src=(?:&#34;|&quot;)(\/rgg-sync\/media\/file\/[\w.-]+)(?:&#34;|&quot;)[\s\S]*?&gt;/gi,
+					),
+					(image) => image[1],
+				);
+				if (!urls.length) return match;
+				const images = urls.map((url) => `<img src="${url}" alt="Screenshot">`).join('');
+				return `<p class="blog-screenshots-slider">${images}</p>`;
+			},
+		);
 	}
 
 	openLightbox(images: string[], index: number): void {
