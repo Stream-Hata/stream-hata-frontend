@@ -601,6 +601,7 @@ export const EN = {
 	'blog.cover': 'Cover',
 	'blog.upload': 'Upload',
 	'blog.insertImage': 'Insert image',
+	'blog.screenshots': 'Screenshot block',
 	'blog.coverHint': 'Image URL.',
 	'blog.content': 'Article text',
 	'blog.status': 'Status',

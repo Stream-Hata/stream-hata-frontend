@@ -94,6 +94,18 @@
 	text-align: left;
 }
 
+.blog-content td:has(> img) {
+	width: 50%;
+	border: 0;
+}
+
+.blog-content td > img {
+	display: block;
+	object-fit: contain;
+	width: 100%;
+	border-radius: 8px;
+}
+
 .blog-state {
 	display: flex;
 	gap: 10px;

@@ -886,11 +886,6 @@ tui-data-list label {
 	color: var(--accent-primary) !important;
 }
 
-tui-hint,
-tui-hint * {
-	color: var(--accent-primary) !important;
-}
-
 tui-data-list button:hover,
 tui-data-list a:hover,
 tui-data-list label:hover,
@@ -900,7 +895,6 @@ tui-data-list label:hover,
 }
 
 tui-data-list,
-tui-hint,
 .tui-data-list {
 	--tui-text-primary: var(--accent-primary);
 	--tui-text-secondary: var(--accent-primary);

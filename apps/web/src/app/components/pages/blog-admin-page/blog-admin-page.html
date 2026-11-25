@@ -121,127 +121,145 @@
                       size="s"
                       type="button"
                       [disabled]="uploading()"
-                      (click)="imageInput.click()"
+                      (click)="pickArticleImage(imageInput)"
                       appearance="flat"
                       tuiButton
                     >
                       {{ i18n.t('blog.insertImage') }}
                     </button>
+                    <input
+                      accept="image/avif,image/bmp,image/gif,image/jpeg,image/png,image/webp"
+                      hidden
+                      multiple
+                      type="file"
+                      #screenshotsInput
+                      (change)="insertScreenshots($event)"
+                      />
+                      <button
+                        size="s"
+                        type="button"
+                        [disabled]="uploading()"
+                        (click)="pickScreenshots(screenshotsInput)"
+                        appearance="flat"
+                        tuiButton
+                      >
+                        {{ i18n.t('blog.screenshots') }}
+                      </button>
+                    </div>
+                  </div>
+                  <tui-editor
+                    class="blog-editor-input"
+                    [formControl]="contentControl"
+                    [tools]="tools"
+                    />
+                  </div>
+
+                  <div class="blog-editor-actions">
+                    <button
+                      type="button"
+                      [disabled]="saving()"
+                      (click)="save('draft')"
+                      appearance="secondary"
+                      tuiButton
+                    >
+                      {{ i18n.t('blog.saveDraft') }}
+                    </button>
+                    <button
+                      type="button"
+                      [disabled]="saving()"
+                      (click)="save('published')"
+                      appearance="primary"
+                      tuiButton
+                    >
+                      {{ draftStatus() === 'published' ? i18n.t('blog.saveDraft') : i18n.t('blog.publish') }}
+                    </button>
+                    <button type="button" (click)="cancel()" appearance="flat" tuiButton>
+                      {{ i18n.t('common.cancel') }}
+                    </button>
+                  </div>
+                </section>
+              }
+
+              <section class="jk-card blog-admin-list">
+                <div class="blog-admin-list-head">
+                  <h2 class="jk-h2">{{ i18n.t('blog.adminTitle') }}</h2>
+                  <div
+                    class="blog-admin-filters"
+                    role="group"
+                    [attr.aria-label]="i18n.t('blog.status')"
+                  >
+                    <button
+                      type="button"
+                      [class.blog-filter-active]="statusFilter() === ''"
+                      (click)="filter('')"
+                      appearance="flat"
+                      tuiButton
+                    >
+                      {{ i18n.t('blog.all') }}
+                    </button>
+                    <button
+                      type="button"
+                      [class.blog-filter-active]="statusFilter() === 'draft'"
+                      (click)="filter('draft')"
+                      appearance="flat"
+                      tuiButton
+                    >
+                      {{ i18n.t('blog.draft') }}
+                    </button>
+                    <button
+                      type="button"
+                      [class.blog-filter-active]="statusFilter() === 'published'"
+                      (click)="filter('published')"
+                      appearance="flat"
+                      tuiButton
+                    >
+                      {{ i18n.t('blog.published') }}
+                    </button>
                   </div>
                 </div>
-                <tui-editor
-                  class="blog-editor-input"
-                  [formControl]="contentControl"
-                  [tools]="tools"
-                  />
-                </div>
 
-                <div class="blog-editor-actions">
-                  <button
-                    type="button"
-                    [disabled]="saving()"
-                    (click)="save('draft')"
-                    appearance="secondary"
-                    tuiButton
-                  >
-                    {{ i18n.t('blog.saveDraft') }}
-                  </button>
-                  <button
-                    type="button"
-                    [disabled]="saving()"
-                    (click)="save('published')"
-                    appearance="primary"
-                    tuiButton
-                  >
-                    {{ draftStatus() === 'published' ? i18n.t('blog.saveDraft') : i18n.t('blog.publish') }}
-                  </button>
-                  <button type="button" (click)="cancel()" appearance="flat" tuiButton>
-                    {{ i18n.t('common.cancel') }}
-                  </button>
-                </div>
+                @if (loading()) {
+                  <p class="jk-caption">{{ i18n.t('blog.loading') }}</p>
+                } @else if (items().length === 0) {
+                  <p class="jk-caption">{{ i18n.t('blog.noArticles') }}</p>
+                } @else {
+                  <div class="blog-admin-rows">
+                    @for (article of items(); track article.id) {
+                      <article class="blog-admin-row">
+                        <div class="blog-admin-row-main">
+                          <div class="blog-admin-row-title">
+                            <strong>{{ article.title }}</strong>
+                            <span class="blog-admin-state">{{ statusLabels()[article.status] }}</span>
+                          </div>
+                          <p class="jk-caption">
+                            {{ article.publishedAt || article.createdAt | date: 'dd.MM.yyyy HH:mm' }}
+                            · /blog/{{ article.slug }}
+                          </p>
+                        </div>
+                        <div class="blog-admin-row-actions">
+                          <button
+                            size="s"
+                            type="button"
+                            (click)="edit(article)"
+                            appearance="flat"
+                            tuiButton
+                          >
+                            {{ i18n.t('blog.edit') }}
+                          </button>
+                          <button
+                            size="s"
+                            type="button"
+                            (click)="remove(article)"
+                            appearance="flat"
+                            tuiButton
+                          >
+                            {{ i18n.t('blog.delete') }}
+                          </button>
+                        </div>
+                      </article>
+                    }
+                  </div>
+                }
               </section>
             }
-
-            <section class="jk-card blog-admin-list">
-              <div class="blog-admin-list-head">
-                <h2 class="jk-h2">{{ i18n.t('blog.adminTitle') }}</h2>
-                <div
-                  class="blog-admin-filters"
-                  role="group"
-                  [attr.aria-label]="i18n.t('blog.status')"
-                >
-                  <button
-                    type="button"
-                    [class.blog-filter-active]="statusFilter() === ''"
-                    (click)="filter('')"
-                    appearance="flat"
-                    tuiButton
-                  >
-                    {{ i18n.t('blog.all') }}
-                  </button>
-                  <button
-                    type="button"
-                    [class.blog-filter-active]="statusFilter() === 'draft'"
-                    (click)="filter('draft')"
-                    appearance="flat"
-                    tuiButton
-                  >
-                    {{ i18n.t('blog.draft') }}
-                  </button>
-                  <button
-                    type="button"
-                    [class.blog-filter-active]="statusFilter() === 'published'"
-                    (click)="filter('published')"
-                    appearance="flat"
-                    tuiButton
-                  >
-                    {{ i18n.t('blog.published') }}
-                  </button>
-                </div>
-              </div>
-
-              @if (loading()) {
-                <p class="jk-caption">{{ i18n.t('blog.loading') }}</p>
-              } @else if (items().length === 0) {
-                <p class="jk-caption">{{ i18n.t('blog.noArticles') }}</p>
-              } @else {
-                <div class="blog-admin-rows">
-                  @for (article of items(); track article.id) {
-                    <article class="blog-admin-row">
-                      <div class="blog-admin-row-main">
-                        <div class="blog-admin-row-title">
-                          <strong>{{ article.title }}</strong>
-                          <span class="blog-admin-state">{{ statusLabels()[article.status] }}</span>
-                        </div>
-                        <p class="jk-caption">
-                          {{ article.publishedAt || article.createdAt | date: 'dd.MM.yyyy HH:mm' }}
-                          · /blog/{{ article.slug }}
-                        </p>
-                      </div>
-                      <div class="blog-admin-row-actions">
-                        <button
-                          size="s"
-                          type="button"
-                          (click)="edit(article)"
-                          appearance="flat"
-                          tuiButton
-                        >
-                          {{ i18n.t('blog.edit') }}
-                        </button>
-                        <button
-                          size="s"
-                          type="button"
-                          (click)="remove(article)"
-                          appearance="flat"
-                          tuiButton
-                        >
-                          {{ i18n.t('blog.delete') }}
-                        </button>
-                      </div>
-                    </article>
-                  }
-                </div>
-              }
-            </section>
-          }
-        </div>
+          </div>

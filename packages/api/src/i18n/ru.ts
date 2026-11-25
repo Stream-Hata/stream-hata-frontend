@@ -604,6 +604,7 @@ export const RU = {
 	'blog.cover': 'Обложка',
 	'blog.upload': 'Загрузить',
 	'blog.insertImage': 'Вставить изображение',
+	'blog.screenshots': 'Блок скриншотов',
 	'blog.coverHint': 'Ссылка на изображение.',
 	'blog.content': 'Текст статьи',
 	'blog.status': 'Статус',

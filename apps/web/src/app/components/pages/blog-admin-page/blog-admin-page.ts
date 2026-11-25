@@ -1,7 +1,7 @@
 import type { BlogArticle, BlogStatus } from '@api/blog.service';
 import type { TuiEditorToolType } from '@taiga-ui/editor';
 import { DatePipe } from '@angular/common';
-import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -11,7 +11,7 @@ import { RoleService } from '@api/role.service';
 import { imageUrl } from '@shared/helpers/proxy-image';
 import { TuiButton, TuiInput, TuiTextfield } from '@taiga-ui/core';
 import { provideTuiEditor, TuiEditor, TuiEditorTool } from '@taiga-ui/editor';
-import { catchError, of } from 'rxjs';
+import { catchError, forkJoin, of } from 'rxjs';
 
 const EDITOR_TOOLS: readonly TuiEditorToolType[] = [
 	TuiEditorTool.Bold,
@@ -63,6 +63,7 @@ export default class BlogAdminPage {
 	readonly i18n = inject(I18nService);
 	readonly role = inject(RoleService);
 	readonly tools = EDITOR_TOOLS;
+	readonly articleEditor = viewChild(TuiEditor);
 	private readonly blog = inject(BlogService);
 	private readonly destroyRef = inject(DestroyRef);
 
@@ -243,6 +244,11 @@ export default class BlogAdminPage {
 			});
 	}
 
+	pickArticleImage(input: HTMLInputElement): void {
+		this.articleEditor()?.editorService.takeSelectionSnapshot();
+		input.click();
+	}
+
 	insertImage(event: Event): void {
 		const input = event.target as HTMLInputElement;
 		const file = input.files?.[0];
@@ -269,10 +275,67 @@ export default class BlogAdminPage {
 					return;
 				}
 
-				const current = this.contentControl.value;
-				const image = `<p><img src="${result.url}" alt="" /></p>`;
-				this.contentControl.setValue(`${current}${current ? '\n' : ''}${image}`);
+				this.insertUploadedContent(`<p><img src="${result.url}" alt="" /></p>`);
 			});
+	}
+
+	pickScreenshots(input: HTMLInputElement): void {
+		this.articleEditor()?.editorService.takeSelectionSnapshot();
+		input.click();
+	}
+
+	insertScreenshots(event: Event): void {
+		const input = event.target as HTMLInputElement;
+		const files = Array.from(input.files ?? []);
+
+		input.value = '';
+		if (!files.length) {
+			return;
+		}
+
+		this.uploading.set(true);
+		this.error.set('');
+		forkJoin(files.map((file) => this.blog.upload(file)))
+			.pipe(
+				catchError(() => of(null)),
+				takeUntilDestroyed(this.destroyRef),
+			)
+			.subscribe((uploads) => {
+				this.uploading.set(false);
+				if (!uploads) {
+					this.error.set(this.i18n.t('blog.error'));
+					return;
+				}
+
+				const rows: string[] = [];
+				for (let index = 0; index < uploads.length; index += 2) {
+					const cells = uploads
+						.slice(index, index + 2)
+						.map(({ url }) => `<td><p><img src="${url}" alt="Screenshot" /></p></td>`)
+						.join('');
+					rows.push(`<tr>${cells}</tr>`);
+				}
+				this.insertUploadedContent(`<table><tbody>${rows.join('')}</tbody></table><p></p>`);
+			});
+	}
+
+	private insertUploadedContent(content: string): void {
+		const editor = this.articleEditor()?.editorService;
+		const tiptap = editor?.getOriginTiptapEditor();
+		if (!editor || !tiptap) {
+			const current = this.contentControl.value;
+			this.contentControl.setValue(`${current}${current ? '\n' : ''}${content}`);
+			return;
+		}
+
+		const selection = editor.getSelectionSnapshot();
+		if (selection) {
+			tiptap.commands.setTextSelection({
+				from: Math.min(selection.anchor, selection.head),
+				to: Math.max(selection.anchor, selection.head),
+			});
+		}
+		tiptap.chain().focus().insertContent(content).run();
 	}
 
 	remove(article: BlogArticle): void {
