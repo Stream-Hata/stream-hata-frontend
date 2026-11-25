@@ -186,7 +186,10 @@ export default class BlogArticlePage {
 				image.tabIndex = 0;
 				image.setAttribute('role', 'button');
 				image.setAttribute('aria-label', `${this.i18n.t('blog.imageViewer')} ${index + 1} / ${images.length}`);
-				track.append(image);
+				const slide = document.createElement('div');
+				slide.className = 'blog-screenshots-slide';
+				slide.append(image);
+				track.append(slide);
 			});
 			const previous = document.createElement('button');
 			previous.type = 'button';
@@ -198,14 +201,25 @@ export default class BlogArticlePage {
 			next.className = 'blog-screenshots-nav blog-screenshots-next';
 			next.textContent = '›';
 			next.setAttribute('aria-label', this.i18n.t('blog.nextScreenshot'));
-			slider.replaceChildren(previous, track, next);
+			const counter = document.createElement('span');
+			counter.className = 'blog-screenshots-count';
+			counter.setAttribute('aria-live', 'polite');
+			previous.hidden = images.length < 2;
+			next.hidden = images.length < 2;
+			counter.hidden = images.length < 2;
+			slider.replaceChildren(previous, track, next, counter);
 			const updateButtons = (): void => {
 				const max = track.scrollWidth - track.clientWidth;
-				previous.disabled = track.scrollLeft <= 1;
-				next.disabled = max <= 1 || track.scrollLeft >= max - 1;
+				const index = Math.max(
+					0,
+					Math.min(images.length - 1, Math.round(track.scrollLeft / track.clientWidth)),
+				);
+				previous.disabled = index === 0;
+				next.disabled = index >= images.length - 1 || max <= 1;
+				counter.textContent = `${index + 1} / ${images.length}`;
 			};
-			const prevClick = (): void => track.scrollBy({ left: -track.clientWidth * 0.85, behavior: 'smooth' });
-			const nextClick = (): void => track.scrollBy({ left: track.clientWidth * 0.85, behavior: 'smooth' });
+			const prevClick = (): void => track.scrollBy({ left: -track.clientWidth, behavior: 'smooth' });
+			const nextClick = (): void => track.scrollBy({ left: track.clientWidth, behavior: 'smooth' });
 			previous.addEventListener('click', prevClick);
 			next.addEventListener('click', nextClick);
 			track.addEventListener('scroll', updateButtons, { passive: true });
