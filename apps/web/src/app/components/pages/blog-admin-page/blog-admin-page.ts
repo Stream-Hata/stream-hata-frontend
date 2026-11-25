@@ -281,7 +281,7 @@ export default class BlogAdminPage {
 					return;
 				}
 
-				this.insertUploadedContent({ type: 'paragraph', content: [{ type: 'image', attrs: { src: result.url, alt: '' } }] });
+				this.insertUploadedImage(result.url);
 			});
 	}
 
@@ -313,22 +313,11 @@ export default class BlogAdminPage {
 					return;
 				}
 
-				const rows: BlogEditorNode[] = [];
-				for (let index = 0; index < uploads.length; index += 2) {
-					const cells = uploads.slice(index, index + 2).map(({ url }) => ({
-						type: 'tableCell',
-						content: [{
-							type: 'paragraph',
-							content: [{ type: 'image', attrs: { src: url, alt: 'Screenshot' } }],
-						}],
-					}));
-					rows.push({ type: 'tableRow', content: cells });
-				}
-				this.insertUploadedContent([{ type: 'table', content: rows }, { type: 'paragraph' }]);
+				this.insertUploadedImages(uploads.map(({ url }) => url));
 			});
 	}
 
-	private insertUploadedContent(content: BlogEditorNode | BlogEditorNode[]): void {
+	private insertUploadedImage(url: string): void {
 		const editor = this.articleEditor()?.editorService;
 		const tiptap = editor?.getOriginTiptapEditor();
 		if (!editor || !tiptap) {
@@ -343,7 +332,30 @@ export default class BlogAdminPage {
 				to: Math.max(selection.anchor, selection.head),
 			});
 		}
-		tiptap.chain().focus().insertContent(content).run();
+
+		// Taiga's image extension uses its own command to insert an editable image node.
+		editor.setImage(url);
+	}
+
+	private insertUploadedImages(urls: string[]): void {
+		const editor = this.articleEditor()?.editorService;
+		const tiptap = editor?.getOriginTiptapEditor();
+		if (!editor || !tiptap) {
+			this.error.set(this.i18n.t('blog.error'));
+			return;
+		}
+
+		const selection = editor.getSelectionSnapshot();
+		if (selection) {
+			tiptap.commands.setTextSelection({
+				from: Math.min(selection.anchor, selection.head),
+				to: Math.max(selection.anchor, selection.head),
+			});
+		}
+
+		for (const url of urls) {
+			editor.setImage(url);
+		}
 	}
 
 	remove(article: BlogArticle): void {
