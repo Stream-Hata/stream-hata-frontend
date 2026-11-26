@@ -13,8 +13,8 @@
       <span class="eyebrow">Справка</span>
       <h1 class="jk-display">FAQ</h1>
       <p class="faq-lead">
-        Всё о панели Nameless StreamHata: вход, игры, хотбар, рулетка, баллы, виджеты, музыка,
-        донаты, Steam и решение типичных проблем.
+        Пошаговая настройка StreamHata: от входа через Twitch до команд бота, OBS-виджетов,
+        модерации, музыки и донатов. Скриншоты показывают основные разделы панели.
       </p>
 
       <div class="faq-search-row">
@@ -97,6 +97,12 @@
                       <li>{{ step }}</li>
                     }
                   </ol>
+                }
+                @if (item.image; as image) {
+                  <figure class="faq-image">
+                    <img [src]="image.src" [alt]="image.alt" loading="lazy" />
+                    <figcaption>{{ image.caption }}</figcaption>
+                  </figure>
                 }
               </div>
             </details>

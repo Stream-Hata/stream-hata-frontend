@@ -185,6 +185,26 @@
 	padding-left: 1.3em;
 }
 
+.faq-image {
+	width: min(100%, 900px);
+	margin: 4px 0 0;
+}
+
+.faq-image img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-md);
+	background: var(--surface-base);
+}
+
+.faq-image figcaption {
+	padding-top: 6px;
+	color: var(--text-tertiary);
+	font: var(--font-caption);
+}
+
 .faq-empty {
 	align-items: center;
 	padding: var(--space-3xl) var(--space-lg);
