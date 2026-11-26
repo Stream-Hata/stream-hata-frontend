@@ -2,6 +2,13 @@ import type { MusicListResponse, Track } from '@shared/types/music';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 
+export interface AudioSearchSource {
+	url: string;
+	title: string;
+	author: string;
+	durationSeconds: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class MusicService {
 	private readonly http = inject(HttpClient);
@@ -16,6 +23,12 @@ export class MusicService {
 
 	remove(videoId: string) {
 		return this.http.delete<void>(`rgg-sync/music/${videoId}`);
+	}
+
+	searchAudio(title: string, author: string, exclude: string) {
+		return this.http.get<{ sources: AudioSearchSource[] }>('rgg-sync/music/search-audio', {
+			params: { title, author, exclude },
+		});
 	}
 
 	current() {
