@@ -2,6 +2,71 @@
 	display: block;
 }
 
+.games-public-header {
+	position: sticky;
+	top: 0;
+	z-index: 100;
+	border-bottom: 1px solid var(--border-divider);
+	background: color-mix(in hsl, var(--surface-base) 90%, transparent);
+	backdrop-filter: blur(18px);
+}
+
+.games-public-header-inner {
+	display: flex;
+	gap: var(--space-lg);
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	max-width: 1440px;
+	min-height: 64px;
+	margin: 0 auto;
+	padding: var(--space-sm) var(--space-xl);
+}
+
+.games-public-brand,
+.games-public-app-link {
+	color: var(--text-primary);
+	font-weight: 700;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.games-public-nav {
+	display: flex;
+	gap: var(--space-lg);
+	align-items: center;
+}
+
+.games-public-nav a {
+	color: var(--text-secondary);
+	text-decoration: none;
+}
+
+.games-public-nav a:hover,
+.games-public-nav a[aria-current='page'] {
+	color: var(--accent-primary);
+}
+
+.games-public-app-link {
+	color: var(--accent-primary);
+}
+
+.games-page-public .games-sticky {
+	top: 64px;
+}
+
+.games-page-public {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 1440px;
+	margin: 0 auto;
+	padding: var(--space-2xl) clamp(var(--space-md), 3vw, var(--space-2xl)) var(--space-3xl);
+}
+
+.games-page-public .games-sticky {
+	margin-top: 0;
+}
+
 .games-sticky {
 	position: sticky;
 	top: var(--layout-header);
@@ -24,6 +89,15 @@ html[data-tauri] .games-sticky {
 	background: transparent;
 	backdrop-filter: none;
 	box-shadow: none;
+}
+
+.games-page-public .jk-page-header {
+	flex-direction: row;
+	align-items: center;
+}
+
+.games-page-public .jk-page-actions {
+	width: auto;
 }
 
 .games-filters {
@@ -341,6 +415,14 @@ html[data-tauri] .games-sticky {
 	color: var(--accent-primary);
 }
 
+.pages-grid button.pages-dropdown-active {
+	border-color: var(--accent-primary, #ff2ea6);
+	background: color-mix(in srgb, var(--accent-primary, #ff2ea6) 12%, var(--surface-elevated-1));
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-primary, #ff2ea6) 28%, transparent);
+	color: var(--accent-primary, #ff2ea6);
+	font-weight: 700;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.games-state tui-icon {
 		animation: none;
@@ -382,4 +464,29 @@ html[data-tauri] .games-sticky {
 @keyframes games-loader-pulse {
 	0%, 100% { opacity: 0.25; transform: translateY(0); }
 	50% { opacity: 1; transform: translateY(-5px); }
+}
+
+@media (width <= 480px) {
+	.games-page-public .jk-page-actions > * {
+		flex: 0 0 auto;
+		width: auto;
+	}
+}
+
+@media (width <= 640px) {
+	.games-public-header-inner {
+		gap: var(--space-sm);
+		flex-wrap: wrap;
+		padding-inline: var(--space-md);
+	}
+
+	.games-public-nav {
+		justify-content: center;
+		order: 3;
+		width: 100%;
+	}
+
+	.games-public-app-link {
+		margin-left: auto;
+	}
 }

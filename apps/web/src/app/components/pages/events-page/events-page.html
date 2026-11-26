@@ -13,127 +13,184 @@
     </div>
   </header>
 
-  @if (formOpen()) {
-    <section class="jk-card event-form" [formGroup]="eventForm">
-      <h2 class="jk-h4">{{ i18n.t('events.create') }}</h2>
-
-      <tui-textfield>
+  <section class="jk-card stream-schedule">
+    <div class="stream-schedule-heading">
+      <div>
+        <h2 class="jk-h4">Расписание стримов</h2>
+        <p class="jk-caption">Напомним о ближайшем эфире системным уведомлением.</p>
+      </div>
+      <label class="schedule-enabled">
         <input
-          aria-label="Название события"
-          placeholder="Например: Забег по чату"
-          formControlName="title"
-          tuiInput
-          /></tui-textfield>
+          type="checkbox"
+          [checked]="schedule.schedule().enabled"
+          [disabled]="!schedule.account()"
+          (change)="schedule.setEnabled($any($event.target).checked)"
+          />
+          <span>Напоминать</span>
+        </label>
+      </div>
 
-          <tui-textfield tuiChevron>
+      <div class="schedule-days" aria-label="Дни эфиров">
+        @for (day of schedule.weekdays; track day.value) {
+        <button
+          type="button"
+          class="jk-chip schedule-day"
+          [class.jk-chip-active]="schedule.schedule().daysOfWeek.includes(day.value)"
+          [disabled]="!schedule.account()"
+          (click)="schedule.toggleDay(day.value)"
+          >{{ day.label }}</button>
+        }
+      </div>
+
+      <div class="schedule-controls">
+        <label>
+          <span class="jk-caption">Время начала</span>
           <input
-            aria-label="Тип события"
-            [readonly]="true"
-            [value]="typeLabels[typeValues.indexOf(eventForm.controls.type.value)]"
-            tuiInput
-            tuiSelectLike
+            class="schedule-time"
+            type="time"
+            [value]="schedule.schedule().startTime"
+            [disabled]="!schedule.account()"
+            (change)="schedule.setStartTime($any($event.target).value)"
             />
+          </label>
+          <label>
+            <span class="jk-caption">Напомнить за</span>
+            <select
+              class="schedule-reminder"
+              [value]="schedule.schedule().reminderMinutes"
+              [disabled]="!schedule.account()"
+              (change)="schedule.setReminderMinutes(+$any($event.target).value)"
+            >
+              <option [value]="10">10 минут</option>
+              <option [value]="30">30 минут</option>
+              <option [value]="60">1 час</option>
+            </select>
+          </label>
+        </div>
+        <p class="jk-caption schedule-note">Напоминания приходят, пока desktop-клиент запущен. Настройки хранятся отдельно для каждого Twitch-аккаунта.</p>
+      </section>
+
+      @if (formOpen()) {
+        <section class="jk-card event-form" [formGroup]="eventForm">
+          <h2 class="jk-h4">{{ i18n.t('events.create') }}</h2>
+
+          <tui-textfield>
+            <input
+              aria-label="Название события"
+              placeholder="Например: Забег по чату"
+              formControlName="title"
+              tuiInput
+              /></tui-textfield>
+
+              <tui-textfield tuiChevron>
+              <input
+                aria-label="Тип события"
+                [readonly]="true"
+                [value]="typeLabels[typeValues.indexOf(eventForm.controls.type.value)]"
+                tuiInput
+                tuiSelectLike
+                />
           <tui-data-list-wrapper
             *tuiDropdown
             [items]="typeLabels"
             (itemClick)="eventForm.controls.type.setValue(typeValues[typeLabels.indexOf($event)])"
-            ></tui-data-list-wrapper>
-          </tui-textfield>
+                ></tui-data-list-wrapper>
+              </tui-textfield>
 
-          <tui-textfield>
-            <input
-              aria-label="Дата и время события"
-              type="datetime-local"
-              formControlName="startsAt"
-              tuiInputDateTime
-              />
-            </tui-textfield>
+              <tui-textfield>
+                <input
+                  aria-label="Дата и время события"
+                  type="datetime-local"
+                  formControlName="startsAt"
+                  tuiInputDateTime
+                  />
+                </tui-textfield>
 
-            <div class="editor-actions">
-              <button
-                type="button"
-                [disabled]="!title().trim()"
-                (click)="create()"
-                appearance="primary"
-                tuiButton
-              >
-                Создать
-              </button>
-              <button appearance="secondary" tuiButton type="button" (click)="formOpen.set(false)">
-                Отмена
-              </button>
-            </div>
-          </section>
-        }
+                <div class="editor-actions">
+                  <button
+                    type="button"
+                    [disabled]="!title().trim()"
+                    (click)="create()"
+                    appearance="primary"
+                    tuiButton
+                  >
+                    Создать
+                  </button>
+                  <button appearance="secondary" tuiButton type="button" (click)="formOpen.set(false)">
+                    Отмена
+                  </button>
+                </div>
+              </section>
+            }
 
-        <div class="toolbar">
-          <tui-textfield class="toolbar-search">
-            <tui-icon icon="@tui.search" />
-            <input
-              aria-label="Поиск событий"
-              placeholder="Поиск событий..."
-              type="search"
-              [value]="search()"
-              (input)="search.set($any($event.target).value)"
-              tuiInput
-              /></tui-textfield>
+            <div class="toolbar">
+              <tui-textfield class="toolbar-search">
+                <tui-icon icon="@tui.search" />
+                <input
+                  aria-label="Поиск событий"
+                  placeholder="Поиск событий..."
+                  type="search"
+                  [value]="search()"
+                  (input)="search.set($any($event.target).value)"
+                  tuiInput
+                  /></tui-textfield>
 
-              <div class="toolbar-chips">
-              @for (item of filters; track item.value) {
-              <button
-                  class="jk-chip toolbar-chip"
+                  <div class="toolbar-chips">
+                  @for (item of filters; track item.value) {
+                  <button
+                      class="jk-chip toolbar-chip"
+                      type="button"
+                      [class.jk-chip-active]="filter() === item.value"
+                      (click)="filter.set(item.value)"
+                    >
+                      {{ item.label }}
+                    </button>
+                  }
+                </div>
+
+                <button
+                  class="toolbar-reset"
+                  size="s"
                   type="button"
-                  [class.jk-chip-active]="filter() === item.value"
-                  (click)="filter.set(item.value)"
+                  (click)="reset()"
+                  appearance="flat"
+                  tuiButton
                 >
-                  {{ item.label }}
+                  Сбросить
                 </button>
-              }
-            </div>
+              </div>
 
-            <button
-              class="toolbar-reset"
-              size="s"
-              type="button"
-              (click)="reset()"
-              appearance="flat"
-              tuiButton
-            >
-              Сбросить
-            </button>
-          </div>
+              @if (rows().length) {
+                <div class="table-wrap">
+                  <table tuiTable>
+                    <thead tuiThead>
+                      <tr>
+                        <th tuiTh>{{ i18n.t('events.event') }}</th>
+                        <th tuiTh>{{ i18n.t('events.type') }}</th>
+                        <th tuiTh>{{ i18n.t('events.date') }}</th>
+                        <th tuiTh>{{ i18n.t('events.status') }}</th>
+                        <th tuiTh>{{ i18n.t('events.actions') }}</th>
+                      </tr>
+                    </thead>
 
-          @if (rows().length) {
-            <div class="table-wrap">
-              <table tuiTable>
-                <thead tuiThead>
-                  <tr>
-                    <th tuiTh>{{ i18n.t('events.event') }}</th>
-                    <th tuiTh>{{ i18n.t('events.type') }}</th>
-                    <th tuiTh>{{ i18n.t('events.date') }}</th>
-                    <th tuiTh>{{ i18n.t('events.status') }}</th>
-                    <th tuiTh>{{ i18n.t('events.actions') }}</th>
-                  </tr>
-                </thead>
-
-                <tbody tuiTbody>
-                  @for (event of rows(); track event.id) {
-                    <tr>
-                      <td tuiTd>
-                        <span class="event-cell">
-                          <span class="event-cell-icon">
-                            <tui-icon [icon]="event.typeIcon" />
-                          </span>
-                          {{ event.title }}
-                        </span>
-                      </td>
-                      <td tuiTd>{{ event.typeLabel }}</td>
-                      <td tuiTd>{{ event.dateLabel }}</td>
-                      <td tuiTd>
-                        <span [appearance]="event.statusBadge" tuiBadge>{{ event.statusLabel }}</span>
-                      </td>
-                      <td tuiTd class="td-actions">
-                        @if (event.status !== 'done') {
+                    <tbody tuiTbody>
+                      @for (event of rows(); track event.id) {
+                        <tr>
+                          <td tuiTd>
+                            <span class="event-cell">
+                              <span class="event-cell-icon">
+                                <tui-icon [icon]="event.typeIcon" />
+                              </span>
+                              {{ event.title }}
+                            </span>
+                          </td>
+                          <td tuiTd>{{ event.typeLabel }}</td>
+                          <td tuiTd>{{ event.dateLabel }}</td>
+                          <td tuiTd>
+                            <span [appearance]="event.statusBadge" tuiBadge>{{ event.statusLabel }}</span>
+                          </td>
+                          <td tuiTd class="td-actions">
+                            @if (event.status !== 'done') {
                         <button
                           size="s"
                           type="button"
@@ -142,8 +199,8 @@
                           appearance="flat"
                           iconStart="@tui.check"
                           tuiIconButton
-                          ></button>
-                        }
+                              ></button>
+                            }
                       <button
                         class="danger-action"
                         size="s"
@@ -153,21 +210,21 @@
                         appearance="flat"
                         iconStart="@tui.trash-2"
                         tuiIconButton
-                        ></button>
-                      </td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-          } @else {
-            <div class="jk-card jk-empty">
-              <span class="jk-empty-icon"><tui-icon icon="@tui.calendar-days" /></span>
-              <span class="jk-h4">{{ i18n.t('events.empty') }}</span>
+                            ></button>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <div class="jk-card jk-empty">
+                  <span class="jk-empty-icon"><tui-icon icon="@tui.calendar-days" /></span>
+                  <span class="jk-h4">{{ i18n.t('events.empty') }}</span>
             <span
               class="jk-body-sm jk-muted"
-              >{{ i18n.t('events.emptyHint') }}</span
-            >
+                  >{{ i18n.t('events.emptyHint') }}</span
+                >
+              </div>
+            }
           </div>
-        }
-      </div>

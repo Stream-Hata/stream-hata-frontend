@@ -5,6 +5,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { StreamEventsService } from '@api/events.service';
 import { I18nService } from '@api/i18n.service';
+import { StreamScheduleService } from '@api/stream-schedule.service';
 import { signalControl } from '@shared/helpers/form-control';
 import {
 	TuiTable,
@@ -89,6 +90,7 @@ const STATUS_BADGES: Record<string, string> = {
 export default class EventsPage {
 	readonly i18n = inject(I18nService);
 	private readonly service = inject(StreamEventsService);
+	readonly schedule = inject(StreamScheduleService);
 	private readonly destroyRef = inject(DestroyRef);
 	private readonly injector = inject(Injector);
 	private readonly refresh = signal(0);

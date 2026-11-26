@@ -2,7 +2,7 @@ import type { Routes } from '@angular/router';
 import { profileResolver } from './components/pages/profile-page/profile-resolver';
 import { rouletteResolver } from './components/pages/roulette-page/roulette-resolver';
 import { adminGuard } from './guards/admin.guard';
-import { landingGuard } from './guards/desktop.guard';
+import { desktopGuard, landingGuard } from './guards/desktop.guard';
 import { securityGuard } from './guards/security.guard';
 
 export const routes: Routes = [
@@ -32,6 +32,11 @@ export const routes: Routes = [
 		title: 'Проверка WebGL · StreamHata',
 	},
 	{
+		path: 'games',
+		loadComponent: () => import('./components/pages/games-page/games-page'),
+		title: 'Каталог игр · Nameless StreamHata',
+	},
+	{
 		path: '',
 		canActivate: [landingGuard],
 		loadComponent: () => import('./components/pages/landing-page/landing-page'),
@@ -39,6 +44,7 @@ export const routes: Routes = [
 	},
 	{
 		path: 'app',
+		canActivate: [desktopGuard],
 		loadComponent: () => import('./components/layout/app-shell/app-shell'),
 		children: [
 			{ path: '', pathMatch: 'full', redirectTo: 'dashboard' },

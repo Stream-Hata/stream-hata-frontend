@@ -1,3 +1,4 @@
+import type { ParamMap } from '@angular/router';
 import type { Game, GameListResponse, GameTier } from '@shared/types/game';
 import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -7,6 +8,8 @@ import { GamesCatalogService } from '@api/games-catalog.service';
 import { I18nService } from '@api/i18n.service';
 import { PlatformCatalogService } from '@api/platform-catalog.service';
 import { RoleService } from '@api/role.service';
+import { DOWNLOAD_URL } from '@shared/config';
+import { openDesktopAppOrDownload } from '@shared/helpers/open-desktop-app';
 import { imageUrl } from '@shared/helpers/proxy-image';
 import {
 	TuiButton,
@@ -27,7 +30,7 @@ import {
 	TuiSelect,
 	TuiSwitch,
 } from '@taiga-ui/kit';
-import { catchError, debounceTime, of, skip, startWith, timer } from 'rxjs';
+import { catchError, debounceTime, of, timer } from 'rxjs';
 
 const EMPTY_RESPONSE: GameListResponse = {
 	items: [],
@@ -85,12 +88,21 @@ export default class GamesPage {
 	private readonly catalog = inject(GamesCatalogService);
 	private readonly roles = inject(RoleService);
 	readonly i18n = inject(I18nService);
+	readonly downloadUrl = DOWNLOAD_URL;
 	private autoImportStarted = false;
-
-	readonly canImport = computed(() => this.roles.isAdmin());
 	private readonly destroyRef = inject(DestroyRef);
 	private readonly route = inject(ActivatedRoute);
 	private readonly router = inject(Router);
+	readonly publicCatalog = !this.route.snapshot.pathFromRoot.some(
+		(route) => route.routeConfig?.path === 'app',
+	);
+
+	readonly canImport = computed(() => !this.publicCatalog && this.roles.isAdmin());
+
+	openDesktopApp(event: MouseEvent): void {
+		event.preventDefault();
+		openDesktopAppOrDownload(DOWNLOAD_URL);
+	}
 
 	readonly pageSize = 24;
 	protected readonly imageUrl = imageUrl;
@@ -165,10 +177,12 @@ export default class GamesPage {
 
 	constructor() {
 		const preload = this.route.snapshot.data['games'] as GameListResponse | undefined;
+		this.applyQueryParams(this.route.snapshot.queryParamMap);
 
 		if (preload) {
 			this.response.set(preload);
 			this.page.set(preload.page || 1);
+			this.pageControl.setValue(preload.page || 1, { emitEvent: false });
 			this.loading.set(false);
 		}
 
@@ -180,21 +194,31 @@ export default class GamesPage {
 				if (resolved) {
 					this.response.set(resolved);
 					this.page.set(resolved.page || 1);
+					this.pageControl.setValue(resolved.page || 1, { emitEvent: false });
 					this.loading.set(false);
 				}
 			});
 
+		this.route.queryParamMap
+			.pipe(takeUntilDestroyed(this.destroyRef))
+			.subscribe((params) => {
+				if (this.applyQueryParams(params)) {
+					this.load();
+				}
+			});
+
 		this.form.valueChanges
-			.pipe(
-				startWith(this.form.getRawValue()),
-				skip(preload ? 1 : 0),
-				debounceTime(250),
-				takeUntilDestroyed(this.destroyRef),
-			)
+			.pipe(debounceTime(250), takeUntilDestroyed(this.destroyRef))
 			.subscribe(() => {
 				this.page.set(1);
+				this.pageControl.setValue(1, { emitEvent: false });
+				this.updateQueryParams(1, true);
 				this.load();
 			});
+
+		if (!preload) {
+			this.load();
+		}
 
 		timer(15000, 15000)
 			.pipe(takeUntilDestroyed(this.destroyRef))
@@ -205,6 +229,90 @@ export default class GamesPage {
 				this.autoImportStarted = true;
 				this.runAutoImport();
 			}
+		});
+	}
+
+	private applyQueryParams(params: ParamMap): boolean {
+		const page = Math.max(1, Math.trunc(Number(params.get('page')) || 1));
+		const rawPlatform = params.get('platform') ?? '';
+		const platform =
+			this.platformCatalog
+				.platforms()
+				.find((item) => item.code === rawPlatform || item.name === rawPlatform)
+				?.name ?? rawPlatform;
+		const tier = ({ gold: 'Gold', diamond: 'Diamond', platinum: 'Platinum' } as Record<string, string>)[
+			(params.get('tier') ?? '').toLowerCase()
+		] ?? 'Все тиры';
+		const age = ({ classic: 'Классика', retro: 'Ретро', modern: 'Современные', new: 'Новые' } as Record<
+			string,
+			string
+		>)[(params.get('age') ?? '').toLowerCase()] ?? 'Любой возраст';
+		const emulator =
+			params.get('emulator') === 'true' || params.get('emulator') === '1'
+				? 'Только с эмулятором'
+				: params.get('emulator') === 'false' || params.get('emulator') === '0'
+					? 'Без эмулятора'
+					: 'Любой эмулятор';
+		const yearFromValue = Number(params.get('yearFrom'));
+		const yearToValue = Number(params.get('yearTo'));
+		const next = {
+			q: params.get('q') ?? '',
+			platform: platform || 'Все платформы',
+			tier,
+			age,
+			emulator,
+			verified: params.get('verified') === 'true' || params.get('verified') === '1',
+			yearFrom: Number.isFinite(yearFromValue) && yearFromValue > 0 ? yearFromValue : null,
+			yearTo: Number.isFinite(yearToValue) && yearToValue > 0 ? yearToValue : null,
+		};
+		const current = this.form.getRawValue();
+		const formChanged = Object.keys(next).some(
+			(key) => current[key as keyof typeof current] !== next[key as keyof typeof next],
+		);
+		const pageChanged = page !== this.page();
+
+		if (formChanged) {
+			this.form.patchValue(next, { emitEvent: false });
+		}
+		if (pageChanged || this.pageControl.value !== page) {
+			this.page.set(page);
+			this.pageControl.setValue(page, { emitEvent: false });
+		}
+
+		return formChanged || pageChanged;
+	}
+
+	private updateQueryParams(page: number, replaceUrl = false): void {
+		const value = this.form.getRawValue();
+		const tier = ({ Gold: 'gold', Diamond: 'diamond', Platinum: 'platinum' } as Record<string, string>)[
+			value.tier
+		];
+		const age = ({ Классика: 'classic', Ретро: 'retro', Современные: 'modern', Новые: 'new' } as Record<
+			string,
+			string
+		>)[value.age];
+		const emulator =
+			value.emulator === 'Только с эмулятором'
+				? 'true'
+				: value.emulator === 'Без эмулятора'
+					? 'false'
+					: null;
+
+		void this.router.navigate([], {
+			relativeTo: this.route,
+			queryParams: {
+				q: value.q.trim() || null,
+				platform: value.platform === 'Все платформы' ? null : value.platform,
+				tier: tier || null,
+				age: age || null,
+				emulator,
+				verified: value.verified ? 'true' : null,
+				yearFrom: value.yearFrom && value.yearFrom > 0 ? value.yearFrom : null,
+				yearTo: value.yearTo && value.yearTo > 0 ? value.yearTo : null,
+				page: page > 1 ? page : null,
+			},
+			queryParamsHandling: 'merge',
+			replaceUrl,
 		});
 	}
 
@@ -219,7 +327,9 @@ export default class GamesPage {
 			.list({
 				q: value.q,
 				platform:
-					this.platformCatalog.platforms().find((platform) => platform.name === value.platform)?.code ?? '',
+					this.platformCatalog.platforms().find(
+						(platform) => platform.name === value.platform || platform.code === value.platform,
+					)?.code ?? (value.platform === 'Все платформы' ? '' : value.platform),
 				tier:
 					({ Gold: 'gold', Diamond: 'diamond', Platinum: 'platinum' } as Record<
 						string,
@@ -396,12 +506,9 @@ export default class GamesPage {
 		}
 
 		this.page.set(page);
-		this.pageControl.setValue(page);
-		void this.router.navigate([], {
-			relativeTo: this.route,
-			queryParams: { page },
-			queryParamsHandling: 'merge',
-		});
+		this.pageControl.setValue(page, { emitEvent: false });
+		this.load();
+		this.updateQueryParams(page);
 		window.scrollTo({ top: 0, behavior: 'smooth' });
 	}
 

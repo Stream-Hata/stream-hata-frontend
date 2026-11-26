@@ -171,3 +171,62 @@
 	background: var(--pale-info);
 	color: var(--accent-secondary);
 }
+
+
+.stream-schedule {
+	display: grid;
+	gap: var(--space-md);
+}
+
+.stream-schedule-heading,
+.schedule-controls {
+	display: flex;
+	gap: var(--space-md);
+	align-items: center;
+	justify-content: space-between;
+}
+
+.schedule-enabled,
+.schedule-days,
+.schedule-controls label {
+	display: flex;
+	gap: var(--space-xs);
+	align-items: center;
+}
+
+.schedule-days {
+	flex-wrap: wrap;
+}
+
+.schedule-day {
+	justify-content: center;
+	min-width: 42px;
+}
+
+.schedule-controls label {
+	flex-direction: column;
+	align-items: flex-start;
+}
+
+.schedule-time,
+.schedule-reminder {
+	min-height: 40px;
+	padding: 0 var(--space-sm);
+	border: 1px solid var(--border-normal);
+	border-radius: var(--radius-sm);
+	background: var(--surface-elevated-1);
+	color: var(--text-primary);
+	font: inherit;
+}
+
+.schedule-note {
+	margin: 0;
+}
+
+@media (width <= 640px) {
+	.stream-schedule-heading,
+	.schedule-controls {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+}

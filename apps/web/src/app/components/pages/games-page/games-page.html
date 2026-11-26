@@ -1,4 +1,17 @@
-<div class="jk-page games-page">
+@if (publicCatalog) {
+  <header class="games-public-header">
+    <div class="games-public-header-inner">
+      <a class="games-public-brand" routerLink="/">Nameless StreamHata</a>
+      <nav class="games-public-nav" aria-label="Основная навигация">
+        <a routerLink="/games" aria-current="page">Игры</a>
+        <a routerLink="/events">События</a>
+        <a routerLink="/faq">FAQ</a>
+      </nav>
+      <a class="games-public-app-link" [href]="downloadUrl" (click)="openDesktopApp($event)">Открыть приложение</a>
+    </div>
+  </header>
+}
+<div class="jk-page games-page" [class.games-page-public]="publicCatalog">
   <div class="games-sticky">
     <header class="jk-page-header">
       <div class="jk-page-header-text">
@@ -340,6 +353,7 @@
                                           <button
                                             type="button"
                                             [class.pages-dropdown-active]="item === page()"
+                                            [attr.aria-current]="item === page() ? 'page' : null"
                                             (click)="setPage(item)"
                                           >
                                             {{ item }}
