@@ -141,6 +141,7 @@ export const RU = {
 	'viewers.last': 'Последний раз',
 	'viewers.owners': 'Владельцы канала',
 	'viewers.roleViewer': 'Зритель',
+	'viewers.roleStreamer': 'Стример',
 	'viewers.roleVip': 'VIP',
 	'viewers.roleModerator': 'Модератор',
 	'viewers.roleAdmin': 'Админ',

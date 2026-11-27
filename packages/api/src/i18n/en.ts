@@ -141,6 +141,7 @@ export const EN = {
 	'viewers.last': 'Last seen',
 	'viewers.owners': 'Channel owners',
 	'viewers.roleViewer': 'Viewer',
+	'viewers.roleStreamer': 'Streamer',
 	'viewers.roleVip': 'VIP',
 	'viewers.roleModerator': 'Moderator',
 	'viewers.roleAdmin': 'Admin',

@@ -210,6 +210,7 @@ export default class AdminPage {
 			admin: 'Админ',
 			moderator: 'Модератор',
 			vip: 'VIP',
+			streamer: 'Стример',
 			viewer: 'Зритель',
 		};
 

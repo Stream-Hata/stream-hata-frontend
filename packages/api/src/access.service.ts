@@ -2,7 +2,7 @@ import type { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 
-export type AccessRole = 'owner' | 'admin' | 'moderator' | 'vip' | 'viewer';
+export type AccessRole = 'owner' | 'admin' | 'moderator' | 'vip' | 'streamer' | 'viewer';
 
 export interface AccessRoles {
 	owners: string[];

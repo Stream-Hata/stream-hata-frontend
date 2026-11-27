@@ -23,8 +23,8 @@ import {
 import { TuiBadge, TuiChevron, TuiDataListWrapper } from '@taiga-ui/kit';
 import { catchError, of } from 'rxjs';
 
-const ROLE_VALUES: AccessRole[] = ['viewer', 'vip', 'moderator', 'admin', 'owner'];
-const ROLE_LABELS = ['Зритель', 'VIP', 'Модератор', 'Админ', 'Владелец'];
+const ROLE_VALUES: AccessRole[] = ['viewer', 'streamer', 'vip', 'moderator', 'admin', 'owner'];
+const ROLE_LABELS = ['Зритель', 'Стример', 'VIP', 'Модератор', 'Админ', 'Владелец'];
 
 @Component({
 	imports: [
@@ -212,7 +212,7 @@ export class UsersPage {
 			return 'vip';
 		}
 
-		return 'viewer';
+		return 'streamer';
 	}
 
 	roleLabel(login: string): string {

@@ -65,7 +65,7 @@ export class RoleService {
 			return 'vip';
 		}
 
-		return 'viewer';
+		return 'streamer';
 	});
 
 	readonly isAdmin = computed(() => this.role() === 'owner' || this.role() === 'admin');

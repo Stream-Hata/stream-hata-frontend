@@ -64,9 +64,10 @@ export default class ViewersPage {
 
 	readonly roles = signal<AccessRoles>({ owners: [], admins: [], moderators: [], vips: [] });
 	readonly ownerDraft = signal('');
-	readonly roleValues: AccessRole[] = ['viewer', 'vip', 'moderator', 'admin', 'owner'];
+	readonly roleValues: AccessRole[] = ['viewer', 'streamer', 'vip', 'moderator', 'admin', 'owner'];
 	readonly roleLabels = computed(() => [
 		this.i18n.t('viewers.roleViewer'),
+		this.i18n.t('viewers.roleStreamer'),
 		this.i18n.t('viewers.roleVip'),
 		this.i18n.t('viewers.roleModerator'),
 		this.i18n.t('viewers.roleAdmin'),
@@ -116,7 +117,7 @@ export default class ViewersPage {
 			return 'vip';
 		}
 
-		return 'viewer';
+		return 'streamer';
 	}
 
 	roleLabel(login: string): string {
