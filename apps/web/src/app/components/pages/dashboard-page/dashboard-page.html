@@ -173,8 +173,8 @@
         <tui-icon icon="@tui.plus" />
       </span>
       <div class="stream-info">
-        <span class="stream-name">{{ online() ? 'Стрим активен' : 'Стрим оффлайн' }}</span>
-        <span class="jk-caption">{{ channel() }} · чатерсов {{ chatters() }}</span>
+        <span class="stream-name">{{ online() ? ('dashboardPage.18' | translate) : ('dashboardPage.19' | translate) }}</span>
+        <span class="jk-caption">{{ channel() }} · {{ 'dashboardPage.20' | translate }} {{ chatters() }}</span>
       </div>
     </div>
 
@@ -260,7 +260,7 @@
       <h2 class="jk-h4">{{ 'dashboardPage.15' | translate }}</h2>
       <p class="jk-caption">{{ 'dashboardPage.14' | translate }}</p>
     </div>
-    <span class="jk-caption">{{ timeline().length }} событий</span>
+    <span class="jk-caption">{{ timeline().length }} {{ 'dashboardPage.21' | translate }}</span>
   </div>
   <div class="timeline-list">
     @for (item of timeline(); track item.id) {
@@ -290,7 +290,7 @@
           <tr>
             <th tuiTh>{{ 'events.event' | translate }}</th>
             <th tuiTh>{{ 'wheel.lot.viewer' | translate }}</th>
-            <th tuiTh>Время</th>
+            <th tuiTh>{{ 'dashboardPage.22' | translate }}</th>
           </tr>
         </thead>
 

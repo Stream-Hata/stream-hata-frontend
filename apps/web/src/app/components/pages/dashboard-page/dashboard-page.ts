@@ -128,8 +128,8 @@ export default class DashboardPage {
 			entries.push({
 				id: 'session-start',
 				time: current.startedAt,
-				title: 'Старт стрима',
-				detail: 'Сессия началась',
+				title: this.i18n.t('dashboardPage.sessionStart'),
+				detail: this.i18n.t('dashboardPage.sessionStarted'),
 			});
 		}
 
@@ -141,11 +141,14 @@ export default class DashboardPage {
 
 		return Number.isNaN(date.getTime())
 			? '—'
-			: date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+			: date.toLocaleTimeString(this.i18n.language() === 'en' ? 'en-US' : 'ru-RU', {
+				hour: '2-digit',
+				minute: '2-digit',
+			});
 	}
 
 	readonly online = computed(() => Boolean(this.twitch()?.valid && this.twitch()?.steam?.online));
-	readonly channel = computed(() => this.twitch()?.user?.displayName ?? 'не подключён');
+	readonly channel = computed(() => this.twitch()?.user?.displayName ?? this.i18n.t('settings.notConnectedShort'));
 
 	readonly viewers = computed(() => Number(this.twitch()?.steam?.viewerCount ?? '') || 0);
 

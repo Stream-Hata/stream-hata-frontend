@@ -203,6 +203,7 @@
 	min-height: 0;
 	scrollbar-gutter: stable;
 	overscroll-behavior: contain;
+	view-transition-name: route-content;
 }
 
 .topbar {
