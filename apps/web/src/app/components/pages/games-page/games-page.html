@@ -29,10 +29,10 @@
             tuiButton
             tuiChevron
           >
-            {{ importing() ? 'Импортируем…' : 'Импорт из сервиса' }}
+            {{ importing() ? ('games.importing' | translate) : ('games.import' | translate) }}
           </button>
         }
-        <span appearance="info" tuiBadge>{{ response().total }} игр</span>
+        <span appearance="info" tuiBadge>{{ response().total }} {{ 'games.total' | translate }}</span>
       </div>
 
       <ng-template #importPanel>
@@ -58,14 +58,14 @@
               <input
                 aria-label="{{ 'attrs.104' | translate }}"
                 [readonly]="true"
-                [formControl]="importOrderControl"
+                [value]="importOrderLabel()"
                 tuiInput
                 tuiSelectLike
                 />
               <tui-data-list-wrapper
                 *tuiDropdown
-                [items]="importOrderValues"
-                (itemClick)="importOrderControl.setValue($event)"
+                [items]="importOrderValues()"
+                (itemClick)="setImportOrder($event)"
                 ></tui-data-list-wrapper>
               </tui-textfield>
 
@@ -95,7 +95,7 @@
                     <span class="jk-caption">{{ 'games.yearFrom' | translate }}</span>
                     <tui-textfield>
                       <input tuiInputNumber
-                        aria-label="Год от" [min]="1950" [max]="2030"
+                        aria-label="{{ 'games.yearFrom' | translate }}" [min]="1950" [max]="2030"
 
                         [formControl]="importYearFromControl"
                         />
@@ -106,7 +106,7 @@
                       <span class="jk-caption">{{ 'games.yearTo' | translate }}</span>
                       <tui-textfield>
                         <input tuiInputNumber
-                          aria-label="Год до" [min]="1950" [max]="2030"
+                          aria-label="{{ 'games.yearTo' | translate }}" [min]="1950" [max]="2030"
 
                           [formControl]="importYearToControl"
                           />
@@ -115,7 +115,7 @@
 
                       <label class="import-toggle">
                         <input
-                          aria-label="Только игры, которых нет в RGG"
+                          aria-label="{{ 'games.onlyMissing' | translate }}"
                           type="checkbox"
                           [formControl]="importOnlyMissingControl"
                           tuiSwitch
@@ -145,7 +145,7 @@
                           <div class="import-search-row">
                             <tui-textfield class="import-search-input">
                               <input
-                                aria-label="Название игры для импорта"
+                                aria-label="{{ 'games.importPlaceholder' | translate }}"
                                 placeholder="The Elder Scrolls: Arena"
                                 tuiInput
                                 [formControl]="importQueryControl"
@@ -157,7 +157,7 @@
                                 tuiButton
                                 [disabled]="importSearching()"
                               >
-                                {{ importSearching() ? 'Ищем…' : 'Найти и добавить' }}
+                                {{ importSearching() ? ('games.searching' | translate) : ('games.find' | translate) }}
                               </button>
                             </div>
                             @if (importSearchText()) {
@@ -172,8 +172,8 @@
                       <tui-textfield class="games-search">
                         <tui-icon icon="@tui.search" />
                         <input
-                          aria-label="Поиск игры"
-                          placeholder="Название игры…"
+                          aria-label="{{ 'games.search' | translate }}"
+                          placeholder="{{ 'games.searchPlaceholder' | translate }}"
                           type="search"
                           formControlName="q"
                           tuiInput
@@ -182,67 +182,67 @@
 
                         <tui-textfield tuiChevron>
                           <input
-                            aria-label="Платформа"
+                            aria-label="{{ 'games.platform' | translate }}"
                             [readonly]="true"
-                            formControlName="platform"
+                            [value]="platformLabel()"
                             tuiInput
                             tuiSelectLike
                             />
                         <tui-data-list-wrapper
                           *tuiDropdown
                           [items]="platformValues()"
-                          (itemClick)="form.controls.platform.setValue($event)"
+                          (itemClick)="setPlatform($event)"
                             ></tui-data-list-wrapper>
                           </tui-textfield>
 
                           <tui-textfield tuiChevron>
                             <input
-                              aria-label="Тир"
+                              aria-label="{{ 'games.tier' | translate }}"
                               [readonly]="true"
-                              formControlName="tier"
+                              [value]="tierFilterLabel()"
                               tuiInput
                               tuiSelectLike
                               />
                           <tui-data-list-wrapper
                             *tuiDropdown
-                            [items]="tierSelectValues"
-                            (itemClick)="form.controls.tier.setValue($event)"
+                            [items]="tierSelectValues()"
+                            (itemClick)="setTier($event)"
                               ></tui-data-list-wrapper>
                             </tui-textfield>
 
                             <tui-textfield tuiChevron>
                               <input
-                                aria-label="Возраст"
+                                aria-label="{{ 'games.age' | translate }}"
                                 [readonly]="true"
-                                formControlName="age"
+                                [value]="ageFilterLabel()"
                                 tuiInput
                                 tuiSelectLike
                                 />
                             <tui-data-list-wrapper
                               *tuiDropdown
-                              [items]="ageSelectValues"
-                              (itemClick)="form.controls.age.setValue($event)"
+                              [items]="ageSelectValues()"
+                              (itemClick)="setAge($event)"
                                 ></tui-data-list-wrapper>
                               </tui-textfield>
 
                               <tui-textfield tuiChevron>
                                 <input
-                                  aria-label="Эмулятор"
+                                  aria-label="{{ 'games.emulator' | translate }}"
                                   [readonly]="true"
-                                  formControlName="emulator"
+                                  [value]="emulatorFilterLabel()"
                                   tuiInput
                                   tuiSelectLike
                                   />
                               <tui-data-list-wrapper
                                 *tuiDropdown
-                                [items]="emulatorSelectValues"
-                                (itemClick)="form.controls.emulator.setValue($event)"
+                                [items]="emulatorSelectValues()"
+                                (itemClick)="setEmulator($event)"
                                   ></tui-data-list-wrapper>
                                 </tui-textfield>
 
                                 <label class="games-verified">
                                   <input
-                                    aria-label="Только из сервисов"
+                                    aria-label="{{ 'games.verified' | translate }}"
                                     type="checkbox"
                                     formControlName="verified"
                                     tuiSwitch
@@ -286,7 +286,7 @@
                                         <h2 class="game-title">{{ game.title }}</h2>
                                       <span
                                         class="game-year"
-                                        >{{ game.year || 'Год неизвестен' }}</span>
+                                        >{{ game.year || ('games.yearUnknown' | translate) }}</span>
                                         <span
                                           class="game-emulator"
                                           [class.game-emulator-off]="!game.emulatorsRequired"

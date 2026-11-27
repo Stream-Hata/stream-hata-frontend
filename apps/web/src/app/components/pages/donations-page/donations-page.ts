@@ -3,6 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { DonationsService } from '@api/donations.service';
+import { I18nService } from '@api/i18n.service';
 import { openOAuthInSystemBrowser } from '@shared/helpers/open-oauth-in-system-browser';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import {
@@ -49,6 +50,7 @@ const EMPTY: DonationsSnapshot = {
 })
 export default class DonationsPage {
 	private readonly service = inject(DonationsService);
+	private readonly i18n = inject(I18nService);
 	readonly authError = signal('');
 
 	readonly snapshot = toSignal(
@@ -78,16 +80,16 @@ export default class DonationsPage {
 		this.authError.set('');
 		this.service.getDonationAlertsAuthUrl().subscribe({
 			next: ({ url }) => openOAuthInSystemBrowser(url),
-			error: (response) => this.authError.set(response.error?.error ?? 'DonationAlerts не настроен'),
+			error: (response) => this.authError.set(response.error?.error ?? this.i18n.t('donationsPage.notConfigured')),
 		});
 	}
 
 	stateLabel(state: string): string {
 		return {
-			connected: 'Подключено',
-			listening: 'Подключено',
-			disconnected: 'Не подключено',
-			error: 'Ошибка',
+			connected: this.i18n.t('donationsPage.statusConnected'),
+			listening: this.i18n.t('donationsPage.statusConnected'),
+			disconnected: this.i18n.t('donationsPage.statusDisconnected'),
+			error: this.i18n.t('donationsPage.statusError'),
 		}[state] ?? state;
 	}
 
@@ -98,12 +100,12 @@ export default class DonationsPage {
 			donationto: 'DonationTo',
 			donatestream: 'Donate.stream',
 			donatepay: 'DonatePay',
-			generic: 'Универсальный вебхук',
+			generic: this.i18n.t('donationsPage.genericWebhook'),
 		}[name] ?? name;
 	}
 
 	formatAmount(amount: number, currency: string): string {
-		return `${amount.toLocaleString('ru-RU')} ${currencySymbol(currency)}`;
+		return `${amount.toLocaleString(this.i18n.language() === 'en' ? 'en-US' : 'ru-RU')} ${currencySymbol(currency)}`;
 	}
 
 	formatDuration(seconds: number): string {
@@ -120,7 +122,9 @@ export default class DonationsPage {
 
 		const date = new Date(value);
 
-		return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('ru-RU', DATE_FORMAT);
+		return Number.isNaN(date.getTime())
+			? '—'
+			: date.toLocaleString(this.i18n.language() === 'en' ? 'en-US' : 'ru-RU', DATE_FORMAT);
 	}
 
 	private formatMoney(values: Record<string, number>): string {

@@ -22,8 +22,26 @@
 .site-error, .site-success { padding: var(--space-sm) var(--space-md); border-radius: var(--radius-md); }
 .site-error { background: var(--tui-background-negative); color: var(--tui-text-negative); }
 .site-success { background: var(--tui-background-positive); color: var(--tui-text-positive); }
-.site-state { display: flex; gap: var(--space-sm); align-items: center; }
+.site-state { display: grid; gap: var(--space-md); padding: var(--space-lg); }
+.site-loading-message { display: flex; gap: var(--space-sm); align-items: center; }
+.site-loading-message tui-icon { animation: site-loader-spin 900ms linear infinite; }
+.site-loading-progress { position: relative; overflow: hidden; width: 100%; height: 5px; border-radius: 999px; background: var(--surface-raised); }
+
+.site-loading-progress span {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: -38%;
+	width: 38%;
+	border-radius: inherit;
+	background: linear-gradient(90deg, var(--accent-primary), var(--accent-cyan, var(--accent-primary)));
+	animation: site-loader-run 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.site-error-row { display: flex; gap: var(--space-sm); align-items: center; }
+.site-error-row .site-error { flex: 1 1 auto; margin: 0; }
 .site-block-enter { animation: site-block-enter 220ms var(--ease-standard) both; }
 @keyframes site-block-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-@media (prefers-reduced-motion: reduce) { .site-block-enter { animation: none; } }
+@keyframes site-loader-spin { to { transform: rotate(360deg); } }
+@keyframes site-loader-run { to { transform: translateX(365%); } }
+@media (prefers-reduced-motion: reduce) { .site-block-enter, .site-loading-message tui-icon, .site-loading-progress span { animation: none; } }
 @media (width <= 760px) { .site-fields { grid-template-columns: 1fr; } .site-field-wide { grid-column: auto; } .site-header-actions { align-items: stretch; } .site-header-actions > * { width: 100%; } .site-design-controls { align-items: flex-start; } }

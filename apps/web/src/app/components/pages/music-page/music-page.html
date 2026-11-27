@@ -7,7 +7,7 @@
 
     <div class="jk-page-actions">
       <button appearance="jkit-tint-cyan" tuiButton type="button" (click)="sendToTelegram()">
-        {{ telegramSent() ? 'Отправлено' : 'В Telegram' }}
+        {{ telegramSent() ? ('common.sent' | translate) : ('musicPage.toTelegram' | translate) }}
       </button>
       <button appearance="jkit-tint" type="button" (click)="exportCsv()" tuiButton>
         <tui-icon icon="@tui.copy" />
@@ -36,7 +36,7 @@
         appearance="primary"
         tuiButton
       >
-        {{ adding() ? 'Добавляем…' : 'Добавить трек' }}
+        {{ adding() ? ('musicPage.adding' | translate) : ('musicPage.addTrack' | translate) }}
       </button>
 
       @if (error(); as message) {
@@ -63,7 +63,7 @@
               <th tuiTh>{{ 'wheel.lot.album' | translate }}</th>
               <th tuiTh>{{ 'journal.durationLabel' | translate }}</th>
               <th tuiTh>{{ 'gameDetails.year' | translate }}</th>
-              <th tuiTh>Links</th>
+              <th tuiTh>{{ 'musicPage.links' | translate }}</th>
               <th tuiTh class="col-actions"><span class="sr-only">{{ 'commands.actions' | translate }}</span></th>
             </tr>
           </thead>
@@ -109,11 +109,10 @@
     } @else {
       <div class="jk-card jk-empty">
         <span class="jk-empty-icon"><tui-icon icon="@tui.music" /></span>
-        <span class="jk-h4">{{ filter() ? 'Ничего не найдено' : 'Трек-лист пуст' }}</span>
+        <span class="jk-h4">{{ filter() ? ('search.noResults' | translate) : ('musicPage.empty' | translate) }}</span>
         @if (!filter()) {
           <span class="jk-body-sm jk-muted">
-            Кидайте YouTube-ссылки в чат — бот сам распарсит название, автора, альбом, год и
-            длительность. Или добавьте трек вручную сверху.
+            {{ 'musicPage.1' | translate }}
           </span>
         }
       </div>

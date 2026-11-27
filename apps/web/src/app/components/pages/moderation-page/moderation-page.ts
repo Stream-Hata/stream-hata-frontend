@@ -1,8 +1,10 @@
+import type { TranslationKey } from '@api/i18n.service';
 import type { WordListPreset } from '@api/moderation.service';
 import type { ModerationFilters, ModerationLogEntry } from '@shared/types/automation';
 import { Component, computed, DestroyRef, inject, Injector, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
+import { I18nService } from '@api/i18n.service';
 import { ModerationService } from '@api/moderation.service';
 import { signalControl } from '@shared/helpers/form-control';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
@@ -33,11 +35,10 @@ import {
 } from '@taiga-ui/kit';
 import { catchError, map, of, switchMap, timer } from 'rxjs';
 
-const PRESET_LABELS: Record<string, string> = {
-	'': 'Открытые списки…',
-	'basic-ru': 'Базовый RU',
-	'spam-scam': 'Спам и скам',
-	'twitch-basic': 'Twitch: базовые правила',
+const PRESET_LABEL_KEYS: Record<string, TranslationKey> = {
+	'basic-ru': 'moderationPage.presetBasic',
+	'spam-scam': 'moderationPage.presetSpamScam',
+	'twitch-basic': 'moderationPage.presetTwitch',
 };
 
 @Component({
@@ -66,7 +67,7 @@ const PRESET_LABELS: Record<string, string> = {
 	selector: 'app-moderation-page',
 	providers: [
 		tuiItemsHandlersProvider({
-			stringify: signal((value: string) => PRESET_LABELS[value] ?? value),
+			stringify: signal((value: string) => value),
 		}),
 	],
 	styleUrl: './moderation-page.scss',
@@ -74,6 +75,7 @@ const PRESET_LABELS: Record<string, string> = {
 })
 export default class ModerationPage {
 	private readonly service = inject(ModerationService);
+	readonly i18n = inject(I18nService);
 	private readonly destroyRef = inject(DestroyRef);
 	private readonly injector = inject(Injector);
 
@@ -128,8 +130,12 @@ export default class ModerationPage {
 	readonly presetIdControl = signalControl(this.presetId, this.injector);
 	readonly presetValues = computed(() => ['', ...this.presets().map((preset) => preset.id)]);
 	readonly presetLabels = computed(() => [
-		'Открытые списки…',
-		...this.presets().map((preset) => preset.name),
+		this.i18n.t('moderationPage.openLists'),
+		...this.presets().map((preset) => {
+			const labelKey = PRESET_LABEL_KEYS[preset.id];
+
+			return labelKey ? this.i18n.t(labelKey) : preset.name;
+		}),
 	]);
 
 	readonly listUrl = signal('');
@@ -139,13 +145,13 @@ export default class ModerationPage {
 		{
 			icon: '@tui.copy',
 			id: 'dedupe',
-			label: 'Дубликаты',
+			labelKey: 'moderationPage.pluginDedupe',
 			run: (text: string) => this.mergeWords(this.parseWords(text)),
 		},
 		{
 			icon: '@tui.arrow-down-up',
 			id: 'sort',
-			label: 'Сортировать',
+			labelKey: 'moderationPage.pluginSort',
 			run: (text: string) =>
 				this.parseWords(text)
 					.sort((a, b) => a.localeCompare(b))
@@ -154,13 +160,13 @@ export default class ModerationPage {
 		{
 			icon: '@tui.case-lower',
 			id: 'lower',
-			label: 'Нижний регистр',
+			labelKey: 'moderationPage.pluginLowercase',
 			run: (text: string) => text.toLowerCase(),
 		},
 		{
 			icon: '@tui.message-square-off',
 			id: 'comments',
-			label: 'Без комментариев',
+			labelKey: 'moderationPage.pluginNoComments',
 			run: (text: string) =>
 				text
 					.split('\n')
@@ -170,7 +176,7 @@ export default class ModerationPage {
 		{
 			icon: '@tui.eraser',
 			id: 'trim',
-			label: 'Обрезать пробелы',
+			labelKey: 'moderationPage.pluginTrim',
 			run: (text: string) =>
 				text
 					.split('\n')
@@ -230,7 +236,7 @@ export default class ModerationPage {
 				);
 				this.listUrl.set('');
 			},
-			error: (response) => this.error.set(response.error?.error ?? 'Не удалось загрузить список'),
+			error: (response) => this.error.set(response.error?.error ?? this.i18n.t('moderationPage.errorLoad')),
 		});
 	}
 

@@ -137,6 +137,7 @@ export default class SiteBuilderPage {
 	private readonly sites = inject(StreamerSiteService);
 	private readonly destroyRef = inject(DestroyRef);
 	private toolbarHintObserver?: MutationObserver;
+	private loadWatchdog: ReturnType<typeof setTimeout> | undefined;
 
 	readonly title = new FormControl('', { nonNullable: true });
 	readonly slug = new FormControl('', { nonNullable: true });
@@ -149,19 +150,33 @@ export default class SiteBuilderPage {
 			this.i18n.language();
 			this.installToolbarHints();
 		});
-		this.destroyRef.onDestroy(() => this.toolbarHintObserver?.disconnect());
+		this.destroyRef.onDestroy(() => {
+			this.toolbarHintObserver?.disconnect();
+			if (this.loadWatchdog) clearTimeout(this.loadWatchdog);
+		});
 	}
 
 	load(): void {
+		if (this.loadWatchdog) clearTimeout(this.loadWatchdog);
 		this.loading.set(true);
 		this.error.set('');
+		this.loadWatchdog = setTimeout(() => {
+			if (this.loading()) {
+				this.loading.set(false);
+				this.error.set(this.i18n.t('siteBuilder.errorLoad'));
+			}
+		}, 12_000);
 		this.sites
 			.current()
 			.pipe(
-				timeout({ first: 15_000 }),
+				timeout({ first: 10_000 }),
 				catchError(() => of(null)),
 				takeUntilDestroyed(this.destroyRef),
-				finalize(() => this.loading.set(false)),
+				finalize(() => {
+					if (this.loadWatchdog) clearTimeout(this.loadWatchdog);
+					this.loadWatchdog = undefined;
+					this.loading.set(false);
+				}),
 			)
 			.subscribe((site) => {
 				if (!site) {

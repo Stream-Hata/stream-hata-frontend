@@ -2,6 +2,7 @@ import type { PollsState } from '@shared/types/automation';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { PollsService } from '@api/engagement.services';
+import { I18nService } from '@api/i18n.service';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import {
 	TuiTable,
@@ -44,6 +45,7 @@ const DATE_FORMAT: Intl.DateTimeFormatOptions = {
 })
 export default class PollsPage {
 	private readonly service = inject(PollsService);
+	private readonly i18n = inject(I18nService);
 
 	readonly refresh = signal(0);
 
@@ -55,7 +57,7 @@ export default class PollsPage {
 	);
 
 	readonly title = signal('');
-	readonly choices = signal('Спрятаться\nСражаться');
+	readonly choices = signal(`${this.i18n.t('pollsPage.defaultChoiceOne')}\n${this.i18n.t('pollsPage.defaultChoiceTwo')}`);
 	readonly duration = signal(120);
 	readonly error = signal<string | null>(null);
 
@@ -72,14 +74,14 @@ export default class PollsPage {
 			.filter(Boolean);
 
 		this.service
-			.create(this.title().trim() || 'Голосование чата', list, this.duration())
+			.create(this.title().trim() || this.i18n.t('pollsPage.defaultTitle'), list, this.duration())
 			.subscribe({
 				next: () => {
 					this.title.set('');
 					this.refresh.update((v) => v + 1);
 				},
 				error: (response) => {
-					this.error.set(response.error?.error ?? 'Не удалось создать опрос');
+					this.error.set(response.error?.error ?? this.i18n.t('pollsPage.createError'));
 				},
 			});
 	}
@@ -108,6 +110,8 @@ export default class PollsPage {
 	formatDate(value: string): string {
 		const date = new Date(value);
 
-		return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('ru-RU', DATE_FORMAT);
+		return Number.isNaN(date.getTime())
+			? '—'
+			: date.toLocaleString(this.i18n.language() === 'en' ? 'en-US' : 'ru-RU', DATE_FORMAT);
 	}
 }

@@ -22,9 +22,17 @@
   </header>
 
   @if (loading()) {
-    <section class="jk-card site-state" animate.enter="site-block-enter"><tui-icon icon="@tui.loader" /> {{ i18n.t('siteBuilder.loading') }}</section>
+    <section class="jk-card site-state" aria-live="polite" animate.enter="site-block-enter">
+      <div class="site-loading-message"><tui-icon icon="@tui.loader" /> {{ i18n.t('siteBuilder.loading') }}</div>
+      <div class="site-loading-progress" role="progressbar" [attr.aria-label]="i18n.t('siteBuilder.loading')"><span></span></div>
+    </section>
   } @else {
-    @if (error()) { <p class="site-error" role="alert" animate.enter="site-block-enter">{{ error() }}</p> }
+    @if (error()) {
+      <div class="site-error-row" role="alert" animate.enter="site-block-enter">
+        <p class="site-error">{{ error() }}</p>
+        <button type="button" appearance="secondary" tuiButton (click)="load()">{{ i18n.t('common.retry') }}</button>
+      </div>
+    }
     @if (saved()) { <p class="site-success" role="status" animate.enter="site-block-enter">{{ i18n.t('siteBuilder.saved') }}</p> }
 
     <section class="jk-card site-settings-card" animate.enter="site-block-enter">

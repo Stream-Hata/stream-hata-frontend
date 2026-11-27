@@ -3,6 +3,7 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { ChatJuryService } from '@api/chat-jury.service';
+import { I18nService } from '@api/i18n.service';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton, TuiIcon } from '@taiga-ui/core';
 import { TuiBadge } from '@taiga-ui/kit';
@@ -17,6 +18,7 @@ import { ApprovalRing } from '../../ui/approval-ring/approval-ring';
 })
 export default class ChatJuryPage {
 	private readonly service = inject(ChatJuryService);
+	private readonly i18n = inject(I18nService);
 
 	readonly jury = toSignal(
 		timer(0, 2000).pipe(
@@ -88,7 +90,7 @@ export default class ChatJuryPage {
 	readonly ending = computed(() => this.voting() && this.remainingSeconds() <= 10);
 
 	startTest(): void {
-		this.service.startTest('Стоит ли послушать этот совет?').subscribe();
+		this.service.startTest(this.i18n.t('chatJuryPage.testQuestion')).subscribe();
 	}
 
 	stop(): void {
@@ -106,6 +108,9 @@ export default class ChatJuryPage {
 
 		return Number.isNaN(date.getTime())
 			? '—'
-			: date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+			: date.toLocaleTimeString(this.i18n.language() === 'en' ? 'en-US' : 'ru-RU', {
+				hour: '2-digit',
+				minute: '2-digit',
+			});
 	}
 }

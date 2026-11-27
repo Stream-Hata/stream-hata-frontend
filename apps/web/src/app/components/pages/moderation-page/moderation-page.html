@@ -7,7 +7,7 @@
 
     <div class="jk-page-actions">
       <button appearance="primary" tuiButton type="button" (click)="save()">
-        {{ saved() ? 'Сохранено' : 'Сохранить фильтры' }}
+        {{ saved() ? ('notifications.saved' | translate) : ('moderationPage.saveFilters' | translate) }}
       </button>
     </div>
   </header>
@@ -20,7 +20,7 @@
           <span class="jk-caption">{{ 'moderationPage.7' | translate }}</span>
         </div>
         <input
-          aria-label="Сухой прогон"
+          aria-label="{{ 'moderationPage.11' | translate }}"
           type="checkbox"
           [formControl]="dryRunControl"
           tuiSwitch
@@ -58,7 +58,7 @@
                 <span class="cfg-label">{{ 'moderationPage.3' | translate }}</span>
                 <span class="jk-caption">{{ 'moderationPage.10' | translate }}</span>
               </div>
-              <span appearance="info" tuiBadge>{{ wordCount() }} слов</span>
+              <span appearance="info" tuiBadge>{{ wordCount() }} {{ 'moderationPage.words' | translate }}</span>
             </div>
 
             <div class="words-toolbar">
@@ -71,7 +71,7 @@
                   appearance="flat"
                   tuiButton
                 >
-                  {{ plugin.label }}
+                  {{ i18n.t(plugin.labelKey) }}
                 </button>
               }
 
@@ -87,7 +87,7 @@
 
               <tui-textfield class="words-textarea">
                 <textarea
-                  aria-label="Запрещённые слова"
+                  aria-label="{{ 'moderationPage.3' | translate }}"
                   rows="6"
                   [value]="bannedWords()"
                   (input)="bannedWords.set(value($event))"
@@ -149,7 +149,7 @@
 
                 <div class="cfg-row">
                   <div class="cfg-text">
-                    <span class="cfg-label">Ссылки</span>
+                    <span class="cfg-label">{{ 'moderationPage.links' | translate }}</span>
                     <span class="jk-caption">{{ 'moderationPage.13' | translate }}</span>
                   </div>
                   <input
@@ -162,10 +162,10 @@
 
                   <div class="cfg-row">
                     <div class="cfg-text">
-                      <span class="cfg-label">Капс</span>
+                      <span class="cfg-label">{{ 'moderationPage.caps' | translate }}</span>
                     <span
                       class="jk-caption"
-                      >Порог {{ capsPercent() }}% · от {{ capsMinLength() }} букв</span>
+                      >{{ 'moderationPage.threshold' | translate }} {{ capsPercent() }}% · {{ 'moderationPage.minimum' | translate }} {{ capsMinLength() }} {{ 'moderationPage.letters' | translate }}</span>
                     </div>
                     <input
                       aria-label="{{ 'attrs.48' | translate }}"
@@ -193,10 +193,10 @@
                       <div class="cfg-row">
                         <div class="cfg-text">
                           <span class="cfg-label">{{ 'moderationPage.16' | translate }}</span>
-                          <span class="jk-caption">Больше {{ emojiMax() }} эмодзи в сообщении</span>
+                          <span class="jk-caption">{{ 'moderationPage.moreThan' | translate }} {{ emojiMax() }} {{ 'moderationPage.emojisInMessage' | translate }}</span>
                         </div>
                         <input
-                          aria-label="Эмодзи-спам"
+                          aria-label="{{ 'moderationPage.16' | translate }}"
                           type="checkbox"
                           [formControl]="emojiEnabledControl"
                           tuiSwitch
@@ -205,9 +205,9 @@
 
                         <div class="cfg-row">
                           <div class="cfg-text">
-                            <span class="cfg-label">Повторы</span>
+                            <span class="cfg-label">{{ 'moderationPage.repeats' | translate }}</span>
                             <span class="jk-caption">
-                              Одинаковые сообщения чаще {{ repeatMax() }} раз за {{ repeatWindow() }}с
+                              {{ 'moderationPage.sameMessageMoreThan' | translate }} {{ repeatMax() }} {{ 'moderationPage.timesPer' | translate }} {{ repeatWindow() }} {{ 'moderationPage.seconds' | translate }}
                             </span>
                           </div>
                           <input
@@ -220,7 +220,7 @@
 
                           <div class="cfg-row">
                             <div class="cfg-text">
-                              <span class="cfg-label">Исключения</span>
+                              <span class="cfg-label">{{ 'moderationPage.exceptions' | translate }}</span>
                               <span class="jk-caption">{{ 'moderationPage.8' | translate }}</span>
                             </div>
                             <input
@@ -241,10 +241,10 @@
                                   <thead tuiThead>
                                     <tr>
                                       <th tuiTh>{{ 'wheel.lot.viewer' | translate }}</th>
-                                      <th tuiTh>Сообщение</th>
-                                      <th tuiTh>Причина</th>
+                                      <th tuiTh>{{ 'moderationPage.message' | translate }}</th>
+                                      <th tuiTh>{{ 'moderationPage.reason' | translate }}</th>
                                       <th tuiTh>{{ 'commands.action' | translate }}</th>
-                                      <th tuiTh>Время</th>
+                                      <th tuiTh>{{ 'moderationPage.time' | translate }}</th>
                                     </tr>
                                   </thead>
 
@@ -256,7 +256,7 @@
                                         <td tuiTd>{{ entry.reason }}</td>
                                         <td tuiTd>
                                           @if (entry.dryRun) {
-                                            <span appearance="warning" tuiBadge>сухой</span>
+                                            <span appearance="warning" tuiBadge>{{ 'moderationPage.dryRun' | translate }}</span>
                                           } @else {
                                           <span
                                             appearance="negative"

@@ -2,6 +2,7 @@ import type { HttpErrorResponse } from '@angular/common/http';
 import type { MusicListResponse } from '@shared/types/music';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { I18nService } from '@api/i18n.service';
 import { MusicService } from '@api/music.service';
 import { saveTextFile } from '@shared/helpers/save-file';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
@@ -40,6 +41,7 @@ const EMPTY: MusicListResponse = {
 })
 export default class MusicPage {
 	private readonly service = inject(MusicService);
+	private readonly i18n = inject(I18nService);
 	private readonly destroyRef = inject(DestroyRef);
 	private readonly refresh = signal(0);
 
@@ -80,7 +82,11 @@ export default class MusicPage {
 		const stats = this.data().stats;
 		const duration = this.formatDuration(stats.totalDurationSeconds);
 
-		return `${stats.totalTracks} треков · ${duration} · ${stats.uniqueAuthors} исполнителей`;
+		return this.i18n.t('musicPage.statsLine', {
+			tracks: stats.totalTracks,
+			duration,
+			artists: stats.uniqueAuthors,
+		});
 	}
 
 	addTrack(): void {
@@ -104,7 +110,7 @@ export default class MusicPage {
 				this.error.set(
 					typeof response.error?.error === 'string'
 						? response.error.error
-						: 'Не удалось получить данные трека',
+						: this.i18n.t('musicPage.trackError'),
 				);
 			},
 		});
@@ -123,7 +129,7 @@ export default class MusicPage {
 				this.error.set(
 					typeof response.error?.error === 'string'
 						? response.error.error
-						: 'Не удалось отправить трек-лист в Telegram',
+						: this.i18n.t('musicPage.telegramError'),
 				);
 			},
 		});
@@ -156,6 +162,9 @@ export default class MusicPage {
 
 		return Number.isNaN(date.getTime())
 			? '—'
-			: date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+			: date.toLocaleDateString(this.i18n.language() === 'en' ? 'en-US' : 'ru-RU', {
+				day: 'numeric',
+				month: 'short',
+			});
 	}
 }

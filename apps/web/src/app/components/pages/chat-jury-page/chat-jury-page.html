@@ -9,9 +9,9 @@
       </div>
       <p class="jk-caption">
         @if (jury(); as current) {
-          {{ current.total }} голосов · старт {{ formatDate(current.started_at) }}
+          {{ current.total }} {{ 'chatJuryPage.votes' | translate }} · {{ 'chatJuryPage.started' | translate }} {{ formatDate(current.started_at) }}
         } @else {
-          AI слушает чат и отбирает советы
+          {{ 'chatJuryPage.listening' | translate }}
         }
       </p>
     </div>
@@ -62,7 +62,7 @@
       <div class="votes-block">
         <div class="jury-votes">
           <div class="vote-row">
-            <span class="vote-name">Yea</span>
+            <span class="vote-name">{{ 'dashboard.yea' | translate }}</span>
             <span class="vote-bar">
               <span class="vote-fill yea" [style.width.%]="yeaPercent()"></span>
             </span>
@@ -71,7 +71,7 @@
           </div>
 
           <div class="vote-row">
-            <span class="vote-name">Nei</span>
+            <span class="vote-name">{{ 'dashboard.nei' | translate }}</span>
             <span class="vote-bar">
               <span class="vote-fill nei" [style.width.%]="neiPercent()"></span>
             </span>
@@ -79,7 +79,7 @@
             <span class="vote-pct">{{ neiPercent() }}%</span>
           </div>
 
-          <p class="jk-caption">всего {{ current.total }} голосов</p>
+          <p class="jk-caption">{{ 'dashboard.totalVotes' | translate }}: {{ current.total }}</p>
         </div>
 
         <app-approval-ring [size]="104" [stroke]="5" [value]="approvalPercent()" />
@@ -99,7 +99,7 @@
 
           <div class="countdown-time">
             <span class="countdown-value">{{ remainingLabel() }}</span>
-            <span class="jk-caption">осталось</span>
+            <span class="jk-caption">{{ 'chatJuryPage.remaining' | translate }}</span>
           </div>
 
           <div class="jk-progress countdown-progress">
@@ -146,8 +146,7 @@
     </span>
     <span class="jk-h4">{{ 'chatJuryPage.6' | translate }}</span>
     <span class="jk-body-sm jk-muted">
-      AI классифицирует сообщения и запустит голосование, когда зритель предложит конкретное
-      действие.
+      {{ 'chatJuryPage.1' | translate }}
     </span>
     <a appearance="jkit-tint" routerLink="/app/chat-jury/settings" tuiButton>
       {{ 'chatJuryPage.8' | translate }}

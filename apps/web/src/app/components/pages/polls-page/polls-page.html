@@ -25,12 +25,12 @@
           <div class="poll-head">
             <h2 class="jk-h4">{{ poll.title }}</h2>
             <span [appearance]="poll.status === 'ACTIVE' ? 'positive' : 'neutral'" tuiBadge>
-              {{ poll.status }}
+              {{ poll.status === 'ACTIVE' ? ('pollsPage.statusActive' | translate) : ('pollsPage.statusEnded' | translate) }}
             </span>
           </div>
 
           <p class="jk-caption">
-            До конца: {{ formatDate(poll.endsAt) }} · голосов: {{ totalVotes() }}
+            {{ 'pollsPage.timeLeft' | translate }}: {{ formatDate(poll.endsAt) }} · {{ 'pollsPage.votes' | translate }}: {{ totalVotes() }}
           </p>
 
           <div class="poll-choices">
@@ -61,7 +61,7 @@
       <section class="jk-card poll-card">
         <div class="poll-head">
           <h2 class="jk-h4">{{ prediction.title }}</h2>
-          <span appearance="info" tuiBadge>{{ prediction.status }}</span>
+          <span appearance="info" tuiBadge>{{ prediction.status === 'ACTIVE' ? ('pollsPage.statusActive' | translate) : prediction.status === 'LOCKED' ? ('pollsPage.statusLocked' | translate) : ('pollsPage.statusEnded' | translate) }}</span>
         </div>
 
         <div class="poll-choices">
@@ -82,16 +82,16 @@
     }
 
     <section class="history">
-      <h2 class="jk-h4">История</h2>
+      <h2 class="jk-h4">{{ 'pollsPage.history' | translate }}</h2>
 
       @if (state().history.length) {
         <div class="table-wrap">
           <table tuiTable>
             <thead tuiThead>
               <tr>
-                <th tuiTh>Опрос</th>
-                <th tuiTh>Варианты</th>
-                <th tuiTh>Итог</th>
+                <th tuiTh>{{ 'pollsPage.poll' | translate }}</th>
+                <th tuiTh>{{ 'pollsPage.options' | translate }}</th>
+                <th tuiTh>{{ 'pollsPage.result' | translate }}</th>
               </tr>
             </thead>
 
@@ -119,7 +119,7 @@
   <aside class="jk-card side-col">
     <h2 class="jk-h4">{{ 'pollsPage.8' | translate }}</h2>
 
-    <span class="jk-label">Вопрос</span>
+    <span class="jk-label">{{ 'pollsPage.question' | translate }}</span>
     <tui-textfield>
       <input
         aria-label="{{ 'attrs.24' | translate }}"

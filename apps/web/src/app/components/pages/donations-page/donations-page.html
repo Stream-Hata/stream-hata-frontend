@@ -24,7 +24,7 @@
     </article>
 
     <article class="jk-card metric-card">
-      <span class="jk-label">Сегодня</span>
+      <span class="jk-label">{{ 'donationsPage.today' | translate }}</span>
       <span class="jk-metric metric-value">{{ todayLine() }}</span>
       <span class="jk-caption">{{ 'donationsPage.14' | translate }}</span>
     </article>
@@ -41,7 +41,7 @@
         <span class="jk-metric metric-value">{{ top.username }}</span>
         <span
           class="jk-caption"
-        >{{ formatAmount(top.amount, top.currency) }} · {{ top.count }} раз</span
+        >{{ formatAmount(top.amount, top.currency) }} · {{ top.count }} {{ 'donationsPage.times' | translate }}</span
       >
     } @else {
       <span class="jk-metric metric-value">—</span>
@@ -59,18 +59,18 @@
         <table tuiTable>
           <thead tuiThead>
             <tr>
-              <th tuiTh>Донатер</th>
-              <th tuiTh>Сумма</th>
-              <th tuiTh>Сообщение</th>
+              <th tuiTh>{{ 'donationsPage.donor' | translate }}</th>
+              <th tuiTh>{{ 'donationsPage.16' | translate }}</th>
+              <th tuiTh>{{ 'donationsPage.message' | translate }}</th>
               <th tuiTh>{{ 'games.source' | translate }}</th>
-              <th tuiTh>Время</th>
+              <th tuiTh>{{ 'donationsPage.time' | translate }}</th>
             </tr>
           </thead>
 
           <tbody tuiTbody>
             @for (donation of snapshot().recent; track donation.provider + donation.id) {
               <tr>
-                <td tuiTd class="donor-cell">{{ donation.username || 'аноним' }}</td>
+                <td tuiTd class="donor-cell">{{ donation.username || ('donationsPage.anonymous' | translate) }}</td>
                 <td tuiTd class="amount-cell">
                   {{ formatAmount(donation.amount, donation.currency) }}
                 </td>

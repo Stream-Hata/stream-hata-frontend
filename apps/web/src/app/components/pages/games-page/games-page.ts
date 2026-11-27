@@ -75,9 +75,6 @@ const TIER_LABELS: Record<GameTier, string> = {
 					({
 						rawg: 'RAWG',
 						igdb: 'IGDB',
-						rating: 'По рейтингу',
-						new: 'Новые',
-						popular: 'Популярные',
 					})[value] ?? value,
 			),
 		}),
@@ -106,6 +103,75 @@ export default class GamesPage {
 		openDesktopAppOrDownload(DOWNLOAD_URL);
 	}
 
+	importOrderLabel(): string {
+		const values = this.importOrderValues();
+		const index = ['rating', 'new', 'popular'].indexOf(this.importOrderControl.value);
+
+		return values[index] ?? values[0];
+	}
+
+	setImportOrder(label: string): void {
+		const index = this.importOrderValues().indexOf(label);
+		this.importOrderControl.setValue(['rating', 'new', 'popular'][Math.max(0, index)]);
+	}
+
+	platformLabel(): string {
+		const value = this.form.controls.platform.value;
+
+		return value === 'all'
+			? this.i18n.t('games.allPlatforms')
+			: (this.platformCatalog.platforms().find((platform) => platform.code === value)?.name ?? value);
+	}
+
+	setPlatform(label: string): void {
+		const allLabel = this.i18n.t('games.allPlatforms');
+		const platform = this.platformCatalog.platforms().find((item) => item.name === label);
+		this.form.controls.platform.setValue(label === allLabel ? 'all' : (platform?.code ?? label));
+	}
+
+	tierFilterLabel(): string {
+		const value = this.form.controls.tier.value;
+
+		return value === 'all' ? this.i18n.t('games.allTiers') : value[0].toUpperCase() + value.slice(1);
+	}
+
+	setTier(label: string): void {
+		const index = this.tierSelectValues().indexOf(label);
+		this.form.controls.tier.setValue(['all', 'gold', 'diamond', 'platinum'][Math.max(0, index)]);
+	}
+
+	ageFilterLabel(): string {
+		const labels: Record<string, string> = {
+			all: this.i18n.t('games.anyAge'),
+			classic: this.i18n.t('games.ageClassic'),
+			retro: this.i18n.t('games.ageRetro'),
+			modern: this.i18n.t('games.ageModern'),
+			new: this.i18n.t('games.ageNew'),
+		};
+
+		return labels[this.form.controls.age.value] ?? labels['all'];
+	}
+
+	setAge(label: string): void {
+		const index = this.ageSelectValues().indexOf(label);
+		this.form.controls.age.setValue(['all', 'classic', 'retro', 'modern', 'new'][Math.max(0, index)]);
+	}
+
+	emulatorFilterLabel(): string {
+		const labels: Record<string, string> = {
+			all: this.i18n.t('games.anyEmulator'),
+			required: this.i18n.t('games.onlyWithEmulator'),
+			none: this.i18n.t('games.withoutEmulator'),
+		};
+
+		return labels[this.form.controls.emulator.value] ?? labels['all'];
+	}
+
+	setEmulator(label: string): void {
+		const index = this.emulatorSelectValues().indexOf(label);
+		this.form.controls.emulator.setValue(['all', 'required', 'none'][Math.max(0, index)]);
+	}
+
 	readonly pageSize = 24;
 	protected readonly imageUrl = imageUrl;
 	readonly page = signal(1);
@@ -127,19 +193,24 @@ export default class GamesPage {
 	readonly importSearchText = signal('');
 	readonly importLimitControl = new FormControl(20000, { nonNullable: true });
 	readonly importMinRatingControl = new FormControl(0, { nonNullable: true });
-	readonly importOrderControl = new FormControl('По рейтингу', { nonNullable: true });
+	readonly importOrderControl = new FormControl('rating', { nonNullable: true });
 	readonly importYearFromControl = new FormControl(0, { nonNullable: true });
 	readonly importYearToControl = new FormControl(0, { nonNullable: true });
-	readonly importOrderValues = ['По рейтингу', 'Новые', 'Популярные'];
+	readonly importOrderValues = computed(() => [
+		this.i18n.t('games.sortRating'),
+		this.i18n.t('games.sortNew'),
+		this.i18n.t('games.sortPopular'),
+	]);
+
 	readonly importOnlyMissingControl = new FormControl(true, { nonNullable: true });
 	readonly response = signal<GameListResponse>(EMPTY_RESPONSE);
 	private readonly platformCatalog = inject(PlatformCatalogService);
 	readonly form = new FormGroup({
 		q: new FormControl('', { nonNullable: true }),
-		platform: new FormControl('Все платформы', { nonNullable: true }),
-		tier: new FormControl('Все тиры', { nonNullable: true }),
-		age: new FormControl('Любой возраст', { nonNullable: true }),
-		emulator: new FormControl('Любой эмулятор', { nonNullable: true }),
+		platform: new FormControl('all', { nonNullable: true }),
+		tier: new FormControl('all', { nonNullable: true }),
+		age: new FormControl('all', { nonNullable: true }),
+		emulator: new FormControl('all', { nonNullable: true }),
 		verified: new FormControl(false, { nonNullable: true }),
 		yearFrom: new FormControl<number | null>(null),
 		yearTo: new FormControl<number | null>(null),
@@ -162,20 +233,31 @@ export default class GamesPage {
 	});
 
 	readonly tierValues: GameTier[] = ['gold', 'diamond', 'platinum'];
-	readonly tierSelectValues = ['Все тиры', 'Gold', 'Diamond', 'Platinum'];
+	readonly tierSelectValues = computed(() => [
+		this.i18n.t('games.allTiers'),
+		'Gold',
+		'Diamond',
+		'Platinum',
+	]);
+
 	readonly platformValues = computed(() => [
-		'Все платформы',
+		this.i18n.t('games.allPlatforms'),
 		...this.platformCatalog.platforms().map((platform) => platform.name),
 	]);
 
-	readonly ageSelectValues = ['Любой возраст', 'Классика', 'Ретро', 'Современные', 'Новые'];
-	readonly emulatorSelectValues = ['Любой эмулятор', 'Только с эмулятором', 'Без эмулятора'];
-	readonly ageValues = [
-		{ value: 'classic', label: 'Классика' },
-		{ value: 'retro', label: 'Ретро' },
-		{ value: 'modern', label: 'Современные' },
-		{ value: 'new', label: 'Новые' },
-	];
+	readonly ageSelectValues = computed(() => [
+		this.i18n.t('games.anyAge'),
+		this.i18n.t('games.ageClassic'),
+		this.i18n.t('games.ageRetro'),
+		this.i18n.t('games.ageModern'),
+		this.i18n.t('games.ageNew'),
+	]);
+
+	readonly emulatorSelectValues = computed(() => [
+		this.i18n.t('games.anyEmulator'),
+		this.i18n.t('games.onlyWithEmulator'),
+		this.i18n.t('games.withoutEmulator'),
+	]);
 
 	constructor() {
 		const preload = this.route.snapshot.data['games'] as GameListResponse | undefined;
@@ -241,25 +323,24 @@ export default class GamesPage {
 			this.platformCatalog
 				.platforms()
 				.find((item) => item.code === rawPlatform || item.name === rawPlatform)
-				?.name ?? rawPlatform;
-		const tier = ({ gold: 'Gold', diamond: 'Diamond', platinum: 'Platinum' } as Record<string, string>)[
-			(params.get('tier') ?? '').toLowerCase()
-		] ?? 'Все тиры';
-		const age = ({ classic: 'Классика', retro: 'Ретро', modern: 'Современные', new: 'Новые' } as Record<
-			string,
-			string
-		>)[(params.get('age') ?? '').toLowerCase()] ?? 'Любой возраст';
+				?.code ?? rawPlatform;
+		const tier = ['gold', 'diamond', 'platinum'].includes((params.get('tier') ?? '').toLowerCase())
+			? (params.get('tier') ?? '').toLowerCase()
+			: 'all';
+		const age = ['classic', 'retro', 'modern', 'new'].includes((params.get('age') ?? '').toLowerCase())
+			? (params.get('age') ?? '').toLowerCase()
+			: 'all';
 		const emulator =
 			params.get('emulator') === 'true' || params.get('emulator') === '1'
-				? 'Только с эмулятором'
+				? 'required'
 				: params.get('emulator') === 'false' || params.get('emulator') === '0'
-					? 'Без эмулятора'
-					: 'Любой эмулятор';
+					? 'none'
+					: 'all';
 		const yearFromValue = Number(params.get('yearFrom'));
 		const yearToValue = Number(params.get('yearTo'));
 		const next = {
 			q: params.get('q') ?? '',
-			platform: platform || 'Все платформы',
+			platform: platform || 'all',
 			tier,
 			age,
 			emulator,
@@ -286,17 +367,10 @@ export default class GamesPage {
 
 	private updateQueryParams(page: number, replaceUrl = false): void {
 		const value = this.form.getRawValue();
-		const tier = ({ Gold: 'gold', Diamond: 'diamond', Platinum: 'platinum' } as Record<string, string>)[
-			value.tier
-		];
-		const age = ({ Классика: 'classic', Ретро: 'retro', Современные: 'modern', Новые: 'new' } as Record<
-			string,
-			string
-		>)[value.age];
 		const emulator =
-			value.emulator === 'Только с эмулятором'
+			value.emulator === 'required'
 				? 'true'
-				: value.emulator === 'Без эмулятора'
+				: value.emulator === 'none'
 					? 'false'
 					: null;
 
@@ -304,9 +378,9 @@ export default class GamesPage {
 			relativeTo: this.route,
 			queryParams: {
 				q: value.q.trim() || null,
-				platform: value.platform === 'Все платформы' ? null : value.platform,
-				tier: tier || null,
-				age: age || null,
+				platform: value.platform === 'all' ? null : value.platform,
+				tier: value.tier === 'all' ? null : value.tier,
+				age: value.age === 'all' ? null : value.age,
 				emulator,
 				verified: value.verified ? 'true' : null,
 				yearFrom: value.yearFrom && value.yearFrom > 0 ? value.yearFrom : null,
@@ -328,24 +402,13 @@ export default class GamesPage {
 		this.catalog
 			.list({
 				q: value.q,
-				platform:
-					this.platformCatalog.platforms().find(
-						(platform) => platform.name === value.platform || platform.code === value.platform,
-					)?.code ?? (value.platform === 'Все платформы' ? '' : value.platform),
-				tier:
-					({ Gold: 'gold', Diamond: 'diamond', Platinum: 'platinum' } as Record<
-						string,
-						string
-					>)[value.tier] ?? '',
-				age:
-					({ Классика: 'classic', Ретро: 'retro', Современные: 'modern', Новые: 'new' } as Record<
-						string,
-						string
-					>)[value.age] ?? '',
+				platform: value.platform === 'all' ? '' : value.platform,
+				tier: value.tier === 'all' ? '' : value.tier,
+				age: value.age === 'all' ? '' : value.age,
 				emulator:
-					value.emulator === 'Только с эмулятором'
+					value.emulator === 'required'
 						? true
-						: value.emulator === 'Без эмулятора'
+						: value.emulator === 'none'
 							? false
 							: null,
 				verified: value.verified || undefined,
@@ -371,7 +434,7 @@ export default class GamesPage {
 			const query = this.importQueryControl.value.trim();
 
 			if (!query) {
-				this.importResult.set('Введи название игры для импорта из Steam');
+				this.importResult.set(this.i18n.t('games.importSteamQueryRequired'));
 
 				return;
 			}
@@ -388,8 +451,11 @@ export default class GamesPage {
 					this.importing.set(false);
 					this.importResult.set(
 						result
-							? `Steam: добавлено ${result.imported}, пропущено ${result.skipped}`
-							: 'Steam: не удалось импортировать игру',
+							? this.i18n.t('games.importSteamSuccess', {
+								imported: result.imported,
+								skipped: result.skipped,
+							})
+							: this.i18n.t('games.importSteamError'),
 					);
 
 					if (result?.imported) {
@@ -408,19 +474,14 @@ export default class GamesPage {
 				source: this.importSourceControl.value === 'IGDB' ? 'igdb' : 'rawg',
 				limit: this.importLimitControl.value,
 				minRating: this.importMinRatingControl.value,
-				order:
-					this.importOrderControl.value === 'Новые'
-						? 'new'
-						: this.importOrderControl.value === 'Популярные'
-							? 'popular'
-							: 'rating',
+				order: this.importOrderControl.value,
 				yearFrom: this.importYearFromControl.value,
 				yearTo: this.importYearToControl.value,
 				onlyMissing: true,
 			})
 			.pipe(
 				catchError((response) => {
-					this.importResult.set(response.error?.error ?? 'Не удалось импортировать');
+					this.importResult.set(response.error?.error ?? this.i18n.t('games.importError'));
 
 					return of(null);
 				}),
@@ -432,8 +493,12 @@ export default class GamesPage {
 				if (result) {
 					this.importResult.set(
 						result.running
-							? 'Импорт уже выполняется в фоне'
-							: `Добавлено ${result.imported}, пропущено ${result.skipped}, всего ${result.total}`,
+							? this.i18n.t('games.importRunning')
+							: this.i18n.t('games.importSummary', {
+								imported: result.imported,
+								skipped: result.skipped,
+								total: result.total,
+							}),
 					);
 
 					if (!result.running) {
@@ -465,13 +530,16 @@ export default class GamesPage {
 				this.importSearching.set(false);
 
 				if (!result) {
-					this.importSearchText.set('Не удалось добавить игру');
+					this.importSearchText.set(this.i18n.t('games.importSearchError'));
 
 					return;
 				}
 
 				this.importSearchText.set(
-					`Добавлено: ${result.imported}, пропущено: ${result.skipped}`,
+					this.i18n.t('games.importSearchSummary', {
+						imported: result.imported,
+						skipped: result.skipped,
+					}),
 				);
 
 				if (result.imported > 0) {
@@ -532,10 +600,12 @@ export default class GamesPage {
 
 	emulatorLabel(game: Game): string {
 		if (!game.emulatorsRequired) {
-			return 'Эмулятор не нужен';
+			return this.i18n.t('games.emulatorNotNeeded');
 		}
 
-		return `Нужен эмулятор: ${game.emulators.map((item) => item.name).join(', ') || 'да'}`;
+		return this.i18n.t('games.emulatorNeeded', {
+			names: game.emulators.map((item) => item.name).join(', ') || this.i18n.t('common.yes'),
+		});
 	}
 
 	initials(title: string): string {
