@@ -4,9 +4,11 @@ import { Component, computed, DestroyRef, effect, inject, signal } from '@angula
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { TwitchService } from '@api/twitch.service';
 import { WidgetConfigService } from '@api/widgets.service';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { catchError, of, switchMap, timer } from 'rxjs';
 
 @Component({
+	imports: [TranslatePipe],
 	selector: 'app-streaks-overlay',
 	styleUrl: './streaks-overlay.scss',
 	templateUrl: './streaks-overlay.html',

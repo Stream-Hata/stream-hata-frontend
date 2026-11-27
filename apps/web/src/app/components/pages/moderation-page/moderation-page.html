@@ -1,8 +1,8 @@
 <div class="jk-page">
   <header class="jk-page-header">
     <div class="jk-page-header-text">
-      <h1 class="jk-h1">Модерация</h1>
-      <p class="jk-caption">Фильтры чата, автоматические действия и лог нарушений.</p>
+      <h1 class="jk-h1">{{ 'nav.moderation' | translate }}</h1>
+      <p class="jk-caption">{{ 'moderationPage.14' | translate }}</p>
     </div>
 
     <div class="jk-page-actions">
@@ -16,8 +16,8 @@
     <section class="jk-card filters-card">
       <div class="dry-run-row">
         <div class="cfg-text">
-          <span class="cfg-label">Сухой прогон</span>
-          <span class="jk-caption">Нарушения только логируются и анонсируются, без действий</span>
+          <span class="cfg-label">{{ 'moderationPage.11' | translate }}</span>
+          <span class="jk-caption">{{ 'moderationPage.7' | translate }}</span>
         </div>
         <input
           aria-label="Сухой прогон"
@@ -28,22 +28,22 @@
         </div>
 
         <div class="cfg-row">
-          <span class="cfg-label">Действие</span>
+          <span class="cfg-label">{{ 'commands.action' | translate }}</span>
           <tui-segmented
             [activeItemIndex]="actionIndex()"
             (activeItemIndexChange)="setAction($event)"
           >
-            <button type="button">Удалять</button>
-            <button type="button">Таймаут</button>
+            <button type="button">{{ 'common.delete' | translate }}</button>
+            <button type="button">{{ 'commands.actionTimeout' | translate }}</button>
           </tui-segmented>
         </div>
 
         @if (action() === 'timeout') {
           <div class="cfg-row">
-            <span class="cfg-label">Таймаут, сек</span>
+            <span class="cfg-label">{{ 'moderationPage.12' | translate }}</span>
             <tui-textfield class="cfg-control">
               <input type="number" tuiInput
-                aria-label="Длительность таймаута" min="1"
+                aria-label="{{ 'attrs.35' | translate }}" min="1"
 
                 [value]="timeoutSeconds()"
                 (input)="timeoutSeconds.set(+value($event))"
@@ -55,8 +55,8 @@
           <section class="words-editor">
             <div class="words-head">
               <div class="cfg-text">
-                <span class="cfg-label">Запрещённые слова</span>
-                <span class="jk-caption">Строки или запятые · авто-парсинг и плагины</span>
+                <span class="cfg-label">{{ 'moderationPage.3' | translate }}</span>
+                <span class="jk-caption">{{ 'moderationPage.10' | translate }}</span>
               </div>
               <span appearance="info" tuiBadge>{{ wordCount() }} слов</span>
             </div>
@@ -81,7 +81,7 @@
                   (change)="importFromInput($event)"
                   />
                   <tui-icon icon="@tui.upload" />
-                  <span class="jk-caption">TXT/CSV · клик или drag&drop</span>
+                  <span class="jk-caption">{{ 'moderationPage.1' | translate }}</span>
                 </label>
               </div>
 
@@ -98,7 +98,7 @@
               <div class="words-import">
                 <tui-textfield class="words-preset" tuiChevron>
                   <input
-                    aria-label="Открытый список"
+                    aria-label="{{ 'attrs.81' | translate }}"
                     [readonly]="true"
                     [value]="presetLabels()[presetValues().indexOf(presetIdControl.value)]"
                     tuiInput
@@ -118,12 +118,12 @@
                     appearance="jkit-tint"
                     tuiButton
                   >
-                    Добавить список
+                    {{ 'moderationPage.2' | translate }}
                   </button>
 
                   <tui-textfield class="words-url">
                     <input
-                      aria-label="URL списка"
+                      aria-label="{{ 'attrs.2' | translate }}"
                       placeholder="https://…/banned.txt"
                       type="text"
                       [value]="listUrl()"
@@ -138,7 +138,7 @@
                       appearance="jkit-tint"
                       tuiButton
                     >
-                      Из URL
+                      {{ 'moderationPage.4' | translate }}
                     </button>
                   </div>
 
@@ -150,10 +150,10 @@
                 <div class="cfg-row">
                   <div class="cfg-text">
                     <span class="cfg-label">Ссылки</span>
-                    <span class="jk-caption">Удалять сообщения со ссылками</span>
+                    <span class="jk-caption">{{ 'moderationPage.13' | translate }}</span>
                   </div>
                   <input
-                    aria-label="Блокировать ссылки"
+                    aria-label="{{ 'attrs.8' | translate }}"
                     type="checkbox"
                     [formControl]="blockLinksControl"
                     tuiSwitch
@@ -168,7 +168,7 @@
                       >Порог {{ capsPercent() }}% · от {{ capsMinLength() }} букв</span>
                     </div>
                     <input
-                      aria-label="Капс"
+                      aria-label="{{ 'attrs.48' | translate }}"
                       type="checkbox"
                       [formControl]="capsEnabledControl"
                       tuiSwitch
@@ -177,9 +177,9 @@
 
                     @if (capsEnabled()) {
                       <div class="cfg-row">
-                        <span class="cfg-label">Порог капса, %</span>
+                        <span class="cfg-label">{{ 'moderationPage.9' | translate }}</span>
                         <input
-                          aria-label="Порог капса"
+                          aria-label="{{ 'attrs.92' | translate }}"
                           class="cfg-slider"
                           max="100"
                           min="30"
@@ -192,7 +192,7 @@
 
                       <div class="cfg-row">
                         <div class="cfg-text">
-                          <span class="cfg-label">Эмодзи-спам</span>
+                          <span class="cfg-label">{{ 'moderationPage.16' | translate }}</span>
                           <span class="jk-caption">Больше {{ emojiMax() }} эмодзи в сообщении</span>
                         </div>
                         <input
@@ -211,7 +211,7 @@
                             </span>
                           </div>
                           <input
-                            aria-label="Повторы"
+                            aria-label="{{ 'attrs.88' | translate }}"
                             type="checkbox"
                             [formControl]="repeatEnabledControl"
                             tuiSwitch
@@ -221,10 +221,10 @@
                           <div class="cfg-row">
                             <div class="cfg-text">
                               <span class="cfg-label">Исключения</span>
-                              <span class="jk-caption">Не трогать стримера и модераторов</span>
+                              <span class="jk-caption">{{ 'moderationPage.8' | translate }}</span>
                             </div>
                             <input
-                              aria-label="Исключения"
+                              aria-label="{{ 'attrs.46' | translate }}"
                               type="checkbox"
                               [formControl]="exemptModeratorsControl"
                               tuiSwitch
@@ -233,17 +233,17 @@
                           </section>
 
                           <section class="log-section">
-                            <h2 class="jk-h4">Лог модерации</h2>
+                            <h2 class="jk-h4">{{ 'moderationPage.5' | translate }}</h2>
 
                             @if (log().length) {
                               <div class="table-wrap">
                                 <table tuiTable>
                                   <thead tuiThead>
                                     <tr>
-                                      <th tuiTh>Зритель</th>
+                                      <th tuiTh>{{ 'wheel.lot.viewer' | translate }}</th>
                                       <th tuiTh>Сообщение</th>
                                       <th tuiTh>Причина</th>
-                                      <th tuiTh>Действие</th>
+                                      <th tuiTh>{{ 'commands.action' | translate }}</th>
                                       <th tuiTh>Время</th>
                                     </tr>
                                   </thead>
@@ -278,10 +278,10 @@
                                 <span class="jk-empty-icon">
                                   <tui-icon icon="@tui.shield" />
                                 </span>
-                                <span class="jk-h4">Нарушений нет</span>
+                                <span class="jk-h4">{{ 'moderationPage.6' | translate }}</span>
                               <span
                                 class="jk-body-sm jk-muted"
-                                >Чат чистый — фильтры следят за порядком.</span>
+                                >{{ 'moderationPage.15' | translate }}</span>
                               </div>
                             }
                           </section>

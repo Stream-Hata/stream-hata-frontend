@@ -1,11 +1,14 @@
 import type { FeedbackReport, FeedbackReportSummary } from '@api/feedback.service';
+import type { TranslationKey } from '@api/i18n.service';
 import { DatePipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { FeedbackService } from '@api/feedback.service';
+import { I18nService } from '@api/i18n.service';
 import { TwitchService } from '@api/twitch.service';
 import { FEEDBACK_REASONS } from '@shared/config/feedback-reasons';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton, TuiCheckbox, TuiDropdown, TuiInput, TuiSelectLike, TuiTextfield } from '@taiga-ui/core';
 import { provideTuiEditor, TuiEditor } from '@taiga-ui/editor';
 import { TuiChevron, TuiDataListWrapper, TuiSwitch, TuiTextarea } from '@taiga-ui/kit';
@@ -25,6 +28,7 @@ import { TuiChevron, TuiDataListWrapper, TuiSwitch, TuiTextarea } from '@taiga-u
 		TuiSwitch,
 		TuiTextarea,
 		TuiTextfield,
+		TranslatePipe,
 	],
 	selector: 'app-feedback-page',
 	providers: [provideTuiEditor()],
@@ -32,14 +36,27 @@ import { TuiChevron, TuiDataListWrapper, TuiSwitch, TuiTextarea } from '@taiga-u
 	templateUrl: './feedback-page.html',
 })
 export default class FeedbackPage {
+	readonly i18n = inject(I18nService);
 	private readonly feedback = inject(FeedbackService);
 	private readonly twitch = inject(TwitchService);
 	private readonly destroyRef = inject(DestroyRef);
 
 	readonly area = signal<FeedbackReport['area']>('frontend');
-	readonly areaLabel = computed(() => this.areaLabels[this.areaValues.indexOf(this.area())] ?? 'Frontend');
+	readonly areaLabels = computed(() => [
+		this.i18n.t('feedbackOptions.areaFrontend'),
+		this.i18n.t('feedbackOptions.areaBackend'),
+		this.i18n.t('feedbackOptions.areaDesktop'),
+	]);
+
+	readonly areaLabel = computed(() => this.areaLabels()[this.areaValues.indexOf(this.area())] ?? this.i18n.t('feedbackOptions.areaFrontend'));
 	readonly kind = signal<FeedbackReport['kind']>('bug');
-	readonly kindLabel = computed(() => this.kindLabels[this.kindValues.indexOf(this.kind())] ?? 'Баг');
+	readonly kindLabels = computed(() => [
+		this.i18n.t('feedbackOptions.bug'),
+		this.i18n.t('feedbackOptions.suggestion'),
+		this.i18n.t('feedbackOptions.feedback'),
+	]);
+
+	readonly kindLabel = computed(() => this.kindLabels()[this.kindValues.indexOf(this.kind())] ?? this.i18n.t('feedbackOptions.bug'));
 	readonly prefixPreview = computed(() =>
 		this.kind() === 'feedback'
 			? 'FB'
@@ -51,8 +68,8 @@ export default class FeedbackPage {
 	);
 
 	readonly platform = signal('');
-	readonly platformOptions = ['Linux', 'Windows', 'macOS', 'Android', 'iOS', 'Другое'];
-	readonly platformLabel = computed(() => this.platform() || 'Не выбрано');
+	readonly platformOptions = computed(() => ['Linux', 'Windows', 'macOS', 'Android', 'iOS', this.i18n.t('feedbackOptions.other')]);
+	readonly platformLabel = computed(() => this.platform() || this.i18n.t('feedbackOptions.none'));
 	readonly attachments = signal<{ label: string; url: string; enabled: boolean }[]>([]);
 	readonly reason = signal('');
 	readonly reasons = signal<string[]>([]);
@@ -60,9 +77,14 @@ export default class FeedbackPage {
 	readonly customReason = signal('');
 	readonly customReasonVisible = signal(false);
 	readonly areaValues = ['frontend', 'backend', 'desktop'];
-	readonly areaLabels = ['Frontend', 'Backend', 'Desktop'];
 	readonly kindValues = ['bug', 'suggestion', 'feedback'];
-	readonly kindLabels = ['Баг', 'Предложение', 'Фидбек'];
+	readonly severityLabels = computed(() => [
+		this.i18n.t('feedbackOptions.severityLow'),
+		this.i18n.t('feedbackOptions.severityMedium'),
+		this.i18n.t('feedbackOptions.severityHigh'),
+		this.i18n.t('feedbackOptions.severityCritical'),
+	]);
+
 	readonly filteredGroups = computed(() => {
 		const query = this.reasonQuery().trim().toLowerCase();
 		const groups = new Map<string, string[]>();
@@ -71,14 +93,16 @@ export default class FeedbackPage {
 			if (query && !`${item.label} ${item.group} ${item.area}`.toLowerCase().includes(query)) {
 				continue;
 			}
-			const key = `${this.areaLabels[this.areaValues.indexOf(item.area)]} · ${item.group}`;
+			const area = this.areaLabels()[this.areaValues.indexOf(item.area)] ?? item.area;
+			const key = this.i18n.t('feedbackOptions.areaGroup', { area, group: item.group });
 			const values = groups.get(key) ?? [];
 			values.push(item.label);
 			groups.set(key, values);
 		}
 
-		if (!query || 'своя причина'.includes(query)) {
-			groups.set('Другое', ['Своя причина']);
+		const customReason = this.i18n.t('feedbackOptions.customReason');
+		if (!query || customReason.toLowerCase().includes(query)) {
+			groups.set(this.i18n.t('feedbackOptions.other'), [customReason]);
 		}
 
 		return {
@@ -94,7 +118,7 @@ export default class FeedbackPage {
 	readonly expected = signal('');
 	readonly actual = signal('');
 	readonly version = signal('');
-	readonly versionOptions = [
+	readonly versionOptions = computed(() => [
 		'1.0.0-pre-alpha',
 		'0.9.9-pre-alpha',
 		'0.9.8-pre-alpha',
@@ -112,15 +136,14 @@ export default class FeedbackPage {
 		'0.8.7-pre-alpha',
 		'0.8.6-pre-alpha',
 		'0.8.5-pre-alpha',
-		'Не знаю',
-	];
+		this.i18n.t('feedbackOptions.unknown'),
+	]);
 
-	readonly versionLabel = computed(() => this.version() || 'Не выбрано');
+	readonly versionLabel = computed(() => this.version() || this.i18n.t('feedbackOptions.none'));
 	readonly severity = signal('medium');
 	readonly severityValues = ['low', 'medium', 'high', 'critical'];
-	readonly severityLabels = ['Низкая', 'Средняя', 'Высокая', 'Критичная'];
 	readonly severityLabel = computed(
-		() => this.severityLabels[this.severityValues.indexOf(this.severity())] ?? 'Средняя',
+		() => this.severityLabels()[this.severityValues.indexOf(this.severity())] ?? this.i18n.t('feedbackOptions.severityMedium'),
 	);
 
 	readonly pageUrl = signal('');
@@ -140,27 +163,36 @@ export default class FeedbackPage {
 	readonly diagnosticsEnabled = signal(true);
 	readonly logPeriod = signal('1h');
 	readonly logPeriodValues = ['15m', '1h', '6h', '24h'];
-	readonly logPeriodLabels = ['15 минут', '1 час', '6 часов', '24 часа'];
+	readonly logPeriodLabels = computed(() => [
+		this.i18n.t('feedbackOptions.period15m'),
+		this.i18n.t('feedbackOptions.period1h'),
+		this.i18n.t('feedbackOptions.period6h'),
+		this.i18n.t('feedbackOptions.period24h'),
+	]);
+
 	readonly logPeriodLabel = computed(
-		() => this.logPeriodLabels[this.logPeriodValues.indexOf(this.logPeriod())] ?? '1 час',
+		() => this.logPeriodLabels()[this.logPeriodValues.indexOf(this.logPeriod())] ?? this.i18n.t('feedbackOptions.period1h'),
 	);
 
 	readonly logSources = signal<string[]>(['backend', 'nginx', 'database', 'postgres', 'openbao', 'metrics']);
-	readonly logSourceOptions = [
+	readonly logSourceOptions = computed(() => [
 		{ value: 'backend', label: 'Backend' },
 		{ value: 'nginx', label: 'Nginx' },
-		{ value: 'database', label: 'Сервер БД' },
+		{ value: 'database', label: this.i18n.t('feedbackOptions.database') },
 		{ value: 'postgres', label: 'PostgreSQL' },
 		{ value: 'openbao', label: 'OpenBao' },
-		{ value: 'metrics', label: 'Метрики Prometheus' },
-	];
+		{ value: 'metrics', label: this.i18n.t('feedbackOptions.metrics') },
+	]);
 
 	readonly sending = signal(false);
 	readonly result = signal<string | null>(null);
 	readonly error = signal('');
+	readonly resultMessage = computed(() =>
+		this.i18n.t('feedbackForm.sent', { result: this.result() ?? '' }),
+	);
 
 	setArea(label: string): void {
-		const index = this.areaLabels.indexOf(label);
+		const index = this.areaLabels().indexOf(label);
 		if (index >= 0) {
 			this.area.set(this.areaValues[index] as FeedbackReport['area']);
 			this.reason.set('');
@@ -171,25 +203,25 @@ export default class FeedbackPage {
 	}
 
 	setKind(label: string): void {
-		const index = this.kindLabels.indexOf(label);
+		const index = this.kindLabels().indexOf(label);
 		if (index >= 0) {
 			this.kind.set(this.kindValues[index] as FeedbackReport['kind']);
 		}
 	}
 
 	setSeverity(label: string): void {
-		const index = this.severityLabels.indexOf(label);
+		const index = this.severityLabels().indexOf(label);
 		if (index >= 0) {
 			this.severity.set(this.severityValues[index]);
 		}
 	}
 
 	setVersion(label: string): void {
-		this.version.set(label === 'Не выбрано' ? '' : label);
+		this.version.set(label === this.i18n.t('feedbackOptions.unknown') ? 'Не знаю' : label === this.i18n.t('feedbackOptions.none') ? '' : label);
 	}
 
 	setPlatform(label: string): void {
-		this.platform.set(label === 'Не выбрано' ? '' : label);
+		this.platform.set(label === this.i18n.t('feedbackOptions.none') ? '' : label);
 	}
 
 	addAttachment(): void {
@@ -214,7 +246,7 @@ export default class FeedbackPage {
 	}
 
 	addReason(label: string): void {
-		if (label === 'Своя причина') {
+		if (label === this.i18n.t('feedbackOptions.customReason')) {
 			this.customReasonVisible.set(true);
 			this.reasonQuery.set(label);
 
@@ -225,7 +257,10 @@ export default class FeedbackPage {
 		const item = FEEDBACK_REASONS.find(
 			(candidate) =>
 				candidate.label === label &&
-				`${this.areaLabels[this.areaValues.indexOf(candidate.area)]} · ${candidate.group}` ===
+				this.i18n.t('feedbackOptions.areaGroup', {
+					area: this.areaLabels()[this.areaValues.indexOf(candidate.area)] ?? candidate.area,
+					group: candidate.group,
+				}) ===
 				[...this.filteredGroups().labels].find((group) => group.endsWith(` · ${candidate.group}`)) &&
 				!this.reasons().includes(candidate.label),
 		);
@@ -272,11 +307,11 @@ export default class FeedbackPage {
 	connectTelegram(): void {
 		this.feedback.telegramLink().subscribe({
 			next: ({ url }) => {
-				this.telegramMessage.set('Открой бота и нажми Start — после этого уведомления придут в Telegram.');
+				this.telegramMessage.set(this.i18n.t('feedbackStatus.telegramStarted'));
 				window.open(url, '_blank', 'noopener');
 			},
 			error: () => {
-				this.telegramMessage.set('Не удалось создать ссылку для Telegram.');
+				this.telegramMessage.set(this.i18n.t('feedbackStatus.telegramLinkError'));
 			},
 		});
 	}
@@ -324,16 +359,18 @@ export default class FeedbackPage {
 	}
 
 	statusLabel(status: string): string {
-		return {
-			created: 'Создано',
-			feedback: 'Фидбек',
-			open: 'Открыто',
-			closed: 'Закрыто',
-		}[status] ?? status;
+		const key = {
+			created: 'feedbackStatus.created',
+			feedback: 'feedbackStatus.feedback',
+			open: 'feedbackStatus.open',
+			closed: 'feedbackStatus.closed',
+		}[status];
+
+		return key ? this.i18n.t(key as TranslationKey) : status;
 	}
 
 	setLogPeriod(label: string): void {
-		const index = this.logPeriodLabels.indexOf(label);
+		const index = this.logPeriodLabels().indexOf(label);
 		if (index >= 0) {
 			this.logPeriod.set(this.logPeriodValues[index] ?? '1h');
 		}
@@ -359,7 +396,7 @@ export default class FeedbackPage {
 
 	submit(): void {
 		if (!this.authenticated()) {
-			this.error.set('Войдите через Twitch, чтобы отправить обращение');
+			this.error.set(this.i18n.t('feedbackStatus.authRequired'));
 
 			return;
 		}
@@ -404,7 +441,7 @@ export default class FeedbackPage {
 				},
 				error: (response) => {
 					this.sending.set(false);
-					this.error.set(response?.error?.error ?? 'Не удалось отправить обращение');
+					this.error.set(response?.error?.error ?? this.i18n.t('feedbackStatus.submitError'));
 				},
 			});
 	}

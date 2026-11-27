@@ -11,6 +11,7 @@ import { ProfileDataService } from '@api/profile-data.service';
 import { RoleService } from '@api/role.service';
 import { SteamService } from '@api/steam.service';
 import { TwitchService } from '@api/twitch.service';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import {
 	TuiButton,
 	TuiDropdown,
@@ -38,6 +39,7 @@ import { catchError, map, of, switchMap, timer } from 'rxjs';
 		TuiSegmented,
 		TuiSelectLike,
 		TuiTextfield,
+		TranslatePipe,
 	],
 	selector: 'app-profile-page',
 	styleUrl: './profile-page.scss',

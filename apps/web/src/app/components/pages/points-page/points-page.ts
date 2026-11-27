@@ -14,6 +14,8 @@ import {
 	QuotesService,
 	RedemptionsService,
 } from '@api/engagement.services';
+import { I18nService } from '@api/i18n.service';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import {
 	TuiTable,
 	TuiTableTbody,
@@ -83,6 +85,7 @@ const DATE_FORMAT: Intl.DateTimeFormatOptions = {
 		TuiTableThead,
 		TuiTextarea,
 		TuiTextfield,
+		TranslatePipe,
 	],
 	selector: 'app-points-page',
 	providers: [
@@ -94,6 +97,7 @@ const DATE_FORMAT: Intl.DateTimeFormatOptions = {
 	templateUrl: './points-page.html',
 })
 export default class PointsPage {
+	readonly i18n = inject(I18nService);
 	private readonly pointsService = inject(PointsService);
 	private readonly gamesService = inject(GamesService);
 	private readonly quotesService = inject(QuotesService);

@@ -3,13 +3,14 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { ChatJuryService } from '@api/chat-jury.service';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton, TuiIcon } from '@taiga-ui/core';
 import { TuiBadge } from '@taiga-ui/kit';
 import { catchError, of, switchMap, timer } from 'rxjs';
 import { ApprovalRing } from '../../ui/approval-ring/approval-ring';
 
 @Component({
-	imports: [RouterLink, TuiBadge, TuiButton, TuiIcon, ApprovalRing],
+	imports: [RouterLink, TuiBadge, TuiButton, TuiIcon, ApprovalRing, TranslatePipe],
 	selector: 'app-chat-jury-page',
 	styleUrl: './chat-jury-page.scss',
 	templateUrl: './chat-jury-page.html',

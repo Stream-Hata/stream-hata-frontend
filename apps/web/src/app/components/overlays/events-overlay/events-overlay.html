@@ -9,7 +9,7 @@
         <span class="event-time">{{ event.createdAt.slice(11, 16) }}</span>
       </div>
     } @empty {
-    <span class="jk-caption">Событий пока нет</span>
+    <span class="jk-caption">{{ 'events.empty' | translate }}</span>
   }
 </article>
 </div>

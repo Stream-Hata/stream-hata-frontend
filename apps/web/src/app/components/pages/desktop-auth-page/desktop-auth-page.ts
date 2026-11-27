@@ -3,12 +3,13 @@ import { HttpClient } from '@angular/common/http';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TwitchService } from '@api/twitch.service';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton } from '@taiga-ui/core';
 import { catchError, of, switchMap, timer } from 'rxjs';
 import AuthLayout from '../../layout/auth-layout/auth-layout';
 
 @Component({
-	imports: [AuthLayout, TuiButton],
+	imports: [AuthLayout, TuiButton, TranslatePipe],
 	selector: 'app-desktop-auth-page',
 	styleUrl: './desktop-auth-page.scss',
 	templateUrl: './desktop-auth-page.html',

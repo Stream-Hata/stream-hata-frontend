@@ -2,12 +2,13 @@ import type { MarketplacePlugin } from '@api/marketplace.service';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MarketplaceService } from '@api/marketplace.service';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton } from '@taiga-ui/core';
 import { TuiBadge } from '@taiga-ui/kit';
 import { catchError, debounceTime, distinctUntilChanged, of, Subject, switchMap } from 'rxjs';
 
 @Component({
-	imports: [TuiBadge, TuiButton],
+	imports: [TuiBadge, TuiButton, TranslatePipe],
 	selector: 'app-plugins-page',
 	styleUrl: './plugins-page.scss',
 	templateUrl: './plugins-page.html',

@@ -1,10 +1,12 @@
 import type { Game } from '@shared/types/game';
 import type { RouletteConfig, RouletteMode, RouletteRound } from '@shared/types/roulette';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { I18nService } from '@api/i18n.service';
 import { RouletteService } from '@api/roulette.service';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { DEFAULT_ROULETTE_CONFIG } from '@shared/types/roulette';
 import { TuiButton, TuiIcon, TuiSelectLike, TuiTextfield } from '@taiga-ui/core';
 import { TuiBadge, TuiChevron, TuiDataListWrapper } from '@taiga-ui/kit';
@@ -40,12 +42,14 @@ function normalizeConfig(config: RouletteConfig): RouletteConfig {
 		TuiSelectLike,
 		TuiTextfield,
 		RouletteStage,
+		TranslatePipe,
 	],
 	selector: 'app-roulette-page',
 	styleUrl: './roulette-page.scss',
 	templateUrl: './roulette-page.html',
 })
 export default class RoulettePage {
+	private readonly i18n = inject(I18nService);
 	private readonly roulette = inject(RouletteService);
 	private readonly destroyRef = inject(DestroyRef);
 	private readonly route = inject(ActivatedRoute);
@@ -59,6 +63,10 @@ export default class RoulettePage {
 	readonly spinning = signal(false);
 	readonly error = signal('');
 	readonly remaining = signal(0);
+	readonly remainingLabel = computed(() => this.i18n.t('roulette.remaining', { count: this.remaining() }));
+	readonly tiersLabel = computed(() => this.i18n.t('roulette.tiers', { tiers: this.config().filters.tiers?.join(', ') || this.i18n.t('roulette.all') }));
+	readonly platformsLabel = computed(() => this.i18n.t('roulette.platforms', { platforms: this.config().filters.platforms?.length || this.i18n.t('roulette.all') }));
+	readonly noRepeatsLabel = computed(() => this.i18n.t('roulette.noRepeats', { enabled: this.config().avoidRecent }));
 	readonly modeValues: RouletteMode[] = ['classic', 'cat-bag', 'elimination'];
 	readonly modeLabels = ['Classic', 'Кот в мешке', 'На выбывание'];
 	readonly modes: Array<{ value: RouletteMode; label: string }> = [

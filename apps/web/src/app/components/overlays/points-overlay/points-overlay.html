@@ -1,6 +1,6 @@
 <div class="overlay-stage">
   <article class="points-card">
-    <span class="points-kicker">ТОП ЗРИТЕЛЕЙ</span>
+    <span class="points-kicker">{{ 'pointsOverlay.2' | translate }}</span>
     @for (row of rows(); track row.userId; let index = $index) {
       <div class="points-row">
         <span class="points-rank">{{ index + 1 }}</span>
@@ -8,7 +8,7 @@
         <strong class="points-balance">{{ row.balance }}</strong>
       </div>
     } @empty {
-    <span class="jk-caption">Пока нет баллов</span>
+    <span class="jk-caption">{{ 'pointsOverlay.1' | translate }}</span>
   }
 </article>
 </div>

@@ -1,7 +1,8 @@
 import type { Identity } from '@shared/crypto/secure-messaging';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { generateIdentity } from '@shared/crypto/secure-messaging';
+import { catchError, firstValueFrom, of, throwError } from 'rxjs';
 
 type Invoke = (command: string, args?: Record<string, unknown>) => Promise<unknown>;
 const STORAGE_KEY = 'nsh.messaging-identity';
@@ -31,6 +32,18 @@ export class MessagingIdentityService {
 			}
 		}
 		if (!this.cached) {
+			const remoteIdentity = await firstValueFrom(
+				this.http.get<{ keyId: string }>('rgg-sync/messaging/identity').pipe(
+					catchError((error: unknown) =>
+						error instanceof HttpErrorResponse && error.status === 404
+							? of(null)
+							: throwError(() => error),
+					),
+				),
+			);
+			if (remoteIdentity) {
+				throw new Error('Локальный ключ сообщений не найден. Восстановите ключ из резервной копии, чтобы читать переписку.');
+			}
 			this.cached = await generateIdentity();
 			await this.invoke('save_messaging_identity', {
 				value: JSON.stringify(this.cached),

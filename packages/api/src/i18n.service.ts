@@ -33,8 +33,15 @@ export class I18nService {
 		});
 	}
 
-	t(key: TranslationKey): string {
-		return DICTIONARY[this.language()][key] ?? key;
+	t(key: TranslationKey, params?: Record<string, string | number>): string {
+		const value = DICTIONARY[this.language()][key] ?? key;
+
+		if (!params) {
+			return value;
+		}
+
+		return value.replace(/\{(\w+)\}/g, (match, name: string) =>
+			params[name] === undefined ? match : String(params[name]));
 	}
 
 	setLanguage(language: string): void {

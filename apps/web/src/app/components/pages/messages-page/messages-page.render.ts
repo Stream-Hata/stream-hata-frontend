@@ -12,8 +12,20 @@ export async function renderMessage(
 	peer: ReturnType<typeof contactBundle>,
 	selfLogin: string,
 ): Promise<DisplayMessage> {
+	const mine = item.sender === selfLogin;
+	const senderBundle = mine ? identity.bundle : peer;
+	const expectedRecipient = mine ? peer : identity.bundle;
+	if (item.envelope.keyId && item.envelope.keyId !== senderBundle.keyId) {
+		return lockedMessage(item, mine, 'Ключ отправителя изменился. Для этой старой переписки нужен прежний ключ.');
+	}
+	if (
+		item.envelope.recipientKeyId &&
+		expectedRecipient &&
+		item.envelope.recipientKeyId !== expectedRecipient.keyId
+	) {
+		return lockedMessage(item, mine, 'Ключ получателя изменился. Восстановите прежний ключ из резервной копии.');
+	}
 	try {
-		const mine = item.sender === selfLogin;
 		const text = await decryptMessage(
 			identity,
 			mine ? identity.bundle : peer,
@@ -50,17 +62,21 @@ export async function renderMessage(
 			codeIssues,
 		};
 	} catch {
-		return {
-			id: item.id,
-			mine: item.sender === selfLogin,
-			text: '',
-			spans: [],
-			media: [],
-			createdAt: item.createdAt,
-			encrypted: true,
-			error: 'Не удалось расшифровать сообщение',
-			reactions: item.reactions ?? [],
-			codeIssues: [],
-		};
+		return lockedMessage(item, mine, 'Не удалось расшифровать сообщение');
 	}
+}
+
+function lockedMessage(item: MessagingEnvelope, mine: boolean, error: string): DisplayMessage {
+	return {
+		id: item.id,
+		mine,
+		text: '',
+		spans: [],
+		media: [],
+		createdAt: item.createdAt,
+		encrypted: true,
+		error,
+		reactions: item.reactions ?? [],
+		codeIssues: [],
+	};
 }

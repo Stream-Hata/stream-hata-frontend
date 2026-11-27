@@ -1,4 +1,5 @@
 import type { ElementRef } from '@angular/core';
+import type { TranslationKey } from '@api/i18n.service';
 import type { FaqImage } from './faq.data';
 import {
 	Component,
@@ -11,105 +12,114 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { I18nService } from '@api/i18n.service';
 import { VoiceSearchService } from '@api/voice-search.service';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton, TuiIcon, TuiInput, TuiLink, TuiTextfield } from '@taiga-ui/core';
 import { Logo } from '../../ui/logo/logo';
 import { FAQ_CATEGORIES, FAQ_ITEMS } from './faq.data';
 
 @Component({
-	imports: [RouterLink, TuiButton, TuiIcon, TuiInput, TuiLink, TuiTextfield, Logo],
+	imports: [RouterLink, TuiButton, TuiIcon, TuiInput, TuiLink, TuiTextfield, Logo, TranslatePipe],
 	selector: 'app-faq-page',
 	styleUrl: './faq-page.scss',
 	templateUrl: './faq-page.html',
 })
 export default class FaqPage {
-	readonly categories = FAQ_CATEGORIES;
+	readonly i18n = inject(I18nService);
+	readonly categories = computed(() =>
+		FAQ_CATEGORIES.map((category) => ({
+			...category,
+			title: this.i18n.t(`faq.category.${category.id}` as TranslationKey),
+		})),
+	);
+
 	readonly items = FAQ_ITEMS;
 	readonly categoryImages: Record<string, FaqImage> = {
 		start: {
 			src: '/help/dashboard.webp',
-			alt: 'Дашборд панели',
-			caption: 'Дашборд: состояние канала и быстрые действия.',
+			alt: this.i18n.t('faq.image.dashboard.alt'),
+			caption: this.i18n.t('faq.image.dashboard.caption'),
 		},
 		features: {
 			src: '/help/widgets.webp',
-			alt: 'Раздел виджетов',
-			caption: 'Виджеты и разделы панели в одном окне.',
+			alt: this.i18n.t('faq.image.widgets.alt'),
+			caption: this.i18n.t('faq.image.widgets.caption'),
 		},
 		twitch: {
 			src: '/help/login.webp',
-			alt: 'Страница входа через Twitch',
-			caption: 'Вход через Twitch и запрос разрешений.',
+			alt: this.i18n.t('faq.image.login.alt'),
+			caption: this.i18n.t('faq.image.login.caption'),
 		},
 		auth: {
 			src: '/help/login.webp',
-			alt: 'Страница входа через Twitch',
-			caption: 'Авторизация и разрешения Twitch.',
+			alt: this.i18n.t('faq.image.login.alt'),
+			caption: this.i18n.t('faq.image.auth.caption'),
 		},
 		desktop: {
 			src: '/help/landing.webp',
-			alt: 'Главная страница проекта',
-			caption: 'Публичная часть останется в браузере; панель переедет в desktop.',
+			alt: this.i18n.t('faq.image.landing.alt'),
+			caption: this.i18n.t('faq.image.landing.caption'),
 		},
 		games: {
 			src: '/help/games.webp',
-			alt: 'Каталог игр',
-			caption: 'Каталог игр: поиск, фильтры и карточки.',
+			alt: this.i18n.t('faq.image.games.alt'),
+			caption: this.i18n.t('faq.image.games.caption'),
 		},
 		hotbar: {
 			src: '/help/hotbar.webp',
-			alt: 'Настройка хотбара',
-			caption: 'Хотбар: платформы и превью для OBS.',
+			alt: this.i18n.t('faq.image.hotbar.alt'),
+			caption: this.i18n.t('faq.image.hotbar.caption'),
 		},
 		roulette: {
 			src: '/help/roulette.webp',
-			alt: 'Рулетка игр',
-			caption: 'Рулетка и колесо: режимы, пул и история.',
+			alt: this.i18n.t('faq.image.roulette.alt'),
+			caption: this.i18n.t('faq.image.roulette.caption'),
 		},
 		points: {
 			src: '/help/points.webp',
-			alt: 'Страница баллов',
-			caption: 'Баллы: лидерборд, начисления и награды.',
+			alt: this.i18n.t('faq.image.points.alt'),
+			caption: this.i18n.t('faq.image.points.caption'),
 		},
 		chat: {
 			src: '/help/jury.webp',
-			alt: 'Страница чат-жюри',
-			caption: 'Чат-жюри, команды и модерация чата.',
+			alt: this.i18n.t('faq.image.jury.alt'),
+			caption: this.i18n.t('faq.image.jury.caption'),
 		},
 		widgets: {
 			src: '/help/widgets.webp',
-			alt: 'Страница виджетов',
-			caption: 'Виджеты и OBS-оверлеи.',
+			alt: this.i18n.t('faq.image.widgetsPage.alt'),
+			caption: this.i18n.t('faq.image.widgetsPage.caption'),
 		},
 		music: {
 			src: '/help/music.webp',
-			alt: 'Страница музыки',
-			caption: 'Музыка: очередь треков и метаданные.',
+			alt: this.i18n.t('faq.image.music.alt'),
+			caption: this.i18n.t('faq.image.music.caption'),
 		},
 		donations: {
 			src: '/help/donations.webp',
-			alt: 'Страница донатов',
-			caption: 'Донаты: провайдер, лента и цель.',
+			alt: this.i18n.t('faq.image.donations.alt'),
+			caption: this.i18n.t('faq.image.donations.caption'),
 		},
 		steam: {
 			src: '/help/profile.webp',
-			alt: 'Профиль Steam',
-			caption: 'Профиль: привязка Steam и библиотека.',
+			alt: this.i18n.t('faq.image.profile.alt'),
+			caption: this.i18n.t('faq.image.profile.caption'),
 		},
 		profile: {
 			src: '/help/profile.webp',
-			alt: 'Профиль пользователя',
-			caption: 'Профиль, роли и статистика.',
+			alt: this.i18n.t('faq.image.userProfile.alt'),
+			caption: this.i18n.t('faq.image.userProfile.caption'),
 		},
 		problems: {
 			src: '/help/settings.webp',
-			alt: 'Настройки приложения',
-			caption: 'Настройки и диагностика проблем.',
+			alt: this.i18n.t('faq.image.settings.alt'),
+			caption: this.i18n.t('faq.image.settings.caption'),
 		},
 		privacy: {
 			src: '/help/login.webp',
-			alt: 'Авторизация и данные',
-			caption: 'Данные и безопасность аккаунта.',
+			alt: this.i18n.t('faq.image.privacy.alt'),
+			caption: this.i18n.t('faq.image.privacy.caption'),
 		},
 	};
 
@@ -208,7 +218,7 @@ export default class FaqPage {
 	}
 
 	categoryTitle(id: string): string {
-		return this.categories.find((category) => category.id === id)?.title ?? '';
+		return this.categories().find((category) => category.id === id)?.title ?? '';
 	}
 }
 

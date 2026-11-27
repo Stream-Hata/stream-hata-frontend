@@ -7,6 +7,7 @@ import { AccessService } from '@api/access.service';
 import { I18nService } from '@api/i18n.service';
 import { TwitchService } from '@api/twitch.service';
 import { signalControl } from '@shared/helpers/form-control';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import {
 	TuiTable,
 	TuiTableTbody,
@@ -48,6 +49,7 @@ interface ViewerRow extends Viewer {
 		TuiTableTh,
 		TuiTableThead,
 		TuiTextfield,
+		TranslatePipe,
 	],
 	selector: 'app-viewers-page',
 	styleUrl: './viewers-page.scss',

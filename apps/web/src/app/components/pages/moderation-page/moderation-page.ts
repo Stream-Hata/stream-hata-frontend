@@ -5,6 +5,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ModerationService } from '@api/moderation.service';
 import { signalControl } from '@shared/helpers/form-control';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import {
 	TuiTable,
 	TuiTableTbody,
@@ -60,6 +61,7 @@ const PRESET_LABELS: Record<string, string> = {
 		TuiTableThead,
 		TuiTextarea,
 		TuiTextfield,
+		TranslatePipe,
 	],
 	selector: 'app-moderation-page',
 	providers: [

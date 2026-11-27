@@ -1,15 +1,15 @@
 <section class="hotbar-config">
   <header class="hotbar-head">
     <div class="cfg-text">
-      <h2 class="jk-h4">Платформы</h2>
-      <span class="jk-caption">10 слотов. Перетащите, чтобы изменить порядок.</span>
+      <h2 class="jk-h4">{{ 'wheel.lot.platforms' | translate }}</h2>
+      <span class="jk-caption">{{ 'hotbarConfigWidget.1' | translate }}</span>
     </div>
 
     <div class="hotbar-actions">
       <tui-textfield tuiChevron class="hotbar-select">
         <input
-          aria-label="Добавить платформу"
-          placeholder="Добавить платформу…"
+          aria-label="{{ 'attrs.38' | translate }}"
+          placeholder="{{ 'attrs.154' | translate }}"
           [formControl]="selectControl"
           tuiInput
           tuiSelectLike
@@ -21,9 +21,9 @@
           ></tui-data-list-wrapper>
         </tui-textfield>
 
-        <a appearance="flat" routerLink="/app/roulette" size="s" tuiButton>Крутить рулетку</a>
+        <a appearance="flat" routerLink="/app/roulette" size="s" tuiButton>{{ 'widgets.spinRoulette' | translate }}</a>
         <button appearance="flat" size="s" tuiButton type="button" (click)="clear()">
-          Очистить
+          {{ 'journal.clear' | translate }}
         </button>
       </div>
     </header>
@@ -48,7 +48,7 @@
               <button
                 class="hotbar-slot-remove"
                 type="button"
-                aria-label="Убрать платформу"
+                aria-label="{{ 'attrs.120' | translate }}"
                 (click)="remove($index)"
               >
                 <tui-icon icon="@tui.x" />
@@ -61,13 +61,13 @@
       </div>
 
       <div class="hotbar-preview-wrap">
-        <span class="jk-label">Превью</span>
+        <span class="jk-label">{{ 'common.preview' | translate }}</span>
         <app-hotbar-preview [slots]="slots()" [size]="iconSize()" />
       </div>
 
       <div class="hotbar-options">
         <div class="cfg-row">
-          <span class="cfg-label">Размер иконок</span>
+          <span class="cfg-label">{{ 'hotbarConfigWidget.4' | translate }}</span>
           <tui-segmented
             [activeItemIndex]="iconSize() === 's' ? 0 : iconSize() === 'm' ? 1 : 2"
             (activeItemIndexChange)="setIconSize($event)"
@@ -80,16 +80,16 @@
 
         <div class="cfg-row">
           <div class="cfg-text">
-            <span class="cfg-label">Таймер</span>
-            <span class="jk-caption">Показывать таймер в хотбаре</span>
+            <span class="cfg-label">{{ 'widgets.timer' | translate }}</span>
+            <span class="jk-caption">{{ 'hotbarConfigWidget.3' | translate }}</span>
           </div>
           <input type="checkbox" [checked]="showTimer()" (change)="toggleTimer()" tuiSwitch />
         </div>
 
         <div class="cfg-row">
           <div class="cfg-text">
-            <span class="cfg-label">Настройки</span>
-            <span class="jk-caption">Показывать кнопку настроек</span>
+            <span class="cfg-label">{{ 'settings.title' | translate }}</span>
+            <span class="jk-caption">{{ 'hotbarConfigWidget.2' | translate }}</span>
           </div>
           <input type="checkbox" [checked]="showSettings()" (change)="toggleSettings()" tuiSwitch />
         </div>

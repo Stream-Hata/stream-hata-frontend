@@ -1,14 +1,14 @@
 <div class="jk-page notifications-page">
   <header class="jk-page-header">
     <div class="jk-page-header-text">
-      <h1 class="jk-h1">Уведомления</h1>
-      <p class="jk-caption">События канала, жюри и виджетов.</p>
+      <h1 class="jk-h1">{{ 'settings.notificationsTitle' | translate }}</h1>
+      <p class="jk-caption">{{ 'notificationsPage.6' | translate }}</p>
     </div>
 
     <div class="jk-page-actions">
-      <a routerLink="/app/notifications/settings" appearance="flat" tuiButton>Настроить уведомления</a>
+      <a routerLink="/app/notifications/settings" appearance="flat" tuiButton>{{ 'notificationsPage.1' | translate }}</a>
       <button type="button" appearance="flat" tuiButton (click)="clearSystem()">
-        Очистить системные
+        {{ 'notificationsPage.3' | translate }}
       </button>
       <button
         type="button"
@@ -17,7 +17,7 @@
         appearance="jkit-tint"
         tuiButton
       >
-        Отметить все прочитанными
+        {{ 'notificationsPage.2' | translate }}
       </button>
     </div>
   </header>
@@ -35,7 +35,7 @@
         </div>
 
         @if (notice.unread) {
-          <span class="notice-dot" aria-label="Непрочитанное"></span>
+          <span class="notice-dot" aria-label="{{ 'attrs.76' | translate }}"></span>
         }
       </div>
     }
@@ -43,7 +43,7 @@
 
   <section class="jk-card notice-list system-notice-list">
     <div class="system-notice-head">
-      <h2 class="jk-h4">Системные события</h2>
+      <h2 class="jk-h4">{{ 'notificationsPage.4' | translate }}</h2>
       <span class="jk-caption">{{ systemNotices().length }} записей</span>
     </div>
     @for (notice of systemNotices(); track notice.id) {
@@ -57,11 +57,11 @@
           <span class="jk-caption">{{ formatNoticeTime(notice.createdAt) }}</span>
         </div>
         @if (!notice.read) {
-          <span class="notice-dot" aria-label="Непрочитанное"></span>
+          <span class="notice-dot" aria-label="{{ 'attrs.76' | translate }}"></span>
         }
       </div>
     } @empty {
-    <p class="jk-caption">Системных событий пока нет.</p>
+    <p class="jk-caption">{{ 'notificationsPage.5' | translate }}</p>
   }
 </section>
 </div>

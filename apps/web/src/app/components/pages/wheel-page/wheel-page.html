@@ -1,23 +1,23 @@
 <div class="jk-page">
   <header class="jk-page-header">
     <div class="jk-page-header-text">
-      <h1 class="jk-h1">Колесо</h1>
-      <p class="jk-caption">Казино-активность для чата: ставки, лоты, шансы и множители.</p>
+      <h1 class="jk-h1">{{ 'commands.actionWheel' | translate }}</h1>
+      <p class="jk-caption">{{ 'wheelPage.15' | translate }}</p>
     </div>
 
     <div class="jk-page-actions">
       <button appearance="secondary" tuiButton type="button" [tuiButtonCopy]="overlayUrl">
         <tui-icon icon="@tui.copy" />
-        URL оверлея
+        {{ 'wheelPage.1' | translate }}
       </button>
       <button appearance="secondary-destructive" tuiButton type="button" (click)="resetWheel()">
         <tui-icon icon="@tui.trash-2" />
-        Сбросить данные колеса
+        {{ 'wheelPage.35' | translate }}
       </button>
       @if (round() && roundState() !== 'finished' && !round()?.refunded) {
         <button appearance="secondary" tuiButton type="button" (click)="refundWheel()">
           <tui-icon icon="@tui.undo-2" />
-          Вернуть баллы
+          {{ 'wheelPage.7' | translate }}
         </button>
       }
       <button appearance="primary" tuiButton type="button" (click)="save()">
@@ -117,7 +117,7 @@
                   class="wheel-big-center wheel-big-center-image"
                   [style.border-color]="appearance().centerTextColor"
                 >
-                  <img alt="Мем колеса" [src]="centerUrl()">
+                  <img alt="{{ 'attrs.207' | translate }}" [src]="centerUrl()">
                 </span>
               } @else {
                 <span class="wheel-big-center">NS</span>
@@ -135,7 +135,7 @@
             @if (spinPending()) {
               <div class="page-wheel-popup page-wheel-popup-pending">
                 <span class="page-wheel-popup-kicker">ПОДГОТОВКА</span>
-                <strong>Приготовьтесь…</strong>
+                <strong>{{ 'wheelPage.31' | translate }}</strong>
               </div>
             }
 
@@ -194,27 +194,27 @@
               <div class="wheel-actions">
                 <button appearance="primary" tuiButton type="button" (click)="start()">
                   <tui-icon icon="@tui.play" />
-                  Запустить
+                  {{ 'widgets.launch' | translate }}
                 </button>
                 <button appearance="secondary" tuiButton type="button" (click)="spin()">
                   <tui-icon icon="@tui.refresh-cw" />
-                  Крутить
+                  {{ 'common.spin' | translate }}
                 </button>
                 <button appearance="flat" tuiButton type="button" (click)="testSpin()">
-                  Тест-спин
+                  {{ 'wheelPage.40' | translate }}
                 </button>
               </div>
             </div>
           </section>
 
           <section class="jk-card rewards-card">
-            <h2 class="jk-h4">Награды и автоматический вход</h2>
+            <h2 class="jk-h4">{{ 'wheelPage.23' | translate }}</h2>
             <p class="jk-body-sm jk-muted">
-              В Channel Points создайте награду с действием <strong>«Колесо»</strong>. Payload — название раунда,
-              например <code>TBoI</code>. Зритель автоматически попадёт в текущий раунд или запустит новый.
+              {{ 'wheelPage.6' | translate }} <strong>{{ 'wheelPage.3' | translate }}</strong>. Payload — название раунда,
+              например <code>TBoI</code>{{ 'wheelPage.50' | translate }}
             </p>
             <p class="jk-body-sm jk-muted">
-              Слово <strong>«удача»</strong> (или <strong>luck</strong>) в названии награды включает рулетку
+              Слово <strong>{{ 'wheelPage.4' | translate }}</strong> {{ 'wheelPage.47' | translate }} <strong>luck</strong>) в названии награды включает рулетку
               множителей ×2 / ×3 / ×5 для победителя.
             </p>
           </section>
@@ -223,10 +223,10 @@
             <div class="lots-head">
               <h2 class="jk-h4">Лоты</h2>
               <div class="lots-head-actions">
-                <span class="jk-caption">шанс ∝ ставке</span>
+                <span class="jk-caption">{{ 'wheelPage.45' | translate }}</span>
                 @if (hasAvailableBoost()) {
                   <button class="lot-boost" type="button" (click)="openFirstBoost()">
-                    🍀 Рулетка бустов
+                    {{ 'wheelPage.46' | translate }}
                   </button>
                 }
               </div>
@@ -234,11 +234,11 @@
 
             <div class="lot-header">
               <span>#</span>
-              <span>Зритель</span>
-              <span>Ставка</span>
-              <span>Лот</span>
-              <span>Удача</span>
-              <span>Шанс</span>
+              <span>{{ 'wheel.lot.viewer' | translate }}</span>
+              <span>{{ 'wheel.lot.bet' | translate }}</span>
+              <span>{{ 'wheel.lot.other' | translate }}</span>
+              <span>{{ 'wheel.lot.luck' | translate }}</span>
+              <span>{{ 'wheel.lot.chance' | translate }}</span>
               <span></span>
             </div>
 
@@ -277,7 +277,7 @@
                     class="lot-remove"
                     size="xs"
                     type="button"
-                    aria-label="Удалить ставку"
+                    aria-label="{{ 'attrs.124' | translate }}"
                     (click)="$event.stopPropagation(); removeLot(participant.userId)"
                     iconStart="@tui.trash-2"
                     tuiIconButton
@@ -286,20 +286,20 @@
               } @empty {
               <div class="lots-empty">
                 <tui-icon icon="@tui.users" />
-                <span>Лотов пока нет</span>
+                <span>{{ 'wheelPage.16' | translate }}</span>
                 <span class="jk-caption">Зрители входят командой !wheel {{ round()?.title || '<игра>' }} &lt;ставка&gt;</span>
               </div>
             }
           </div>
 
           <div class="manual-lot">
-            <span class="jk-label">Добавить лот вручную</span>
+            <span class="jk-label">{{ 'wheelPage.13' | translate }}</span>
             <div class="manual-lot-row">
               <tui-textfield>
                 <input
                   tuiInput
-                  aria-label="Название лота"
-                  placeholder="Название лота"
+                  aria-label="{{ 'attrs.67' | translate }}"
+                  placeholder="{{ 'attrs.67' | translate }}"
                   [value]="lotName()"
                   (input)="lotName.set($any($event.target).value)"
                 >
@@ -307,8 +307,8 @@
               <tui-textfield>
                 <input
                   tuiInput
-                  aria-label="Зритель лота"
-                  placeholder="Зритель (необязательно)"
+                  aria-label="{{ 'attrs.45' | translate }}"
+                  placeholder="{{ 'attrs.157' | translate }}"
                   [value]="lotViewer()"
                   (input)="lotViewer.set($any($event.target).value)"
                 >
@@ -321,13 +321,13 @@
                   }
                 </tui-segmented>
                 <button appearance="flat" size="s" tuiButton type="button" (click)="checkLot()">
-                  Проверить
+                  {{ 'common.check' | translate }}
                 </button>
               </div>
 
               <tui-textfield class="manual-bet-field">
                 <input type="number" tuiInput
-                  aria-label="Ставка лота"
+                  aria-label="{{ 'attrs.108' | translate }}"
                   min="1"
                   [value]="lotBet()"
                   (input)="lotBet.set(+$any($event.target).value)"
@@ -344,7 +344,7 @@
                 🍀
               </label>
               <button appearance="secondary" size="m" tuiButton type="button" (click)="addLot()">
-                Добавить лот
+                {{ 'wheelPage.12' | translate }}
               </button>
             </div>
             @if (lotPreview()) {
@@ -354,7 +354,7 @@
             @if (lotMetaLoading()) {
               <div class="lot-meta lot-meta-loading">
                 <tui-loader size="s" />
-                <span class="jk-caption">Загружаем информацию о лоте…</span>
+                <span class="jk-caption">{{ 'wheel.lot.loading' | translate }}</span>
               </div>
             }
 
@@ -379,7 +379,7 @@
           </div>
 
           <div class="lot-pot">
-            <span>Банк раунда</span>
+            <span>{{ 'wheelPage.5' | translate }}</span>
             <strong>{{ round()?.pot ?? 0 }}</strong>
           </div>
         </aside>
@@ -393,68 +393,68 @@
 
           <span class="cfg-label">Режим</span>
           <tui-segmented [activeItemIndex]="modeIndex()" (activeItemIndexChange)="setMode($event)">
-            <button type="button">Обычное</button>
-            <button type="button">На выбывание</button>
+            <button type="button">{{ 'common.ordinary' | translate }}</button>
+            <button type="button">{{ 'wheelPage.22' | translate }}</button>
           </tui-segmented>
 
-          <span class="cfg-label">Что показывать на колесе</span>
+          <span class="cfg-label">{{ 'wheelPage.44' | translate }}</span>
           <tui-segmented [activeItemIndex]="labelModeIndex()" (activeItemIndexChange)="setLabelMode($event)">
-            <button type="button">Названия лотов</button>
-            <button type="button">Имена зрителей</button>
+            <button type="button">{{ 'wheelPage.25' | translate }}</button>
+            <button type="button">{{ 'wheelPage.14' | translate }}</button>
           </tui-segmented>
 
-          <span class="cfg-label">Пауза между прокрутками, сек</span>
+          <span class="cfg-label">{{ 'wheelPage.27' | translate }}</span>
           <tui-textfield>
             <input
-              aria-label="Пауза между прокрутками"
+              aria-label="{{ 'attrs.85' | translate }}"
               [min]="0"
               [max]="60"
               formControlName="spinCooldown"
               tuiInputNumber
             ></tui-textfield>
 
-          <span class="cfg-label">Пауза перед прокруткой, сек</span>
+          <span class="cfg-label">{{ 'wheelPage.28' | translate }}</span>
           <tui-textfield>
             <input
-              aria-label="Пауза перед прокруткой"
+              aria-label="{{ 'attrs.86' | translate }}"
               [min]="0"
               [max]="30"
               formControlName="spinDelay"
               tuiInputNumber
             ></tui-textfield>
 
-          <span class="cfg-label">Раунд, сек</span>
+          <span class="cfg-label">{{ 'wheelPage.34' | translate }}</span>
           <tui-textfield>
             <input
-              aria-label="Длительность раунда"
+              aria-label="{{ 'attrs.33' | translate }}"
               [min]="10"
               formControlName="roundSeconds"
               tuiInputNumber
             ></tui-textfield>
 
-            <span class="cfg-label">Мин. ставка</span>
+            <span class="cfg-label">{{ 'wheelPage.19' | translate }}</span>
             <tui-textfield>
               <input
-                aria-label="Минимальная ставка"
+                aria-label="{{ 'attrs.60' | translate }}"
                 [min]="1"
                 formControlName="minBet"
                 tuiInputNumber
               ></tui-textfield>
 
-              <span class="cfg-label">Макс. ставка</span>
+              <span class="cfg-label">{{ 'wheelPage.17' | translate }}</span>
               <tui-textfield>
                 <input
-                  aria-label="Максимальная ставка"
+                  aria-label="{{ 'attrs.57' | translate }}"
                   [min]="1"
                   formControlName="maxBet"
                   tuiInputNumber
                 ></tui-textfield>
 
-                <span class="cfg-label">Музыка колеса (URL)</span>
+                <span class="cfg-label">{{ 'wheelPage.21' | translate }}</span>
                 <div class="center-url-row">
                   <tui-textfield>
                     <input
-                      aria-label="Музыка колеса"
+                      aria-label="{{ 'attrs.64' | translate }}"
                       placeholder="https://.../track.mp3, .ogg, .m4a, .wav"
                       formControlName="soundUrl"
                       (blur)="resolveSound()"
@@ -486,12 +486,12 @@
                   <span class="error-text">{{ soundError() }}</span>
                 }
 
-                  <span class="cfg-label">Мем в центре (URL)</span>
+                  <span class="cfg-label">{{ 'wheelPage.18' | translate }}</span>
                   <div class="center-url-row">
                     <tui-textfield>
                       <input
-                        aria-label="Мем в центре колеса"
-                        placeholder="https://.../meme.png или Tenor"
+                        aria-label="{{ 'attrs.59' | translate }}"
+                        placeholder="{{ 'attrs.148' | translate }}"
                         formControlName="centerUrl"
                         (blur)="resolveCenter()"
                         tuiInput
@@ -507,9 +507,9 @@
                       {{ centerResolving() ? 'Ищем…' : 'Подтянуть GIF' }}
                     </button>
                   </div>
-                  <span class="jk-caption">Для Tenor/Giphy можно вставить ссылку на страницу — GIF подтянется автоматически.</span>
+                  <span class="jk-caption">{{ 'wheelPage.11' | translate }}</span>
 
-                    <span class="cfg-label">Название раунда</span>
+                    <span class="cfg-label">{{ 'wheelPage.24' | translate }}</span>
                     <tui-textfield>
                       <input
                         aria-label="Название раунда"
@@ -518,7 +518,7 @@
                         tuiInput
                       ></tui-textfield>
 
-                      <span class="cfg-label">Ставка запуска</span>
+                      <span class="cfg-label">{{ 'wheelPage.37' | translate }}</span>
                       <tui-textfield>
                         <input
                           aria-label="Ставка запуска"
@@ -532,8 +532,8 @@
                       <section class="jk-card appearance-card">
                         <div class="segments-head">
                           <div>
-                            <h2 class="jk-h4">Внешний вид колеса</h2>
-                            <p class="jk-caption">Размер, цвета, свечение, подписи и шрифт.</p>
+                            <h2 class="jk-h4">{{ 'wheelPage.9' | translate }}</h2>
+                            <p class="jk-caption">{{ 'wheelPage.33' | translate }}</p>
                           </div>
                         </div>
 
@@ -546,7 +546,7 @@
                             </tui-textfield>
                           </label>
                           <label class="cfg-field">
-                            <span>Толщина обода</span>
+                            <span>{{ 'wheelPage.43' | translate }}</span>
                             <tui-textfield>
                               <input tuiInputNumber [min]="0" [max]="24" formControlName="borderWidth">
                             </tui-textfield>
@@ -558,7 +558,7 @@
                             </tui-textfield>
                           </label>
                           <label class="cfg-field">
-                            <span>Размер подписей</span>
+                            <span>{{ 'wheelPage.32' | translate }}</span>
                             <tui-textfield>
                               <input tuiInputNumber [min]="8" [max]="24" formControlName="labelSize">
                             </tui-textfield>
@@ -567,7 +567,7 @@
 
                         <div class="appearance-colors">
                           <label class="cfg-field">
-                            <span>Фон</span>
+                            <span>{{ 'siteBuilder.background' | translate }}</span>
                             <tui-textfield><input tuiInputColor formControlName="background"></tui-textfield>
                           </label>
                           <label class="cfg-field">
@@ -587,7 +587,7 @@
                             <tui-textfield><input tuiInputColor formControlName="centerColor"></tui-textfield>
                           </label>
                           <label class="cfg-field">
-                            <span>Текст центра</span>
+                            <span>{{ 'wheelPage.39' | translate }}</span>
                             <tui-textfield><input tuiInputColor formControlName="centerTextColor"></tui-textfield>
                           </label>
                           <label class="cfg-field">
@@ -595,18 +595,18 @@
                             <tui-textfield><input tuiInputColor formControlName="labelColor"></tui-textfield>
                           </label>
                           <label class="cfg-field">
-                            <span>Обводка подписей</span>
+                            <span>{{ 'wheelPage.26' | translate }}</span>
                             <tui-textfield><input tuiInputColor formControlName="labelStrokeColor"></tui-textfield>
                           </label>
                           <label class="cfg-field">
-                            <span>Толщина обводки</span>
+                            <span>{{ 'wheelPage.42' | translate }}</span>
                             <tui-textfield><input tuiInputNumber [min]="0" [max]="12" formControlName="labelStrokeWidth"></tui-textfield>
                           </label>
                         </div>
 
                         <div class="appearance-grid appearance-grid-two">
                           <label class="cfg-field">
-                            <span>Текст в центре</span>
+                            <span>{{ 'wheelPage.38' | translate }}</span>
                             <tui-textfield><input tuiInput formControlName="centerText"></tui-textfield>
                           </label>
                           <label class="cfg-field">
@@ -614,16 +614,16 @@
                             <tui-textfield><input tuiInput placeholder="inherit" formControlName="fontFamily"></tui-textfield>
                           </label>
                           <label class="cfg-field">
-                            <span>URL шрифта</span>
+                            <span>{{ 'wheelPage.2' | translate }}</span>
                             <tui-textfield><input tuiInput placeholder="https://.../font.woff2" formControlName="fontUrl"></tui-textfield>
                           </label>
                         </div>
 
                         <div class="appearance-switches">
-                          <label class="cfg-row">Показывать названия
+                          <label class="cfg-row">{{ 'wheelPage.29' | translate }}
                             <input tuiSwitch type="checkbox" formControlName="showLabels">
                           </label>
-                          <label class="cfg-row">Показывать шансы
+                          <label class="cfg-row">{{ 'wheelPage.30' | translate }}
                             <input tuiSwitch type="checkbox" formControlName="showChances">
                           </label>
                         </div>
@@ -633,7 +633,7 @@
                         <div class="segments-head">
                           <div>
                             <h2 class="jk-h4">Сектора</h2>
-                            <p class="jk-caption">Вес — вероятность, цвет — на колесе.</p>
+                            <p class="jk-caption">{{ 'wheelPage.8' | translate }}</p>
                           </div>
                           <div class="segment-actions">
                             <button
@@ -642,21 +642,21 @@
                               (click)="applyPreset('classic')"
                               appearance="flat"
                               tuiButton
-                            >Классика</button>
+                            >{{ 'common.classic' | translate }}</button>
                             <button
                               size="s"
                               type="button"
                               (click)="applyPreset('generous')"
                               appearance="flat"
                               tuiButton
-                            >Щедрое</button>
+                            >{{ 'common.generous' | translate }}</button>
                             <button
                               size="s"
                               type="button"
                               (click)="applyPreset('hardcore')"
                               appearance="flat"
                               tuiButton
-                            >Хардкор</button>
+                            >{{ 'common.hardcore' | translate }}</button>
                             <button
                               size="s"
                               type="button"
@@ -665,7 +665,7 @@
                               tuiButton
                             >
                               <tui-icon icon="@tui.plus" />
-                              Добавить
+                              {{ 'commands.add' | translate }}
                             </button>
                           </div>
                         </div>
@@ -676,21 +676,21 @@
                               <tui-textfield class="segment-color-field">
                                 <input
                                   tuiInputColor
-                                  aria-label="Цвет сектора"
+                                  aria-label="{{ 'attrs.135' | translate }}"
                                   [formControl]="segmentColor(index)"
                                 >
                               </tui-textfield>
                               <tui-textfield class="segment-name-field">
                                 <input
                                   tuiInput
-                                  aria-label="Название сектора"
+                                  aria-label="{{ 'attrs.69' | translate }}"
                                   [value]="segment.label"
                                   (input)="updateSegment(index, 'label', $any($event.target).value)"
                                 >
                               </tui-textfield>
                               <tui-textfield>
                                 <input type="number" tuiInput
-                                  aria-label="Множитель"
+                                  aria-label="{{ 'attrs.63' | translate }}"
                                   min="0"
                                   [value]="segment.multiplier"
                                   (input)="updateSegment(index, 'multiplier', +$any($event.target).value)"
@@ -698,7 +698,7 @@
                               </tui-textfield>
                               <tui-textfield>
                                 <input type="number" tuiInput
-                                  aria-label="Вес"
+                                  aria-label="{{ 'attrs.10' | translate }}"
                                   min="1"
                                   [value]="segment.weight"
                                   (input)="updateSegment(index, 'weight', +$any($event.target).value)"
@@ -707,7 +707,7 @@
                                       <button
                                         size="s"
                                         type="button"
-                                        aria-label="Удалить сектор"
+                                        aria-label="{{ 'attrs.122' | translate }}"
                                         (click)="removeSegment(index)"
                                         appearance="flat"
                                         iconStart="@tui.trash-2"
@@ -717,7 +717,7 @@
                                   } @empty {
                                   <p
                                     class="jk-body-sm jk-muted"
-                                  >Секторов нет — добавьте хотя бы два.</p>
+                                  >{{ 'wheelPage.36' | translate }}</p>
                                 }
                               </div>
                             </section>
@@ -725,10 +725,10 @@
                             <section class="jk-card boosts-card">
                               <div class="segments-head">
                                 <div>
-                                  <h2 class="jk-h4">Множители удачи</h2>
+                                  <h2 class="jk-h4">{{ 'wheelPage.20' | translate }}</h2>
                                   <p
                                     class="jk-caption"
-                                  >Выпадают в рулетке бустов. Вес — вероятность.</p>
+                                  >{{ 'wheelPage.10' | translate }}</p>
                                 </div>
                                 <button
                                   size="s"
@@ -738,7 +738,7 @@
                                   tuiButton
                                 >
                                   <tui-icon icon="@tui.plus" />
-                                  Добавить
+                                  {{ 'commands.add' | translate }}
                                 </button>
                               </div>
 
@@ -748,7 +748,7 @@
                                     <span class="boost-value">×{{ boost.value }}</span>
                                     <tui-textfield>
                                       <input type="number" tuiInput
-                                        aria-label="Вес множителя"
+                                        aria-label="{{ 'attrs.11' | translate }}"
                                         min="1"
                                         [value]="boost.weight"
                                         (input)="updateBoost(index, 'weight', +$any($event.target).value)"
@@ -758,7 +758,7 @@
                                     <button
                                       size="s"
                                       type="button"
-                                      aria-label="Удалить множитель"
+                                      aria-label="{{ 'attrs.121' | translate }}"
                                       (click)="removeBoost(index)"
                                       appearance="flat"
                                       iconStart="@tui.trash-2"
@@ -826,7 +826,7 @@
         } @else {
           @if (row.metaTest) {
             <div class="lot-hint-section">
-              <span class="lot-hint-muted">Тестовый лот — поиск информации не выполняется.</span>
+              <span class="lot-hint-muted">{{ 'wheelPage.41' | translate }}</span>
             </div>
           }
 

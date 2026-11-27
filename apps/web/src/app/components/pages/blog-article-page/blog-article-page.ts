@@ -1,6 +1,7 @@
 import type { ElementRef } from '@angular/core';
 import type { SafeHtml } from '@angular/platform-browser';
-import type { BlogArticle } from '@api/blog.service';
+import type { BlogArticle, BlogLinkPreview } from '@api/blog.service';
+import type { Subscription } from 'rxjs';
 import { DatePipe } from '@angular/common';
 import { Component, computed, DestroyRef, HostListener, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -9,11 +10,12 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { BlogService } from '@api/blog.service';
 import { I18nService } from '@api/i18n.service';
 import { imageUrl } from '@shared/helpers/proxy-image';
-import { TuiButton, TuiIcon } from '@taiga-ui/core';
+import { TuiButton, TuiHintDirective, TuiIcon } from '@taiga-ui/core';
+import { TuiHintManual } from '@taiga-ui/core/portals/hint';
 import { catchError, of } from 'rxjs';
 
 @Component({
-	imports: [DatePipe, RouterLink, TuiButton, TuiIcon],
+	imports: [DatePipe, RouterLink, TuiButton, TuiHintDirective, TuiHintManual, TuiIcon],
 	selector: 'app-blog-article-page',
 	styleUrl: './blog-article-page.scss',
 	templateUrl: './blog-article-page.html',
@@ -29,7 +31,12 @@ export default class BlogArticlePage {
 	readonly article = signal<BlogArticle | null>(null);
 	readonly activeHeading = signal('');
 	readonly lightbox = signal<{ images: string[]; index: number } | null>(null);
+	readonly linkPreview = signal<{ href: string; domain: string; top: number; left: number; status: 'loading' | 'ready' | 'unavailable'; data?: BlogLinkPreview } | null>(null);
 	private readonly sliderCleanups: (() => void)[] = [];
+	private readonly linkPreviewCleanups: (() => void)[] = [];
+	private linkPreviewRequest?: Subscription;
+	private linkPreviewTimer?: ReturnType<typeof setTimeout>;
+	private linkPreviewHideTimer?: ReturnType<typeof setTimeout>;
 	readonly contentRef = viewChild<ElementRef<HTMLElement>>('articleContent');
 	private observer?: IntersectionObserver;
 	readonly loading = signal(true);
@@ -77,6 +84,9 @@ export default class BlogArticlePage {
 		this.destroyRef.onDestroy(() => {
 			this.observer?.disconnect();
 			this.sliderCleanups.forEach((cleanup) => cleanup());
+			this.linkPreviewCleanups.forEach((cleanup) => cleanup());
+			this.clearLinkPreviewTimers();
+			this.linkPreviewRequest?.unsubscribe();
 		});
 	}
 
@@ -103,10 +113,82 @@ export default class BlogArticlePage {
 					setTimeout(() => {
 						this.setupScrollSpy();
 						this.setupScreenshotSliders();
+						this.setupLinkPreviews();
 					}, 50);
 				}
 				this.loading.set(false);
 			});
+	}
+
+	scrollToHeading(event: MouseEvent, id: string): void {
+		event.preventDefault();
+		this.activeHeading.set(id);
+		document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+	}
+
+	private setupLinkPreviews(): void {
+		const root = this.contentRef()?.nativeElement;
+		if (!root) return;
+		for (const link of root.querySelectorAll<HTMLAnchorElement>('a[href]')) {
+			const onEnter = (): void => this.scheduleLinkPreview(link);
+			const onLeave = (): void => this.scheduleLinkPreviewClose();
+			link.addEventListener('mouseenter', onEnter);
+			link.addEventListener('mouseleave', onLeave);
+			link.addEventListener('focus', onEnter);
+			link.addEventListener('blur', onLeave);
+			this.linkPreviewCleanups.push(() => {
+				link.removeEventListener('mouseenter', onEnter);
+				link.removeEventListener('mouseleave', onLeave);
+				link.removeEventListener('focus', onEnter);
+				link.removeEventListener('blur', onLeave);
+			});
+		}
+	}
+
+	private scheduleLinkPreview(link: HTMLAnchorElement): void {
+		this.clearLinkPreviewTimers();
+		this.linkPreviewHideTimer = undefined;
+		let target: URL;
+		try {
+			target = new URL(link.href);
+		} catch {
+			return;
+		}
+		if ((target.protocol !== 'https:' && target.protocol !== 'http:') || target.origin === location.origin) return;
+		this.linkPreviewTimer = setTimeout(() => this.loadLinkPreview(link, target), 350);
+	}
+
+	private loadLinkPreview(link: HTMLAnchorElement, target: URL): void {
+		const rect = link.getBoundingClientRect();
+		this.linkPreview.set({ href: target.href, domain: target.hostname, top: rect.top, left: rect.left, status: 'loading' });
+		this.linkPreviewRequest?.unsubscribe();
+		this.linkPreviewRequest = this.blog.linkPreview(target.href).subscribe({
+			next: (data) => {
+				if (this.linkPreview()?.href === target.href) {
+					this.linkPreview.update((preview) => preview ? { ...preview, status: 'ready', data } : null);
+				}
+			},
+			error: () => {
+				if (this.linkPreview()?.href === target.href) {
+					this.linkPreview.update((preview) => preview ? { ...preview, status: 'unavailable' } : null);
+				}
+			},
+		});
+	}
+
+	scheduleLinkPreviewClose(): void {
+		if (this.linkPreviewTimer) clearTimeout(this.linkPreviewTimer);
+		this.linkPreviewHideTimer = setTimeout(() => {
+			this.linkPreviewRequest?.unsubscribe();
+			this.linkPreview.set(null);
+		}, 180);
+	}
+
+	private clearLinkPreviewTimers(): void {
+		if (this.linkPreviewTimer) clearTimeout(this.linkPreviewTimer);
+		if (this.linkPreviewHideTimer) clearTimeout(this.linkPreviewHideTimer);
+		this.linkPreviewTimer = undefined;
+		this.linkPreviewHideTimer = undefined;
 	}
 
 	private normalizeScreenshotGalleries(source: string): string {
@@ -144,6 +226,11 @@ export default class BlogArticlePage {
 		this.lightbox.update((viewer) =>
 			viewer ? { ...viewer, index: (viewer.index + 1) % viewer.images.length } : null,
 		);
+	}
+
+	@HostListener('window:scroll')
+	onWindowScroll(): void {
+		if (this.linkPreview()) this.scheduleLinkPreviewClose();
 	}
 
 	@HostListener('window:keydown', ['$event'])

@@ -8,12 +8,12 @@
       <span class="jk-caption">&#64;{{ profile.login }} · ID {{ profile.userId }}</span>
       <div class="profile-badges">
         @if (banned()) {
-          <span appearance="negative" tuiBadge>Забанен</span>
+          <span appearance="negative" tuiBadge>{{ 'chatProfile.banned' | translate }}</span>
         } @else {
-          <span appearance="positive" tuiBadge>Активен</span>
+          <span appearance="positive" tuiBadge>{{ 'chatProfile.active' | translate }}</span>
         }
         @if (profile.streak > 0) {
-          <span appearance="warning" tuiBadge>Стрик {{ profile.streak }}</span>
+          <span appearance="warning" tuiBadge>{{ 'chatProfile.streak' | translate }} {{ profile.streak }}</span>
         }
       </div>
     </div>
@@ -21,30 +21,30 @@
 
   <div class="profile-stats">
     <div class="stat">
-      <span class="jk-caption">Баллы</span>
+      <span class="jk-caption">{{ 'chatProfile.points' | translate }}</span>
       <strong>{{ profile.balance }}</strong>
     </div>
     <div class="stat">
-      <span class="jk-caption">Сообщений</span>
+      <span class="jk-caption">{{ 'chatProfile.messages' | translate }}</span>
       <strong>{{ profile.messages }}</strong>
     </div>
     <div class="stat">
-      <span class="jk-caption">Таймауты</span>
+      <span class="jk-caption">{{ 'chatProfile.timeouts' | translate }}</span>
       <strong>{{ timeoutCount() }}</strong>
     </div>
   </div>
 
   <div class="profile-rows">
     <div class="profile-row">
-      <span class="jk-caption">Первый раз в чате</span>
+      <span class="jk-caption">{{ 'chatProfile.firstSeen' | translate }}</span>
       <span>{{ profile.firstSeenAt || '—' }}</span>
     </div>
     <div class="profile-row">
-      <span class="jk-caption">Последняя активность</span>
+      <span class="jk-caption">{{ 'chatProfile.lastActive' | translate }}</span>
       <span>{{ profile.lastSeenAt || '—' }}</span>
     </div>
     <div class="profile-row">
-      <span class="jk-caption">Последнее сообщение</span>
+      <span class="jk-caption">{{ 'chatProfile.lastMessage' | translate }}</span>
       <span>{{ profile.lastMessage || '—' }}</span>
     </div>
   </div>
@@ -52,20 +52,20 @@
   <div class="profile-actions">
     <button appearance="secondary-destructive" tuiButton type="button" (click)="ban()">
       <tui-icon icon="@tui.ban" />
-      Бан
+      {{ 'chatProfile.ban' | translate }}
     </button>
     <button appearance="secondary-destructive" tuiButton type="button" (click)="timeout()">
       <tui-icon icon="@tui.timer" />
-      Таймаут 10 мин
+      {{ 'chatProfile.timeout10' | translate }}
     </button>
     <button appearance="secondary" tuiButton type="button" (click)="deleteMessage()">
       <tui-icon icon="@tui.trash-2" />
-      Удалить сообщение
+      {{ 'chatProfile.deleteMessage' | translate }}
     </button>
     <button appearance="primary" tuiButton type="button" (click)="startBanVote()">
       <tui-icon icon="@tui.vote" />
-      Голосование за бан
+      {{ 'chatProfile.banVote' | translate }}
     </button>
-    <button appearance="flat" tuiButton type="button" (click)="close()">Закрыть</button>
+    <button appearance="flat" tuiButton type="button" (click)="close()">{{ 'chatProfile.close' | translate }}</button>
   </div>
 </div>

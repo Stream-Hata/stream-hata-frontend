@@ -10,11 +10,13 @@ import {
 	signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { I18nService } from '@api/i18n.service';
 import { TwitchService } from '@api/twitch.service';
 import { FormatBytesPipe } from '@shared/pipes/format-bytes.pipe';
 import { FormatDurationPipe } from '@shared/pipes/format-duration.pipe';
 import { FormatPercentPipe } from '@shared/pipes/format-percent.pipe';
 import { FormatUptimePipe } from '@shared/pipes/format-uptime.pipe';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import {
 	TuiAxes,
 	TuiBarChart,
@@ -319,6 +321,7 @@ function emptyPeriods(): Record<PeriodKey, PeriodAggregate> {
 		TuiTableTh,
 		TuiTableThead,
 		TuiTextfield,
+		TranslatePipe,
 	],
 	selector: 'app-system-page',
 	styleUrl: './system-page.scss',
@@ -326,6 +329,7 @@ function emptyPeriods(): Record<PeriodKey, PeriodAggregate> {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SystemPage implements OnDestroy {
+	private readonly i18n = inject(I18nService);
 	private readonly destroyRef = inject(DestroyRef);
 	private readonly zone = inject(NgZone);
 	private readonly internals = (window as unknown as { __TAURI_INTERNALS__?: { invoke?: Invoke } })
@@ -366,17 +370,22 @@ export class SystemPage implements OnDestroy {
 	readonly streamOnline = signal(false);
 	readonly recordMode = signal<RecordMode>('auto');
 	readonly periods = signal<Record<PeriodKey, PeriodAggregate>>(this.loadPeriods());
-	readonly recordModeOptions = ['Авто', 'До стрима', 'Во время', 'После'];
-	readonly comparePeriods: { key: PeriodKey; label: string }[] = [
-		{ key: 'before', label: 'До стрима' },
-		{ key: 'live', label: 'Во время' },
-		{ key: 'after', label: 'После' },
-	];
+	readonly recordModeOptions = computed(() =>
+		(['systemPage.72', 'systemPage.73', 'systemPage.74', 'systemPage.75'] as const).map((key) =>
+			this.i18n.t(key),
+		),
+	);
+
+	readonly comparePeriods = computed(() => [
+		{ key: 'before' as const, label: this.i18n.t('systemPage.73') },
+		{ key: 'live' as const, label: this.i18n.t('systemPage.74') },
+		{ key: 'after' as const, label: this.i18n.t('systemPage.75') },
+	]);
 
 	readonly recordModeLabel = computed(
 		() =>
-			this.recordModeOptions[['auto', 'before', 'live', 'after'].indexOf(this.recordMode())] ??
-			'Авто',
+			this.recordModeOptions()[['auto', 'before', 'live', 'after'].indexOf(this.recordMode())] ??
+			this.i18n.t('systemPage.72'),
 	);
 
 	readonly axisYLabels = ['100', '75', '50', '25', '0'];
@@ -505,16 +514,16 @@ export class SystemPage implements OnDestroy {
 			row('GPU', '%', (value) => avgMax(value.gpuSum, value.gpuMax, value.samples, '%')),
 			row('RAM', '%', (value) => avgMax(value.ramSum, value.ramMax, value.samples, '%')),
 			row('VRAM', '%', (value) => avgMax(value.vramSum, value.vramMax, value.samples, '%')),
-			row('Сеть ↓', 'MB/s', (value) =>
+			row(this.i18n.t('systemPage.79'), 'MB/s', (value) =>
 				avgMax(value.netDownSum, value.netDownMax, value.samples, ' MB/s')),
-			row('Сеть ↑', 'MB/s', (value) =>
+			row(this.i18n.t('systemPage.80'), 'MB/s', (value) =>
 				avgMax(value.netUpSum, value.netUpMax, value.samples, ' MB/s')),
-			row('Диск чтение', 'MB/s', (value) => maxOnly(value.diskReadMax, value.samples, ' MB/s')),
-			row('Диск запись', 'MB/s', (value) => maxOnly(value.diskWriteMax, value.samples, ' MB/s')),
-			row('Процессы', '', (value) =>
+			row(this.i18n.t('systemPage.81'), 'MB/s', (value) => maxOnly(value.diskReadMax, value.samples, ' MB/s')),
+			row(this.i18n.t('systemPage.82'), 'MB/s', (value) => maxOnly(value.diskWriteMax, value.samples, ' MB/s')),
+			row(this.i18n.t('system.processes'), '', (value) =>
 				avgMax(value.processesSum, value.processesMax, value.samples, '', 0)),
-			row('CPU temp', '°C', (value) => temp(value.cpuTempMax)),
-			row('GPU temp', '°C', (value) => temp(value.gpuTempMax)),
+			row(this.i18n.t('systemPage.69'), '°C', (value) => temp(value.cpuTempMax)),
+			row(this.i18n.t('systemPage.70'), '°C', (value) => temp(value.gpuTempMax)),
 		];
 	});
 
@@ -537,17 +546,17 @@ export class SystemPage implements OnDestroy {
 
 		return [
 			{
-				label: 'Плата',
+				label: this.i18n.t('systemPage.76'),
 				value: [details.board_vendor, details.board_name].filter(Boolean).join(' · '),
 			},
 			{
-				label: 'BIOS',
+				label: this.i18n.t('systemPage.77'),
 				value: [details.bios_vendor, details.bios_version, details.bios_date]
 					.filter(Boolean)
 					.join(' · '),
 			},
 			{
-				label: 'Устройство',
+				label: this.i18n.t('systemPage.78'),
 				value: [details.product_name, details.serial].filter(Boolean).join(' · '),
 			},
 		];
@@ -563,7 +572,7 @@ export class SystemPage implements OnDestroy {
 		if (!this.internals?.invoke) {
 			this.loading.set(false);
 			this.detailsLoading.set(false);
-			this.error.set('Мониторинг доступен только в desktop-приложении.');
+			this.error.set(this.i18n.t('system.unavailable'));
 
 			return;
 		}
@@ -696,7 +705,7 @@ export class SystemPage implements OnDestroy {
 	}
 
 	setRecordMode(label: string): void {
-		const index = this.recordModeOptions.indexOf(label);
+		const index = this.recordModeOptions().indexOf(label);
 		this.recordMode.set((['auto', 'before', 'live', 'after'] as const)[index] ?? 'auto');
 	}
 
@@ -718,7 +727,7 @@ export class SystemPage implements OnDestroy {
 			.then(() => this.loadMetrics())
 			.catch((error) =>
 				this.actionError.set(
-					`Не удалось завершить ${process.name}: ${error instanceof Error ? error.message : String(error)}`,
+					`${this.i18n.t('systemPage.86')}${process.name}: ${error instanceof Error ? error.message : String(error)}`,
 				),
 			)
 			.finally(() => this.killingPid.set(null));
@@ -736,7 +745,7 @@ export class SystemPage implements OnDestroy {
 				wifi: 'Wi-Fi',
 				ethernet: 'Ethernet',
 				loopback: 'Loopback',
-				other: 'Другое',
+				other: this.i18n.t('systemPage.84'),
 			}[kind] ?? kind
 		);
 	}

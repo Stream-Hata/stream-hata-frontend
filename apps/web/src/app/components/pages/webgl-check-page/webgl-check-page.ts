@@ -1,8 +1,9 @@
 import { Component, signal } from '@angular/core';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton, TuiIcon } from '@taiga-ui/core';
 
 @Component({
-	imports: [TuiButton, TuiIcon],
+	imports: [TuiButton, TuiIcon, TranslatePipe],
 	selector: 'app-webgl-check-page',
 	styleUrl: './webgl-check-page.scss',
 	templateUrl: './webgl-check-page.html',

@@ -1,5 +1,6 @@
 import { Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton, TuiCheckbox, TuiInput, TuiLabel, TuiLink, TuiTextfield } from '@taiga-ui/core';
 import AuthLayout from '../../layout/auth-layout/auth-layout';
 
@@ -13,6 +14,7 @@ import AuthLayout from '../../layout/auth-layout/auth-layout';
 		TuiLabel,
 		TuiLink,
 		TuiTextfield,
+		TranslatePipe,
 	],
 	selector: 'app-signup-page',
 	styleUrl: './signup-page.scss',

@@ -1,60 +1,60 @@
 <div class="jk-page admin-page">
   <header class="jk-page-header">
     <div class="jk-page-header-text">
-      <h1 class="jk-h1">Админка</h1>
-      <p class="jk-caption">Управление каталогом, импортом и доступом.</p>
+      <h1 class="jk-h1">{{ 'nav.admin' | translate }}</h1>
+      <p class="jk-caption">{{ 'adminPage.21' | translate }}</p>
     </div>
     <span appearance="info" tuiBadge>{{ roleLabel() }}</span>
   </header>
 
   @if (!roles.isAdmin()) {
     <section class="jk-card admin-section">
-      <h2 class="jk-h4">Доступ ограничен</h2>
-      <p class="jk-body-sm jk-muted">Раздел доступен только владельцу и администраторам канала.</p>
+      <h2 class="jk-h4">{{ 'adminPage.4' | translate }}</h2>
+      <p class="jk-body-sm jk-muted">{{ 'adminPage.16' | translate }}</p>
     </section>
   } @else {
     <div class="admin-grid">
       <section class="jk-card admin-section">
         <h2 class="jk-h4">Каталог</h2>
-        <p class="jk-body-sm jk-muted">Всего игр: <strong>{{ total() }}</strong></p>
+        <p class="jk-body-sm jk-muted">{{ 'adminPage.3' | translate }} <strong>{{ total() }}</strong></p>
         <div class="admin-actions">
           <button type="button" appearance="secondary" tuiButton [disabled]="importing()" (click)="refreshCatalog()">
-            Обновить каталог
+            {{ 'adminPage.9' | translate }}
           </button>
-          <a appearance="flat" routerLink="/app/games" tuiButton>Открыть игры</a>
+          <a appearance="flat" routerLink="/app/games" tuiButton>{{ 'adminPage.11' | translate }}</a>
         </div>
       </section>
 
       <section class="jk-card admin-section">
-        <h2 class="jk-h4">Импорт и квоты</h2>
+        <h2 class="jk-h4">{{ 'adminPage.6' | translate }}</h2>
         @if (status(); as info) {
           <dl class="game-meta admin-meta">
             <dt>Источники</dt><dd>{{ info.sources }}</dd>
             <dt>IGDB offset</dt><dd>{{ info.igdb.cursor.offset }}{{ info.igdb.cursor.done ? ' (цикл завершён)' : '' }}</dd>
-            <dt>RAWG курсор</dt><dd>{{ info.rawg.cursor.year }}, стр. {{ info.rawg.cursor.page }}</dd>
-            <dt>RAWG квота</dt><dd>{{ info.rawg.quota.count }} / {{ info.rawg.quota.limit }}</dd>
+            <dt>{{ 'adminPage.2' | translate }}</dt><dd>{{ info.rawg.cursor.year }}, стр. {{ info.rawg.cursor.page }}</dd>
+            <dt>{{ 'adminPage.1' | translate }}</dt><dd>{{ info.rawg.quota.count }} / {{ info.rawg.quota.limit }}</dd>
             @if (info.rawg.quota.pausedUntil) {
-              <dt>Пауза до</dt><dd>{{ info.rawg.quota.pausedUntil }}</dd>
+              <dt>{{ 'adminPage.12' | translate }}</dt><dd>{{ info.rawg.quota.pausedUntil }}</dd>
             }
             @if (info.rawg.quota.lastError) {
               <dt>Ошибка</dt><dd class="admin-error">{{ info.rawg.quota.lastError }}</dd>
             }
           </dl>
         } @else {
-          <p class="jk-caption">Статус недоступен.</p>
+          <p class="jk-caption">{{ 'adminPage.20' | translate }}</p>
         }
         <div class="admin-actions">
-          <button type="button" appearance="secondary" tuiButton (click)="loadStatus()">Обновить статус</button>
-          <button type="button" appearance="flat" tuiButton (click)="resumeRawg()">Сбросить паузу RAWG</button>
+          <button type="button" appearance="secondary" tuiButton (click)="loadStatus()">{{ 'adminPage.10' | translate }}</button>
+          <button type="button" appearance="flat" tuiButton (click)="resumeRawg()">{{ 'adminPage.17' | translate }}</button>
         </div>
       </section>
 
       <section class="jk-card admin-section">
-        <h2 class="jk-h4">Импорт по названию</h2>
+        <h2 class="jk-h4">{{ 'adminPage.7' | translate }}</h2>
         <form class="admin-form" (submit)="$event.preventDefault(); importByName()">
           <tui-textfield class="admin-input">
             <input
-              aria-label="Название игры"
+              aria-label="{{ 'attrs.65' | translate }}"
               placeholder="The Elder Scrolls: Arena"
               tuiInput
               [formControl]="queryControl"
@@ -70,17 +70,17 @@
         </section>
 
         <section class="jk-card admin-section admin-aliases">
-          <h2 class="jk-h4">Поисковые ассоциации</h2>
-          <p class="jk-caption">Например: «мортал шел» → «mortal shell». Работает и по словам, и по фразе.</p>
+          <h2 class="jk-h4">{{ 'adminPage.13' | translate }}</h2>
+          <p class="jk-caption">{{ 'adminPage.8' | translate }}</p>
 
           <form class="admin-form" (submit)="$event.preventDefault(); addAlias()">
             <tui-textfield class="admin-input">
-              <input aria-label="Термин" placeholder="мортал шел" tuiInput [formControl]="aliasTerm" />
+              <input aria-label="{{ 'attrs.116' | translate }}" placeholder="{{ 'attrs.199' | translate }}" tuiInput [formControl]="aliasTerm" />
             </tui-textfield>
             <tui-textfield class="admin-input">
-              <input aria-label="Замена" placeholder="mortal shell" tuiInput [formControl]="aliasReplacement" />
+              <input aria-label="{{ 'attrs.44' | translate }}" placeholder="mortal shell" tuiInput [formControl]="aliasReplacement" />
             </tui-textfield>
-            <button type="submit" appearance="primary" tuiButton>Добавить</button>
+            <button type="submit" appearance="primary" tuiButton>{{ 'commands.add' | translate }}</button>
           </form>
 
           <div class="alias-list">
@@ -90,24 +90,24 @@
                 <span class="alias-arrow">→</span>
                 <span class="alias-value">{{ alias.replacement }}</span>
                 <button appearance="flat" size="xs" tuiButton type="button" (click)="removeAlias(alias.term)">
-                  Удалить
+                  {{ 'blog.delete' | translate }}
                 </button>
               </div>
             } @empty {
-            <span class="jk-caption">Пока нет ассоциаций.</span>
+            <span class="jk-caption">{{ 'adminPage.14' | translate }}</span>
           }
         </div>
       </section>
 
       <section class="jk-card admin-section admin-aliases">
-        <h2 class="jk-h4">Синонимы игры</h2>
-        <p class="jk-caption">Привязка к конкретной игре: «мортал шелл 2» → Mortal Shell II. В основном приложении не показываются.</p>
+        <h2 class="jk-h4">{{ 'adminPage.19' | translate }}</h2>
+        <p class="jk-caption">{{ 'adminPage.15' | translate }}</p>
 
         <form class="admin-form" (submit)="$event.preventDefault(); findGames()">
           <tui-textfield class="admin-input">
-            <input aria-label="Поиск игры" placeholder="Название игры" tuiInput [formControl]="gameAliasQuery" />
+            <input aria-label="Поиск игры" placeholder="{{ 'attrs.65' | translate }}" tuiInput [formControl]="gameAliasQuery" />
           </tui-textfield>
-          <button type="submit" appearance="secondary" tuiButton>Найти</button>
+          <button type="submit" appearance="secondary" tuiButton>{{ 'common.search' | translate }}</button>
         </form>
 
         @if (gameAliasResults().length) {
@@ -121,12 +121,12 @@
         }
 
         @if (selectedGame(); as game) {
-          <p class="jk-caption">Игра: <strong>{{ game.title }}</strong></p>
+          <p class="jk-caption">{{ 'adminPage.5' | translate }} <strong>{{ game.title }}</strong></p>
           <form class="admin-form" (submit)="$event.preventDefault(); addGameAlias()">
             <tui-textfield class="admin-input">
-              <input aria-label="Синоним игры" placeholder="мортал шелл 2" tuiInput [formControl]="gameAliasTerm" />
+              <input aria-label="{{ 'attrs.101' | translate }}" placeholder="{{ 'attrs.200' | translate }}" tuiInput [formControl]="gameAliasTerm" />
             </tui-textfield>
-            <button type="submit" appearance="primary" tuiButton>Добавить</button>
+            <button type="submit" appearance="primary" tuiButton>{{ 'commands.add' | translate }}</button>
           </form>
 
           <div class="alias-list">
@@ -134,18 +134,18 @@
               <div class="alias-row alias-row-game">
                 <span class="alias-term">{{ alias.term }}</span>
                 <button appearance="flat" size="xs" tuiButton type="button" (click)="removeGameAlias(alias.term)">
-                  Удалить
+                  {{ 'blog.delete' | translate }}
                 </button>
               </div>
             } @empty {
-            <span class="jk-caption">Синонимов пока нет.</span>
+            <span class="jk-caption">{{ 'adminPage.18' | translate }}</span>
           }
         </div>
       }
     </section>
 
     <section class="jk-card admin-section">
-      <h2 class="jk-h4">Доступ</h2>
+      <h2 class="jk-h4">{{ 'commands.tableAccess' | translate }}</h2>
       <div class="admin-stats">
         @for (item of accessSummary(); track item.label) {
           <div class="admin-stat">
@@ -154,16 +154,16 @@
           </div>
         }
       </div>
-      <a appearance="flat" routerLink="/app/viewers" tuiButton>Управлять ролями</a>
+      <a appearance="flat" routerLink="/app/viewers" tuiButton>{{ 'adminPage.22' | translate }}</a>
     </section>
 
     <section class="jk-card admin-section">
-      <h2 class="jk-h4">Система</h2>
+      <h2 class="jk-h4">{{ 'nav.system' | translate }}</h2>
       <div class="admin-actions">
-        <a appearance="flat" routerLink="/app/settings" tuiButton>Настройки</a>
-        <a appearance="flat" routerLink="/app/notifications" tuiButton>Уведомления</a>
+        <a appearance="flat" routerLink="/app/settings" tuiButton>{{ 'settings.title' | translate }}</a>
+        <a appearance="flat" routerLink="/app/notifications" tuiButton>{{ 'settings.notificationsTitle' | translate }}</a>
       </div>
-      <p class="jk-caption">Фоновый импорт RAWG и обогащение каталога работают на бэкенде постоянно.</p>
+      <p class="jk-caption">{{ 'adminPage.23' | translate }}</p>
     </section>
   </div>
 }

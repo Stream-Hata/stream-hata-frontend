@@ -47,7 +47,7 @@
 </div>
 @if (message().codeIssues.length) {
   <div class="message-code-errors" role="alert">
-    <strong>Ошибки в коде</strong>
+    <strong>{{ 'messageBubble.2' | translate }}</strong>
     @for (issue of message().codeIssues; track $index) {
       <span
       >строка {{ issue.line }}, колонка {{ issue.column }} —
@@ -60,7 +60,7 @@
   <div class="message-media">
     @switch (media.kind) {
       @case ('image') {
-      <img [src]="media.url" alt="Изображение" loading="lazy" />
+      <img [src]="media.url" alt="{{ 'attrs.206' | translate }}" loading="lazy" />
     }
     @case ('audio') {
     <audio controls preload="metadata" [src]="media.url" tuiMedia></audio>
@@ -80,7 +80,7 @@
   rel="noopener"
   [href]="media.url"
   (click)="link($event, media.url)"
->Открыть ссылку</a
+>{{ 'messageBubble.1' | translate }}</a
 >
 }
 }

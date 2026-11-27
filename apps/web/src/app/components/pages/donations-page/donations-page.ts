@@ -4,6 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { DonationsService } from '@api/donations.service';
 import { openOAuthInSystemBrowser } from '@shared/helpers/open-oauth-in-system-browser';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import {
 	TuiTable,
 	TuiTableTbody,
@@ -40,6 +41,7 @@ const EMPTY: DonationsSnapshot = {
 		TuiTableTd,
 		TuiTableTh,
 		TuiTableThead,
+		TranslatePipe,
 	],
 	selector: 'app-donations-page',
 	styleUrl: './donations-page.scss',

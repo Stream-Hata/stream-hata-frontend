@@ -1,37 +1,37 @@
 <div class="jk-page feedback-page">
   <header class="jk-page-header">
     <div class="jk-page-header-text">
-      <h1 class="jk-h1">Обратная связь</h1>
+      <h1 class="jk-h1">{{ 'nav.feedback' | translate }}</h1>
       <p class="jk-caption">
-        Баг, предложение или отзыв. Баги и предложения создают issue в GitHub.
+        {{ 'feedbackPage.1' | translate }}
       </p>
     </div>
   </header>
 
   @if (authLoading()) {
     <section class="jk-card feedback-auth">
-      <p class="jk-caption">Проверяем вход через Twitch…</p>
+      <p class="jk-caption">{{ 'feedbackPage.15' | translate }}</p>
     </section>
   } @else if (!authenticated()) {
     <section class="jk-card feedback-auth">
-      <h2 class="jk-h2">Нужен вход через Twitch</h2>
+      <h2 class="jk-h2">{{ 'feedbackPage.8' | translate }}</h2>
       <p class="jk-caption">
-        Отправлять багрепорты и прикреплять логи могут только авторизованные пользователи.
+        {{ 'feedbackPage.11' | translate }}
       </p>
       <button
         type="button"
         (click)="login()"
         appearance="primary"
         tuiButton
-      >Войти через Twitch</button>
+      >{{ 'feedbackPage.2' | translate }}</button>
     </section>
   } @else {
     <section class="jk-card feedback-form">
       <div class="feedback-author">
-        Отправитель: <strong>{{ author() }}</strong>
+        {{ 'feedbackPage.10' | translate }} <strong>{{ author() }}</strong>
         <span class="jk-caption">Twitch</span>
         <button type="button" (click)="connectTelegram()" appearance="flat" tuiButton>
-          Уведомления в Telegram
+          {{ 'feedbackPage.17' | translate }}
         </button>
         @if (telegramMessage()) {
           <span class="jk-caption">{{ telegramMessage() }}</span>
@@ -39,16 +39,16 @@
       </div>
       <div class="feedback-mine">
         <div class="feedback-mine-head">
-          <strong>Мои обращения</strong>
+          <strong>{{ 'feedbackPage.7' | translate }}</strong>
           <button type="button" (click)="toggleMine()" appearance="flat" tuiButton>
-            {{ mineVisible() ? 'Скрыть' : 'Показать' }}
+            {{ mineVisible() ? ('feedbackForm.hide' | translate) : ('feedbackForm.show' | translate) }}
           </button>
         </div>
         @if (mineVisible()) {
           @if (mineLoading()) {
-            <p class="jk-caption">Загружаем…</p>
+            <p class="jk-caption">{{ 'feedbackPage.4' | translate }}</p>
           } @else if (mineItems().length === 0) {
-            <p class="jk-caption">Обращений пока нет.</p>
+            <p class="jk-caption">{{ 'feedbackPage.9' | translate }}</p>
           } @else {
             <div class="feedback-mine-list">
               @for (item of mineItems(); track item.prefix + item.number) {
@@ -69,56 +69,56 @@
         }
       </div>
       <label>
-        <span class="jk-label">Что сломалось / где проблема</span>
+        <span class="jk-label">{{ 'feedbackPage.18' | translate }}</span>
         <tui-textfield tuiChevron>
           <input [readonly]="true" tuiInput tuiSelectLike [value]="areaLabel()" />
           <tui-data-list-wrapper
             *tuiDropdown
-            [items]="areaLabels"
+            [items]="areaLabels()"
             (itemClick)="setArea($event)"
           ></tui-data-list-wrapper>
         </tui-textfield>
       </label>
       <label>
-        <span class="jk-label">Тип обращения</span>
+        <span class="jk-label">{{ 'feedbackPage.16' | translate }}</span>
         <tui-textfield tuiChevron>
           <input [readonly]="true" tuiInput tuiSelectLike [value]="kindLabel()" />
           <tui-data-list-wrapper
             *tuiDropdown
-            [items]="kindLabels"
+            [items]="kindLabels()"
             (itemClick)="setKind($event)"
           ></tui-data-list-wrapper>
         </tui-textfield>
       </label>
       @if (kind() !== 'feedback') {
         <label>
-          <span class="jk-label">Критичность</span>
+          <span class="jk-label">{{ 'feedbackOptions.severity' | translate }}</span>
           <tui-textfield tuiChevron>
             <input [readonly]="true" tuiInput tuiSelectLike [value]="severityLabel()" />
             <tui-data-list-wrapper
               *tuiDropdown
-              [items]="severityLabels"
+              [items]="severityLabels()"
               (itemClick)="setSeverity($event)"
             ></tui-data-list-wrapper>
           </tui-textfield>
         </label>
       }
       <label>
-        <span class="jk-label">Платформа</span>
+        <span class="jk-label">{{ 'games.platform' | translate }}</span>
         <tui-textfield tuiChevron>
           <input [readonly]="true" tuiInput tuiSelectLike [value]="platformLabel()" />
           <tui-data-list-wrapper
             *tuiDropdown
-            [items]="platformOptions"
+            [items]="platformOptions()"
             (itemClick)="setPlatform($event)"
           ></tui-data-list-wrapper>
         </tui-textfield>
       </label>
       <label>
-        <span class="jk-label">Причина</span>
+        <span class="jk-label">{{ 'feedbackOptions.reason' | translate }}</span>
         <tui-textfield tuiChevron>
           <input
-            placeholder="Начни вводить причину…"
+            placeholder="{{ 'attrs.175' | translate }}"
             [value]="reasonQuery()"
             (input)="reasonQuery.set($any($event.target).value)"
             tuiInput
@@ -149,7 +149,7 @@
             <div class="feedback-custom-reason">
               <tui-textfield>
                 <input
-                  placeholder="Своя причина…"
+                  placeholder="{{ 'attrs.185' | translate }}"
                   [value]="customReason()"
                   (input)="customReason.set($any($event.target).value)"
                   (keydown.enter)="addCustomReason()"
@@ -161,17 +161,17 @@
                   (click)="addCustomReason()"
                   appearance="flat"
                   tuiButton
-                >Добавить</button>
+                >{{ 'commands.add' | translate }}</button>
               </div>
             }
           </div>
           <div class="feedback-similar">
             <label>
-              <span class="jk-label">Проверить похожие обращения</span>
+              <span class="jk-label">{{ 'feedbackPage.14' | translate }}</span>
               <div class="feedback-similar-row">
                 <tui-textfield>
                   <input
-                    placeholder="Опиши проблему или вставь заголовок"
+                    placeholder="{{ 'attrs.176' | translate }}"
                     [value]="similarQuery()"
                     (input)="similarQuery.set($any($event.target).value)"
                     (keydown.enter)="searchSimilar()"
@@ -179,12 +179,12 @@
                     />
                   </tui-textfield>
                   <button type="button" (click)="searchSimilar()" appearance="secondary" tuiButton>
-                    Найти
+                    {{ 'feedbackForm.find' | translate }}
                   </button>
                 </div>
               </label>
               @if (similarLoading()) {
-                <p class="jk-caption">Ищем совпадения…</p>
+                <p class="jk-caption">{{ 'feedbackPage.5' | translate }}</p>
               } @else if (similarItems().length > 0) {
                 <div class="feedback-similar-list">
                   @for (item of similarItems(); track item.source + item.number + item.title) {
@@ -202,13 +202,13 @@
               }
             </div>
             <label>
-              <span class="jk-label">Заголовок · {{ prefixPreview() }}</span>
+              <span class="jk-label">{{ 'feedbackForm.title' | translate }} · {{ prefixPreview() }}</span>
               <tui-textfield
               ><input tuiInput [value]="title()" (input)="title.set($any($event.target).value)"
                 /></tui-textfield>
             </label>
             <label>
-              <span class="jk-label">Описание</span>
+              <span class="jk-label">{{ 'wheel.lot.description' | translate }}</span>
               <tui-editor [formControl]="descriptionControl" />
             </label>
             @if (kind() === 'bug') {
@@ -220,11 +220,11 @@
                     (change)="diagnosticsEnabled.set($any($event.target).checked)"
                     tuiSwitch
                     />
-                    <span>Прикрепить логи и метрики</span>
+                    <span>{{ 'feedbackPage.13' | translate }}</span>
                   </label>
                   @if (diagnosticsEnabled()) {
                     <label>
-                      <span class="jk-label">Период диагностики</span>
+                      <span class="jk-label">{{ 'feedbackPage.12' | translate }}</span>
                       <tui-textfield tuiChevron>
                         <input
                           [readonly]="true"
@@ -233,13 +233,13 @@
                           tuiSelectLike />
                           <tui-data-list-wrapper
                             *tuiDropdown
-                            [items]="logPeriodLabels"
+                            [items]="logPeriodLabels()"
                             (itemClick)="setLogPeriod($event)"
                           ></tui-data-list-wrapper>
                         </tui-textfield>
                       </label>
                       <div class="feedback-log-sources">
-                        @for (source of logSourceOptions; track source.value) {
+                        @for (source of logSourceOptions(); track source.value) {
                           <label class="feedback-log-source">
                             <input
                               type="checkbox"
@@ -252,19 +252,19 @@
                           }
                         </div>
                         <p class="jk-caption">
-                          Логи берутся из Loki, метрики — из Prometheus. Токены и секреты вырезаются автоматически.
+                          {{ 'feedbackPage.6' | translate }}
                         </p>
                       }
                     </div>
                   }
                   <label>
-                    <span class="jk-label">Дополнения</span>
+                    <span class="jk-label">{{ 'feedbackForm.attachments' | translate }}</span>
                     <div class="feedback-attachments">
                       @for (attachment of attachments(); track $index; let index = $index) {
                         <div class="feedback-attachment-row">
                           <tui-textfield>
                             <input
-                              placeholder="Название"
+                              [placeholder]="'feedbackForm.attachmentName' | translate"
                               [value]="attachment.label"
                               (input)="updateAttachment(index, 'label', $event)"
                               tuiInput />
@@ -293,11 +293,11 @@
                             (click)="addAttachment()"
                             appearance="flat"
                             tuiButton
-                          >Добавить ссылку</button>
+                          >{{ 'feedbackPage.3' | translate }}</button>
                         </div>
                       </label>
                       <label>
-                        <span class="jk-label">Шаги воспроизведения</span>
+                        <span class="jk-label">{{ 'feedbackPage.19' | translate }}</span>
                         <tui-textfield>
                           <textarea
                             rows="4"
@@ -309,13 +309,13 @@
                       </label>
                       <div class="feedback-row">
                         <label>
-                          <span class="jk-label">Ожидалось</span>
+                          <span class="jk-label">{{ 'feedbackForm.expected' | translate }}</span>
                           <tui-textfield
                           ><input tuiInput [value]="expected()" (input)="expected.set($any($event.target).value)"
                             /></tui-textfield>
                         </label>
                         <label>
-                          <span class="jk-label">Фактически</span>
+                          <span class="jk-label">{{ 'feedbackForm.actual' | translate }}</span>
                           <tui-textfield
                           ><input tuiInput [value]="actual()" (input)="actual.set($any($event.target).value)"
                             /></tui-textfield>
@@ -323,7 +323,7 @@
                       </div>
                       <div class="feedback-row">
                         <label>
-                          <span class="jk-label">Версия</span>
+                          <span class="jk-label">{{ 'settings.version' | translate }}</span>
                           <tui-textfield tuiChevron>
                             <input
                               [readonly]="true"
@@ -332,13 +332,13 @@
                               tuiSelectLike />
                               <tui-data-list-wrapper
                                 *tuiDropdown
-                                [items]="versionOptions"
+                                [items]="versionOptions()"
                                 (itemClick)="setVersion($event)"
                               ></tui-data-list-wrapper>
                             </tui-textfield>
                           </label>
                           <label>
-                            <span class="jk-label">Контакт</span>
+                            <span class="jk-label">{{ 'feedbackForm.contact' | translate }}</span>
                             <tui-textfield
                             ><input
                               tuiInput
@@ -362,7 +362,7 @@
                             <p class="error-text">{{ error() }}</p>
                           }
                           @if (result()) {
-                            <p class="feedback-success">Отправлено: {{ result() }}</p>
+                            <p class="feedback-success">{{ resultMessage() }}</p>
                           }
 
                           <button
@@ -372,7 +372,7 @@
                             appearance="primary"
                             tuiButton
                           >
-                            {{ sending() ? 'Отправка…' : 'Отправить' }}
+                            {{ sending() ? ('feedbackForm.sending' | translate) : ('feedbackForm.send' | translate) }}
                           </button>
                         </section>
                       }

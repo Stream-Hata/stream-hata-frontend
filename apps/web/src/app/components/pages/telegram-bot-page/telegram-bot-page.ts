@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { CommandsService } from '@api/commands.service';
 import { NotifyService } from '@api/stream.services';
 import { TwitchService } from '@api/twitch.service';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import {
 	TuiTable,
 	TuiTableTbody,
@@ -27,6 +28,7 @@ import { TuiSwitch } from '@taiga-ui/kit';
 		TuiTableTh,
 		TuiTableThead,
 		TuiTextfield,
+		TranslatePipe,
 	],
 	selector: 'app-telegram-bot-page',
 	styleUrl: './telegram-bot-page.scss',

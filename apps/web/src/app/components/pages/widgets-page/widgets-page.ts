@@ -5,7 +5,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { I18nService } from '@api/i18n.service';
 import { RouletteService } from '@api/roulette.service';
+import { TwitchService } from '@api/twitch.service';
 import { WidgetConfigService, WidgetsService } from '@api/widgets.service';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { DEFAULT_ROULETTE_CONFIG } from '@shared/types/roulette';
 import { TuiButton, TuiIcon, TuiLink } from '@taiga-ui/core';
 import { TuiBadge, TuiButtonCopy, TuiSwitch } from '@taiga-ui/kit';
@@ -20,6 +22,8 @@ import {
 	systemWidgetUrl,
 } from '../../widgets/system-stats-widget/system-widget-config';
 import { TimerPreview } from '../../widgets/timer-preview/timer-preview';
+
+const WIDGET_TOKEN_KEY = 'nsh.obs-widget-access-token';
 
 @Component({
 	imports: [
@@ -37,6 +41,7 @@ import { TimerPreview } from '../../widgets/timer-preview/timer-preview';
 		MiniWheel,
 		SystemStatsWidget,
 		TimerPreview,
+		TranslatePipe,
 	],
 	selector: 'app-widgets-page',
 	styleUrl: './widgets-page.scss',
@@ -47,6 +52,7 @@ export default class WidgetsPage {
 	private readonly widgets = inject(WidgetsService);
 	private readonly widgetConfig = inject(WidgetConfigService);
 	private readonly roulette = inject(RouletteService);
+	private readonly twitch = inject(TwitchService);
 	private readonly destroyRef = inject(DestroyRef);
 
 	readonly desktop =
@@ -55,11 +61,23 @@ export default class WidgetsPage {
 	readonly systemEnabled = signal(true);
 	readonly systemUrl = signal(systemWidgetUrl(loadSystemWidgetConfig()));
 	readonly state = signal<Record<string, boolean>>({});
+	readonly channelId = signal('');
+	readonly widgetToken = signal('');
+	readonly tokenBusy = signal(false);
+	readonly tokenError = signal('');
 	readonly hotbarConfig = signal<WidgetConfig>({});
 	readonly rouletteConfig = signal<RouletteConfig>(DEFAULT_ROULETTE_CONFIG);
 
 	constructor() {
 		this.initSystem();
+		this.twitch.login().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+			next: (profile) => {
+				if (!profile.valid || !profile.user?.twitchId) return;
+				this.channelId.set(profile.user.twitchId);
+				this.widgetToken.set(this.readWidgetToken(profile.user.twitchId));
+			},
+			error: () => this.tokenError.set('Войди в Twitch, чтобы настроить доступ OBS.'),
+		});
 
 		this.widgetConfig
 			.get('hotbar')
@@ -81,6 +99,71 @@ export default class WidgetsPage {
 			.get()
 			.pipe(takeUntilDestroyed(this.destroyRef))
 			.subscribe((response) => this.state.set(response.widgets));
+	}
+
+	private tokenStorageKey(channelId: string): string {
+		return `${WIDGET_TOKEN_KEY}:${channelId}`;
+	}
+
+	private readWidgetToken(channelId: string): string {
+		try {
+			return localStorage.getItem(this.tokenStorageKey(channelId)) ?? '';
+		} catch {
+			return '';
+		}
+	}
+
+	createWidgetToken(): void {
+		const channelId = this.channelId();
+		if (!channelId) {
+			this.tokenError.set('Войди в Twitch, чтобы создать токен.');
+			return;
+		}
+		this.tokenBusy.set(true);
+		this.tokenError.set('');
+		this.widgets
+			.createAccessToken()
+			.pipe(takeUntilDestroyed(this.destroyRef))
+			.subscribe({
+				next: ({ token }) => {
+					try {
+						localStorage.setItem(this.tokenStorageKey(channelId), token);
+					} catch {
+						this.tokenError.set('Не удалось сохранить токен в этом браузере.');
+					}
+					this.widgetToken.set(token);
+				},
+				error: () => {
+					this.tokenError.set('Не удалось создать токен. Проверь, что ты вошёл в приложение.');
+					this.tokenBusy.set(false);
+				},
+				complete: () => this.tokenBusy.set(false),
+			});
+	}
+
+	revokeWidgetToken(): void {
+		const channelId = this.channelId();
+		if (!channelId) return;
+		this.tokenBusy.set(true);
+		this.tokenError.set('');
+		this.widgets
+			.revokeAccessToken()
+			.pipe(takeUntilDestroyed(this.destroyRef))
+			.subscribe({
+				next: () => {
+					try {
+						localStorage.removeItem(this.tokenStorageKey(channelId));
+					} catch {
+					// The token was revoked on the backend.
+					}
+					this.widgetToken.set('');
+				},
+				error: () => {
+					this.tokenError.set('Не удалось отозвать токен.');
+					this.tokenBusy.set(false);
+				},
+				complete: () => this.tokenBusy.set(false),
+			});
 	}
 
 	private initSystem(): void {
@@ -118,6 +201,7 @@ export default class WidgetsPage {
 	}
 
 	overlayUrl(kind: string): string {
-		return `${location.origin}/overlay/${kind}`;
+		const token = this.widgetToken();
+		return `${location.origin}/overlay/${kind}${token ? `#access_token=${encodeURIComponent(token)}` : ''}`;
 	}
 }

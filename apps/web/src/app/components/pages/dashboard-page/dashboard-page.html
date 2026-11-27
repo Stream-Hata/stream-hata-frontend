@@ -1,5 +1,4 @@
 <div class="jk-page">
-  <app-webgl-help [autoOpen]="true" />
   <header class="jk-page-header">
     <div class="jk-page-header-text">
       <h1 class="jk-h1">{{ i18n.t('dashboard.title') }}</h1>
@@ -38,7 +37,7 @@
         <span class="stream-stat-value">{{ messageCount() }}</span>
       </div>
       <div class="stream-stat">
-        <span class="jk-label">Голосов</span>
+        <span class="jk-label">{{ i18n.t('dashboard.voteCount') }}</span>
         <span class="stream-stat-value">{{ votes() }}</span>
       </div>
     </div>
@@ -58,7 +57,7 @@
       <span class="jk-label">{{ i18n.t('dashboard.viewers') }}</span>
       <div class="metric-row">
         <span class="jk-metric">{{ viewers() }}</span>
-        <span class="delta positive">в эфире</span>
+        <span class="delta positive">{{ 'dashboardPage.17' | translate }}</span>
       </div>
     </article>
 
@@ -117,7 +116,7 @@
           </span>
           <span
             class="jk-body-sm jk-muted"
-          >Совет от {{ author() }} · доверие AI {{ confidence() }}%</span
+          >{{ i18n.t('dashboard.suggestionBy') }} {{ author() }} · {{ i18n.t('dashboard.aiConfidence') }} {{ confidence() }}%</span
         >
       </div>
     }
@@ -125,7 +124,7 @@
     <div class="jury-body">
       <div class="jury-votes">
         <div class="vote-row">
-          <span class="vote-name">Yea</span>
+          <span class="vote-name">{{ i18n.t('dashboard.yea') }}</span>
           <span class="vote-bar">
             <span class="vote-fill yea" [style.width.%]="yeaPercent()"></span>
           </span>
@@ -134,7 +133,7 @@
         </div>
 
         <div class="vote-row">
-          <span class="vote-name">Nei</span>
+          <span class="vote-name">{{ i18n.t('dashboard.nei') }}</span>
           <span class="vote-bar">
             <span class="vote-fill nei" [style.width.%]="neiPercent()"></span>
           </span>
@@ -143,7 +142,7 @@
         </div>
 
         <p class="jury-total jk-caption">
-          Всего голосов: {{ votes() }} · одобрение {{ approval() }}%
+          {{ i18n.t('dashboard.totalVotes') }}: {{ votes() }} · {{ i18n.t('dashboard.approval') }} {{ approval() }}%
         </p>
       </div>
 
@@ -155,19 +154,19 @@
     }
 
     <div class="jury-foot">
-      <span class="jk-caption">{{ votes() }} голосов в чате</span>
+      <span class="jk-caption">{{ votes() }} {{ i18n.t('dashboard.chatVotes') }}</span>
 
       <div class="jury-actions">
         <button type="button" (click)="finishJury()" appearance="jkit-tint" tuiButton>
-          Завершить
+          {{ i18n.t('dashboard.finishJury') }}
         </button>
-        <a appearance="primary" routerLink="/app/chat-jury" tuiButton>Новое голосование</a>
+        <a appearance="primary" routerLink="/app/chat-jury" tuiButton>{{ 'dashboardPage.5' | translate }}</a>
       </div>
     </div>
   </section>
 
   <aside class="side-card jk-card">
-    <h2 class="jk-h4">Сейчас в эфире</h2>
+    <h2 class="jk-h4">{{ 'dashboardPage.10' | translate }}</h2>
 
     <div class="stream-row">
       <span class="jk-icon-tile jk-icon-tile-s jk-icon-tile-cyan">
@@ -179,14 +178,14 @@
       </div>
     </div>
 
-    <span class="jk-label side-label">Виджеты</span>
+    <span class="jk-label side-label">{{ 'settings.widgetsTitle' | translate }}</span>
 
     <a class="more-link" routerLink="/app/widgets" tuiLink>
-      Открыть библиотеку виджетов
+      {{ 'dashboardPage.6' | translate }}
       <tui-icon icon="@tui.arrow-right" />
     </a>
 
-    <span class="jk-label side-label">Последние события</span>
+    <span class="jk-label side-label">{{ 'dashboardPage.9' | translate }}</span>
 
     <div class="event-list">
       @for (event of recentEvents(); track event.id) {
@@ -200,40 +199,40 @@
           </div>
         </div>
       } @empty {
-      <p class="jk-caption">Событий пока нет.</p>
+      <p class="jk-caption">{{ 'dashboardPage.12' | translate }}</p>
     }
   </div>
 
-  <span class="jk-label side-label">Аналитика сессии</span>
+  <span class="jk-label side-label">{{ 'dashboardPage.2' | translate }}</span>
 
   @if (session().current; as current) {
     <div class="analytics-rows">
       <div class="analytics-row">
-        <span class="jk-caption">Пик зрителей</span>
+        <span class="jk-caption">{{ 'settings.detail.peakViewers' | translate }}</span>
         <span class="jk-numeric">{{ current.peakViewers }}</span>
       </div>
       <div class="analytics-row">
-        <span class="jk-caption">Среднее</span>
+        <span class="jk-caption">{{ 'settings.textMedium' | translate }}</span>
         <span class="jk-numeric">{{ current.avgViewers }}</span>
       </div>
       <div class="analytics-row">
-        <span class="jk-caption">Сообщений</span>
+        <span class="jk-caption">{{ 'settings.detail.messages' | translate }}</span>
         <span class="jk-numeric">{{ messageCount() }}</span>
       </div>
     </div>
   } @else {
-    <p class="jk-caption">Сессия начнётся со стартом стрима.</p>
+    <p class="jk-caption">{{ 'dashboardPage.11' | translate }}</p>
   }
 
-  <a class="more-link" download href="{{ analyticsExportUrl }}"> Экспорт CSV </a>
+  <a class="more-link" download href="{{ analyticsExportUrl }}"> {{ 'dashboardPage.16' | translate }} </a>
 </aside>
 </div>
 
 <section class="activity">
   <div class="activity-head">
-    <h2 class="jk-h4">Недавняя активность</h2>
+    <h2 class="jk-h4">{{ 'dashboardPage.4' | translate }}</h2>
     <a class="more-link" routerLink="/app/events" tuiLink>
-      Вся активность
+      {{ 'dashboardPage.3' | translate }}
       <tui-icon icon="@tui.arrow-right" />
     </a>
   </div>
@@ -250,7 +249,7 @@
         </div>
       </div>
     } @empty {
-    <p class="jk-caption">Активность появится после подключения Twitch.</p>
+    <p class="jk-caption">{{ 'dashboardPage.1' | translate }}</p>
   }
 </div>
 </section>
@@ -258,8 +257,8 @@
 <section class="jk-card session-timeline">
   <div class="activity-head">
     <div>
-      <h2 class="jk-h4">Таймлайн сессии</h2>
-      <p class="jk-caption">Старт стрима и события канала в хронологическом порядке.</p>
+      <h2 class="jk-h4">{{ 'dashboardPage.15' | translate }}</h2>
+      <p class="jk-caption">{{ 'dashboardPage.14' | translate }}</p>
     </div>
     <span class="jk-caption">{{ timeline().length }} событий</span>
   </div>
@@ -276,21 +275,21 @@
         </div>
       </article>
     } @empty {
-    <p class="jk-caption">События появятся после старта стрима.</p>
+    <p class="jk-caption">{{ 'dashboardPage.13' | translate }}</p>
   }
 </div>
 </section>
 
 <section class="jk-section">
-  <h2 class="jk-h4">Последние события</h2>
+  <h2 class="jk-h4">{{ 'dashboardPage.9' | translate }}</h2>
 
   @if (recentEvents().length) {
     <div class="table-wrap">
       <table tuiTable>
         <thead tuiThead>
           <tr>
-            <th tuiTh>Событие</th>
-            <th tuiTh>Зритель</th>
+            <th tuiTh>{{ 'events.event' | translate }}</th>
+            <th tuiTh>{{ 'wheel.lot.viewer' | translate }}</th>
             <th tuiTh>Время</th>
           </tr>
         </thead>
@@ -314,10 +313,10 @@
   } @else {
     <div class="jk-card jk-empty">
       <span class="jk-empty-icon"><tui-icon icon="@tui.calendar-days" /></span>
-      <span class="jk-h4">Событий пока нет</span>
+      <span class="jk-h4">{{ 'events.empty' | translate }}</span>
       <span
         class="jk-body-sm jk-muted"
-      >Подключите Twitch — события канала появятся автоматически.</span
+      >{{ 'dashboardPage.7' | translate }}</span
     >
   </div>
 }
@@ -326,9 +325,9 @@
 <div class="hint">
   <tui-icon icon="@tui.info" />
   <p class="hint-text">
-    <strong>Подсказка.</strong>
-    AI отклонит совет с доверием ниже {{ juryThreshold() }}% — чат не увидит спам в жюри
+    <strong>{{ 'dashboardPage.8' | translate }}</strong>
+    {{ i18n.t('dashboard.juryTipBefore') }} {{ juryThreshold() }}% {{ i18n.t('dashboard.juryTipAfter') }}
   </p>
-  <a appearance="jkit-tint" routerLink="/app/settings" size="s" tuiButton>Настроить</a>
+  <a appearance="jkit-tint" routerLink="/app/settings" size="s" tuiButton>{{ 'commands.configure' | translate }}</a>
 </div>
 </div>

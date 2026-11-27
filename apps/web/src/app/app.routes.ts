@@ -1,6 +1,7 @@
 import type { Routes } from '@angular/router';
 import { profileResolver } from './components/pages/profile-page/profile-resolver';
 import { rouletteResolver } from './components/pages/roulette-page/roulette-resolver';
+import { streamerSiteHostMatcher } from './components/pages/streamer-site-page/streamer-site-host.matcher';
 import { adminGuard } from './guards/admin.guard';
 import { desktopGuard, landingGuard } from './guards/desktop.guard';
 import { securityGuard } from './guards/security.guard';
@@ -35,6 +36,11 @@ export const routes: Routes = [
 		path: 'games',
 		loadComponent: () => import('./components/pages/games-page/games-page'),
 		title: 'Каталог игр · Nameless StreamHata',
+	},
+	{
+		matcher: streamerSiteHostMatcher,
+		loadComponent: () => import('./components/pages/streamer-site-page/streamer-site-page'),
+		title: 'Страница стримера · Nameless StreamHata',
 	},
 	{
 		path: '',
@@ -102,6 +108,11 @@ export const routes: Routes = [
 				path: 'events',
 				loadComponent: () => import('./components/pages/events-page/events-page'),
 				title: 'События · Nameless StreamHata',
+			},
+			{
+				path: 'site',
+				loadComponent: () => import('./components/pages/site-builder-page/site-builder-page'),
+				title: 'Сайт стримера · Nameless StreamHata',
 			},
 			{
 				path: 'events/:id',
@@ -255,6 +266,11 @@ export const routes: Routes = [
 		path: 'events',
 		loadComponent: () => import('./components/pages/public-events-page/public-events-page'),
 		title: 'События · Nameless StreamHata',
+	},
+	{
+		path: 'site/:slug',
+		loadComponent: () => import('./components/pages/streamer-site-page/streamer-site-page'),
+		title: 'Страница стримера · Nameless StreamHata',
 	},
 	{
 		path: 'terms',

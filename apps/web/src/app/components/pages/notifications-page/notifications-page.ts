@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AlertsService } from '@api/alerts.service';
 import { NotificationCenterService } from '@api/notification-center.service';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton, TuiIcon } from '@taiga-ui/core';
 
 interface Notice {
@@ -43,7 +44,7 @@ function formatTime(value: string): string {
 }
 
 @Component({
-	imports: [RouterLink, TuiButton, TuiIcon],
+	imports: [RouterLink, TuiButton, TuiIcon, TranslatePipe],
 	selector: 'app-notifications-page',
 	styleUrl: './notifications-page.scss',
 	templateUrl: './notifications-page.html',

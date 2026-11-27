@@ -4,7 +4,7 @@
       <a routerLink="/" class="about-logo">
         <app-logo />
       </a>
-      <a routerLink="/" tuiLink>← На главную</a>
+      <a routerLink="/" tuiLink>{{ 'aboutPage.15' | translate }}</a>
     </header>
 
     <section class="about-hero">
@@ -13,8 +13,7 @@
         <span class="eyebrow">Стример</span>
         <h1 class="jk-display">NamelessAdventure</h1>
         <p class="about-lead">
-          Стример, который превращает чат в соучастника: зрители голосуют, советуют, спорят и
-          решают, что будет дальше. Nameless StreamHata вырос из этих эфиров.
+          {{ 'aboutPage.11' | translate }}
         </p>
 
         <div class="about-links">
@@ -54,40 +53,39 @@
 
     <section class="about-grid">
       <article class="jk-card about-card">
-        <h2 class="jk-h4">Что на стримах</h2>
+        <h2 class="jk-h4">{{ 'aboutPage.14' | translate }}</h2>
         <ul class="about-list">
-          <li>Сюжетные забеги и хардкорные челленджи</li>
-          <li>Чат-жюри: зрители решают, доверять ли совету</li>
-          <li>Ретро и современные консоли, коллекции</li>
-          <li>Интерактив: баллы, дуэли, викторины</li>
+          <li>{{ 'aboutPage.12' | translate }}</li>
+          <li>{{ 'aboutPage.13' | translate }}</li>
+          <li>{{ 'aboutPage.9' | translate }}</li>
+          <li>{{ 'aboutPage.6' | translate }}</li>
         </ul>
       </article>
 
       <article class="jk-card about-card">
         <h2 class="jk-h4">Расписание</h2>
         <ul class="about-list">
-          <li>Среда, пятница, выходные — вечерние эфиры</li>
-          <li>Анонсы и переносы — в Telegram</li>
-          <li>Записи и нарезки — на YouTube</li>
+          <li>{{ 'aboutPage.10' | translate }}</li>
+          <li>{{ 'aboutPage.2' | translate }}</li>
+          <li>{{ 'aboutPage.4' | translate }}</li>
         </ul>
-        <p class="jk-caption">Время и дни могут меняться — следите за анонсами.</p>
+        <p class="jk-caption">{{ 'aboutPage.3' | translate }}</p>
       </article>
 
       <article class="jk-card about-card">
-        <h2 class="jk-h4">Почему Nameless StreamHata</h2>
+        <h2 class="jk-h4">{{ 'aboutPage.8' | translate }}</h2>
         <p class="jk-body-sm jk-muted">
-          Инструменты для эфира делались под конкретный канал: чат-жюри, виджеты OBS, музыка из
-          ссылок, донаты и баллы. Теперь это доступно всем стримерам.
+          {{ 'aboutPage.5' | translate }}
         </p>
         <a class="jk-action-link" routerLink="/app/dashboard">
-          Открыть панель
+          {{ 'aboutPage.7' | translate }}
           <tui-icon icon="@tui.arrow-right" />
         </a>
       </article>
     </section>
 
     <footer class="about-footer jk-caption">
-      Nameless StreamHata · сделано для стримеров, которые слушают чат
+      {{ 'aboutPage.1' | translate }}
     </footer>
   </div>
 </div>

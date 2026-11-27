@@ -8,6 +8,29 @@
     </div>
   </header>
 
+  <section class="widget-token-panel">
+    <div>
+      <h2>{{ 'widgetsPage.1' | translate }}</h2>
+      <p class="widget-note">{{ 'widgetsPage.3' | translate }}</p>
+      @if (widgetToken()) {
+        <code class="widget-token-value">{{ 'widgetsPage.4' | translate }}</code>
+      } @else {
+        <p class="widget-note">{{ 'widgetsPage.2' | translate }}</p>
+      }
+      @if (tokenError()) {
+        <p class="widget-token-error" role="alert">{{ tokenError() }}</p>
+      }
+    </div>
+    <div class="widget-actions">
+      <button type="button" appearance="primary" tuiButton [disabled]="tokenBusy()" (click)="createWidgetToken()">
+        {{ widgetToken() ? 'Обновить токен' : 'Создать токен' }}
+      </button>
+      @if (widgetToken()) {
+        <button type="button" appearance="flat" tuiButton [disabled]="tokenBusy()" (click)="revokeWidgetToken()">{{ 'common.withdraw' | translate }}</button>
+      }
+    </div>
+  </section>
+
   <div class="widgets-grid">
     @if (desktop) {
       <article class="widget-card">
@@ -43,7 +66,7 @@
                 appearance="flat"
                 tuiButton
               >
-                Копировать URL
+                {{ 'settings.detail.copyUrl' | translate }}
               </button>
             </div>
           </div>
@@ -84,7 +107,7 @@
                 appearance="flat"
                 tuiButton
               >
-                Копировать URL
+                {{ 'settings.detail.copyUrl' | translate }}
               </button>
             </div>
           </div>
@@ -124,7 +147,7 @@
                   appearance="flat"
                   tuiButton
                 >
-                  Копировать URL
+                  {{ 'settings.detail.copyUrl' | translate }}
                 </button>
               </div>
             </div>
@@ -163,7 +186,7 @@
                     appearance="flat"
                     tuiButton
                   >
-                    Копировать URL
+                    {{ 'settings.detail.copyUrl' | translate }}
                   </button>
                 </div>
               </div>
@@ -203,7 +226,7 @@
                       appearance="flat"
                       tuiButton
                     >
-                      Копировать URL
+                      {{ 'settings.detail.copyUrl' | translate }}
                     </button>
                   </div>
                 </div>
@@ -242,7 +265,7 @@
                         appearance="flat"
                         tuiButton
                       >
-                        Копировать URL
+                        {{ 'settings.detail.copyUrl' | translate }}
                       </button>
                     </div>
                   </div>
@@ -293,7 +316,7 @@
                           appearance="flat"
                           tuiButton
                         >
-                          Копировать URL
+                          {{ 'settings.detail.copyUrl' | translate }}
                         </button>
                       </div>
                     </div>
@@ -335,7 +358,7 @@
                             appearance="flat"
                             tuiButton
                           >
-                            Копировать URL
+                            {{ 'settings.detail.copyUrl' | translate }}
                           </button>
                         </div>
                       </div>
@@ -357,7 +380,7 @@
                             }
                           </div>
                           <input
-                            aria-label="Включить виджет Wheel"
+                            aria-label="{{ 'attrs.20' | translate }}"
                             type="checkbox"
                             [checked]="isEnabled('wheel')"
                             (change)="toggle('wheel', $any($event.target).checked)"
@@ -374,7 +397,7 @@
                               appearance="flat"
                               tuiButton
                             >
-                              Копировать URL
+                              {{ 'settings.detail.copyUrl' | translate }}
                             </button>
                           </div>
                         </div>
@@ -416,7 +439,7 @@
                                 appearance="flat"
                                 tuiButton
                               >
-                                Копировать URL
+                                {{ 'settings.detail.copyUrl' | translate }}
                               </button>
                             </div>
                           </div>
@@ -449,7 +472,7 @@
                               <div class="widget-actions">
                                 <a routerLink="/app/widgets/coinflip/config" tuiLink>{{ i18n.t('common.configure') }}</a>
                                 <button size="s" type="button" [tuiButtonCopy]="overlayUrl('coinflip')" appearance="flat" tuiButton>
-                                  Копировать URL
+                                  {{ 'settings.detail.copyUrl' | translate }}
                                 </button>
                               </div>
                             </div>
@@ -484,7 +507,7 @@
                                 <div class="widget-actions">
                                   <a routerLink="/app/widgets/random/config" tuiLink>{{ i18n.t('common.configure') }}</a>
                                   <button size="s" type="button" [tuiButtonCopy]="overlayUrl('random')" appearance="flat" tuiButton>
-                                    Копировать URL
+                                    {{ 'settings.detail.copyUrl' | translate }}
                                   </button>
                                 </div>
                               </div>
@@ -509,7 +532,7 @@
                                     }
                                   </div>
                                   <input
-                                    aria-label="Включить виджет Chat"
+                                    aria-label="{{ 'attrs.15' | translate }}"
                                     type="checkbox"
                                     [checked]="isEnabled('chat')"
                                     (change)="toggle('chat', $any($event.target).checked)"
@@ -526,7 +549,7 @@
                                       appearance="flat"
                                       tuiButton
                                     >
-                                      Копировать URL
+                                      {{ 'settings.detail.copyUrl' | translate }}
                                     </button>
                                   </div>
                                 </div>
@@ -551,7 +574,7 @@
                                       }
                                     </div>
                                     <input
-                                      aria-label="Включить виджет Top Points"
+                                      aria-label="{{ 'attrs.18' | translate }}"
                                       type="checkbox"
                                       [checked]="isEnabled('points')"
                                       (change)="toggle('points', $any($event.target).checked)"
@@ -568,7 +591,7 @@
                                         appearance="flat"
                                         tuiButton
                                       >
-                                        Копировать URL
+                                        {{ 'settings.detail.copyUrl' | translate }}
                                       </button>
                                     </div>
                                   </div>
@@ -593,7 +616,7 @@
                                         }
                                       </div>
                                       <input
-                                        aria-label="Включить виджет Music"
+                                        aria-label="{{ 'attrs.16' | translate }}"
                                         type="checkbox"
                                         [checked]="isEnabled('music')"
                                         (change)="toggle('music', $any($event.target).checked)"
@@ -610,7 +633,7 @@
                                           appearance="flat"
                                           tuiButton
                                         >
-                                          Копировать URL
+                                          {{ 'settings.detail.copyUrl' | translate }}
                                         </button>
                                       </div>
                                     </div>
@@ -635,7 +658,7 @@
                                           }
                                         </div>
                                         <input
-                                          aria-label="Включить виджет Now Playing"
+                                          aria-label="{{ 'attrs.17' | translate }}"
                                           type="checkbox"
                                           [checked]="isEnabled('nowplaying')"
                                           (change)="toggle('nowplaying', $any($event.target).checked)"
@@ -652,7 +675,7 @@
                                             appearance="flat"
                                             tuiButton
                                           >
-                                            Копировать URL
+                                            {{ 'settings.detail.copyUrl' | translate }}
                                           </button>
                                         </div>
                                       </div>
@@ -677,7 +700,7 @@
                                             }
                                           </div>
                                           <input
-                                            aria-label="Включить виджет Watch Streak"
+                                            aria-label="{{ 'attrs.19' | translate }}"
                                             type="checkbox"
                                             [checked]="isEnabled('streaks')"
                                             (change)="toggle('streaks', $any($event.target).checked)"
@@ -694,7 +717,7 @@
                                               appearance="flat"
                                               tuiButton
                                             >
-                                              Копировать URL
+                                              {{ 'settings.detail.copyUrl' | translate }}
                                             </button>
                                           </div>
                                         </div>

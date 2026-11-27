@@ -4,35 +4,33 @@
       <a class="public-logo" routerLink="/"><app-logo /></a>
       <nav class="public-links">
         <a routerLink="/faq" tuiLink>FAQ</a>
-        <a routerLink="/" tuiLink>На главную</a>
+        <a routerLink="/" tuiLink>{{ 'siteBuilder.home' | translate }}</a>
       </nav>
     </header>
 
     <section class="suggest-hero">
-      <span class="eyebrow">Каталог игр</span>
-      <h1 class="jk-display">Предложить игру</h1>
+      <span class="eyebrow">{{ 'suggestGamePage.5' | translate }}</span>
+      <h1 class="jk-display">{{ 'suggestGamePage.17' | translate }}</h1>
       <p class="suggest-lead">
-        Знаете игру, которой не хватает в каталоге Nameless StreamHata? Расскажите о ней — мы
-        проверим и добавим в общий список.
+        {{ 'suggestGamePage.4' | translate }}
       </p>
     </section>
 
     @if (!profile()) {
       <section class="jk-card suggest-card">
         <tui-icon icon="@tui.loader" />
-        <span class="jk-h4">Проверяем авторизацию</span>
+        <span class="jk-h4">{{ 'suggestGamePage.18' | translate }}</span>
       </section>
     } @else if (!loggedIn()) {
       <section class="jk-card suggest-card suggest-gate">
         <tui-icon icon="@tui.lock" />
-        <h2 class="jk-h3">Нужна авторизация Twitch</h2>
+        <h2 class="jk-h3">{{ 'suggestGamePage.12' | translate }}</h2>
         <p class="jk-body-sm jk-muted">
-          Чтобы оставить заявку, войдите через Twitch. Мы сохраним только ваш ник — без email,
-          аватара и других данных аккаунта.
+          {{ 'suggestGamePage.21' | translate }}
         </p>
         <button appearance="primary" size="l" tuiButton type="button" (click)="login()">
           <img alt="" class="twitch-icon" src="icons/svg/twitch.svg" />
-          Войти через Twitch
+          {{ 'suggestGamePage.1' | translate }}
         </button>
       </section>
     } @else {
@@ -40,32 +38,32 @@
         <section class="jk-card suggest-card">
           <header class="suggest-head">
             <div>
-              <h2 class="jk-h3">Новая заявка</h2>
+              <h2 class="jk-h3">{{ 'suggestGamePage.11' | translate }}</h2>
               <p class="jk-caption">От {{ displayName() }} (@{{ nickname() }})</p>
             </div>
             @if (submitted()) {
-              <span appearance="positive" tuiBadge>Отправлено</span>
+              <span appearance="positive" tuiBadge>{{ 'settings.sent' | translate }}</span>
             }
           </header>
 
           <form class="suggest-form" [formGroup]="form" (ngSubmit)="submit()">
             <label class="field">
-              <span class="jk-label">Название игры *</span>
+              <span class="jk-label">{{ 'suggestGamePage.9' | translate }}</span>
               <tui-textfield>
-                <input formControlName="title" placeholder="Например, Silent Hill 2" tuiInput />
+                <input formControlName="title" placeholder="{{ 'attrs.172' | translate }}" tuiInput />
               </tui-textfield>
             </label>
 
             <div class="field-row">
               <label class="field">
-                <span class="jk-label">Разработчик</span>
+                <span class="jk-label">{{ 'wheel.lot.developer' | translate }}</span>
                 <tui-textfield>
                   <input formControlName="developer" placeholder="Team Silent" tuiInput />
                 </tui-textfield>
               </label>
 
               <label class="field">
-                <span class="jk-label">Год выпуска</span>
+                <span class="jk-label">{{ 'suggestGamePage.2' | translate }}</span>
                 <tui-textfield>
                   <input formControlName="year" placeholder="2001" [min]="1950" [max]="2030" tuiInputNumber />
                 </tui-textfield>
@@ -74,9 +72,9 @@
 
             <div class="auto-row">
               <div>
-                <span class="jk-label">Найти данные автоматически</span>
+                <span class="jk-label">{{ 'suggestGamePage.10' | translate }}</span>
                 <span class="jk-caption">
-                  Панель попросит модератора проверить выбранные сервисы. Ручные поля ниже скроются.
+                  {{ 'suggestGamePage.16' | translate }}
                 </span>
               </div>
               <input
@@ -89,10 +87,10 @@
 
               @if (autoSearch()) {
                 <div class="field">
-                  <span class="jk-label">Откуда искать данные</span>
+                  <span class="jk-label">{{ 'suggestGamePage.14' | translate }}</span>
                   <tui-textfield tuiChevron>
                     <input
-                      aria-label="Сервисы для поиска данных"
+                      aria-label="{{ 'attrs.100' | translate }}"
                       [readonly]="true"
                       [value]="servicesLabel()"
                       (focus)="servicesOpen.set(true)"
@@ -106,12 +104,12 @@
                     (itemClick)="toggleService($event)"
                       ></tui-data-list-wrapper>
                     </tui-textfield>
-                    <span class="jk-caption">Можно выбрать несколько сервисов — от Steam и IGDB до RGG и MobyGames.</span>
+                    <span class="jk-caption">{{ 'suggestGamePage.7' | translate }}</span>
                   </div>
                 } @else {
                   <div class="field-row">
                     <label class="field">
-                      <span class="jk-label">Платформа</span>
+                      <span class="jk-label">{{ 'games.platform' | translate }}</span>
                       <tui-textfield tuiChevron>
                         <input formControlName="platform" tuiInput tuiSelectLike />
                         <tui-data-list-wrapper *tuiDropdown [items]="platforms"></tui-data-list-wrapper>
@@ -119,7 +117,7 @@
                     </label>
 
                     <label class="field">
-                      <span class="jk-label">Жанры</span>
+                      <span class="jk-label">{{ 'wheel.lot.genres' | translate }}</span>
                       <tui-textfield>
                         <input formControlName="genres" placeholder="Survival horror, Adventure" tuiInput />
                       </tui-textfield>
@@ -128,14 +126,14 @@
 
                   <div class="field-row">
                     <label class="field">
-                      <span class="jk-label">Издатель</span>
+                      <span class="jk-label">{{ 'wheel.lot.publisher' | translate }}</span>
                       <tui-textfield>
                         <input formControlName="publisher" placeholder="Konami" tuiInput />
                       </tui-textfield>
                     </label>
 
                     <label class="field">
-                      <span class="jk-label">Официальный сайт</span>
+                      <span class="jk-label">{{ 'suggestGamePage.15' | translate }}</span>
                       <tui-textfield>
                         <input formControlName="website" placeholder="https://example.com" tuiInput />
                       </tui-textfield>
@@ -143,14 +141,14 @@
                   </div>
 
                   <label class="field">
-                    <span class="jk-label">Ссылка на обложку</span>
+                    <span class="jk-label">{{ 'suggestGamePage.19' | translate }}</span>
                     <tui-textfield>
                       <input formControlName="coverUrl" placeholder="https://.../cover.jpg" tuiInput />
                     </tui-textfield>
                   </label>
 
                   <label class="field">
-                    <span class="jk-label">Скриншоты</span>
+                    <span class="jk-label">{{ 'gameDetails.screenshots' | translate }}</span>
                 <textarea
                   class="suggest-textarea"
                   formControlName="screenshots"
@@ -160,32 +158,32 @@
                   </label>
 
                   <label class="field">
-                    <span class="jk-label">Описание игры</span>
+                    <span class="jk-label">{{ 'suggestGamePage.13' | translate }}</span>
                 <textarea
                   class="suggest-textarea"
                   formControlName="description"
                   maxlength="5000"
-                  placeholder="Чем игра примечательна, особенности, платформы, чем поможет каналу"
+                  placeholder="{{ 'attrs.196' | translate }}"
                     ></textarea>
                   </label>
 
                   <label class="field">
-                    <span class="jk-label">Ссылки на страницы игры</span>
+                    <span class="jk-label">{{ 'suggestGamePage.20' | translate }}</span>
                 <textarea
                   class="suggest-textarea"
                   formControlName="links"
                   maxlength="1200"
-                  placeholder="Steam, GOG, сайт игры, база данных — по одной ссылке на строку"
+                  placeholder="{{ 'attrs.145' | translate }}"
                     ></textarea>
                   </label>
 
                   <label class="field">
-                    <span class="jk-label">Комментарий для модератора</span>
+                    <span class="jk-label">{{ 'suggestGamePage.6' | translate }}</span>
                 <textarea
                   class="suggest-textarea"
                   formControlName="comment"
                   maxlength="2000"
-                  placeholder="Почему игру стоит добавить? Любые важные детали."
+                  placeholder="{{ 'attrs.183' | translate }}"
                     ></textarea>
                   </label>
                 }
@@ -201,7 +199,7 @@
             </section>
 
             <aside class="jk-card suggest-card">
-              <h2 class="jk-h3">Мои заявки</h2>
+              <h2 class="jk-h3">{{ 'suggestGamePage.8' | translate }}</h2>
               @if (mine().length) {
                 <div class="suggest-list">
                   @for (item of mine(); track item.id) {
@@ -223,7 +221,7 @@
               }
             </div>
           } @else {
-            <p class="jk-body-sm jk-muted">Здесь появятся ваши заявки и их статус.</p>
+            <p class="jk-body-sm jk-muted">{{ 'suggestGamePage.3' | translate }}</p>
           }
         </aside>
       </div>

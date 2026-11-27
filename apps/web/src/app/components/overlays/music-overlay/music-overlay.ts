@@ -2,9 +2,11 @@ import type { MusicListResponse, Track } from '@shared/types/music';
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MusicService } from '@api/music.service';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { catchError, of, switchMap, timer } from 'rxjs';
 
 @Component({
+	imports: [TranslatePipe],
 	selector: 'app-music-overlay',
 	styleUrl: './music-overlay.scss',
 	templateUrl: './music-overlay.html',

@@ -3,6 +3,7 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouletteService } from '@api/roulette.service';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { DEFAULT_ROULETTE_CONFIG } from '@shared/types/roulette';
 import {
 	TuiButton,
@@ -35,6 +36,7 @@ import { timer } from 'rxjs';
 		TuiSlider,
 		TuiSwitch,
 		TuiTextfield,
+		TranslatePipe,
 	],
 	selector: 'app-roulette-config',
 	styleUrl: './roulette-config.scss',

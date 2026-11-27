@@ -4,6 +4,7 @@ import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { MusicService } from '@api/music.service';
 import { saveTextFile } from '@shared/helpers/save-file';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import {
 	TuiTable,
 	TuiTableTbody,
@@ -31,6 +32,7 @@ const EMPTY: MusicListResponse = {
 		TuiTableTh,
 		TuiTableThead,
 		TuiTextfield,
+		TranslatePipe,
 	],
 	selector: 'app-music-page',
 	styleUrl: './music-page.scss',
@@ -42,6 +44,7 @@ export default class MusicPage {
 	private readonly refresh = signal(0);
 
 	readonly link = signal('');
+	readonly filter = signal('');
 	readonly adding = signal(false);
 	readonly error = signal<string | null>(null);
 	readonly telegramSent = signal(false);
@@ -49,9 +52,13 @@ export default class MusicPage {
 	readonly tracks = computed(() => {
 		const today = new Date().toLocaleDateString('en-CA');
 
-		return this.data().tracks.filter(
-			(track) => new Date(track.lastAddedAt).toLocaleDateString('en-CA') === today,
-		);
+		const filter = this.filter().trim().toLocaleLowerCase('ru-RU');
+		return this.data().tracks.filter((track) => {
+			const addedToday = new Date(track.lastAddedAt).toLocaleDateString('en-CA') === today;
+			const matches = !filter || [track.title, track.author, track.album, track.videoId]
+				.some((value) => value.toLocaleLowerCase('ru-RU').includes(filter));
+			return addedToday && matches;
+		});
 	});
 
 	readonly data = toSignal(

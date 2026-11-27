@@ -1,25 +1,25 @@
 <div class="jk-page status-page">
   <header class="jk-page-header">
     <div class="jk-page-header-text">
-      <h1 class="jk-h1">Статус StreamHata</h1>
+      <h1 class="jk-h1">{{ 'statusPage.5' | translate }}</h1>
       <p class="jk-caption">
-        Состояние сервисов и история инцидентов.
+        {{ 'statusPage.4' | translate }}
       </p>
     </div>
     <button type="button" appearance="flat" tuiButton [disabled]="loading()" (click)="load()">
-      Обновить
+      {{ 'common.refreshPage' | translate }}
     </button>
   </header>
 
   @if (error()) {
     <section class="jk-card status-error">
       <p class="error-text">{{ error() }}</p>
-      <button type="button" appearance="secondary" tuiButton (click)="load()">Повторить</button>
+      <button type="button" appearance="secondary" tuiButton (click)="load()">{{ 'siteBuilder.toolRedo' | translate }}</button>
     </section>
   } @else if (data(); as data) {
     <section class="jk-card status-overall" [class]="'status-' + data.status">
       <div>
-        <span class="jk-label">Общий статус</span>
+        <span class="jk-label">{{ 'statusPage.3' | translate }}</span>
         <h2 class="jk-h2">{{ statusLabel(data.status) }}</h2>
       </div>
       <span class="jk-caption">Проверено {{ data.checkedAt | date: 'dd.MM.yyyy HH:mm:ss' }}</span>
@@ -48,7 +48,7 @@
     <section class="jk-card">
       <h2 class="jk-h2">Инциденты</h2>
       @if (data.incidents.length === 0) {
-        <p class="jk-caption">Активных и недавних инцидентов нет.</p>
+        <p class="jk-caption">{{ 'statusPage.1' | translate }}</p>
       } @else {
         <div class="status-incidents">
           @for (incident of data.incidents; track incident.id) {
@@ -78,7 +78,7 @@
     </section>
   } @else {
     <section class="jk-card">
-      <p class="jk-caption">Загружаем статус…</p>
+      <p class="jk-caption">{{ 'statusPage.2' | translate }}</p>
     </section>
   }
 </div>

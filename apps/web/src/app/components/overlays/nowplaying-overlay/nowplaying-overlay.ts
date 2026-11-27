@@ -18,6 +18,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { MediaService } from '@api/media.service';
 import { MusicService } from '@api/music.service';
 import { WidgetConfigService } from '@api/widgets.service';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiMedia } from '@taiga-ui/cdk';
 import { catchError, of, switchMap, timer } from 'rxjs';
 
@@ -26,7 +27,7 @@ interface PlayerMessage { event?: string; info?: number | PlayerInfo }
 
 @Component({
 	selector: 'app-nowplaying-overlay',
-	imports: [TuiMedia],
+	imports: [TuiMedia, TranslatePipe],
 	styleUrl: './nowplaying-overlay.scss',
 	templateUrl: './nowplaying-overlay.html',
 })
@@ -391,6 +392,40 @@ export class NowPlayingOverlay {
 		this.scheduleEnd();
 	}
 
+	handleMediaError(event: Event): void {
+		const media = event.currentTarget;
+		if (media instanceof HTMLAudioElement) {
+			if (media !== this.media?.nativeElement) return;
+			const expected = this.activeAudioUrl() || this.current()?.url || '';
+			const actual = media.currentSrc;
+			const requested = media.getAttribute('src') ?? '';
+			if (expected && ((actual && this.normalizeMediaURL(expected) !== this.normalizeMediaURL(actual)) ||
+				(requested && this.normalizeMediaURL(expected) !== this.normalizeMediaURL(requested)))) {
+				return;
+			}
+		}
+		this.handleVideoError();
+	}
+
+	handleMediaEnded(event: Event): void {
+		const media = event.currentTarget;
+		if (media instanceof HTMLAudioElement) {
+			if (media !== this.media?.nativeElement) return;
+			const expected = this.activeAudioUrl() || this.current()?.url || '';
+			const actual = media.currentSrc || media.getAttribute('src') || '';
+			if (expected && actual && this.normalizeMediaURL(expected) !== this.normalizeMediaURL(actual)) return;
+		}
+		this.nextTrack();
+	}
+
+	private normalizeMediaURL(value: string): string {
+		try {
+			return new URL(value, location.href).href;
+		} catch {
+			return value;
+		}
+	}
+
 	handleVideoError(): void {
 		if (this.currentKind() === 'audio') {
 			this.recoverAudio();
@@ -432,6 +467,7 @@ export class NowPlayingOverlay {
 		this.searchingAudio.set(true);
 		this.music.searchAudio(track.title, track.author, track.url).subscribe({
 			next: ({ sources }) => {
+				if (this.currentId() !== track.videoId) return;
 				this.searchingAudio.set(false);
 				this.audioFallbacks = sources.map((source) => source.url);
 				this.audioFallbackIndex = 0;
@@ -502,7 +538,7 @@ export class NowPlayingOverlay {
 	private scheduleEnd(seconds = this.current()?.durationSeconds ?? 0): void {
 		this.clearEndTimer();
 
-		if (this.paused()) {
+		if (this.paused() || !this.playbackStarted()) {
 			return;
 		}
 

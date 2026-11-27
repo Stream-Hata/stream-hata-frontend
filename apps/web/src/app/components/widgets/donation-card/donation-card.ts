@@ -1,7 +1,9 @@
 import type { DonationEvent, DonationWidgetConfig } from '@shared/types/donation';
 import { Component, computed, input } from '@angular/core';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 
 @Component({
+	imports: [TranslatePipe],
 	selector: 'app-donation-card',
 	styleUrl: './donation-card.scss',
 	templateUrl: './donation-card.html',

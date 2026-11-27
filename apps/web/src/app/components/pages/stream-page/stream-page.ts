@@ -10,9 +10,11 @@ import type {
 } from '@shared/types/stream';
 import { Component, computed, DestroyRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { I18nService } from '@api/i18n.service';
 import { ObsAutoSceneService } from '@api/obs-auto-scene.service';
 import { NotifyService, ObsService, StreamService } from '@api/stream.services';
 import { TwitchService } from '@api/twitch.service';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton, TuiIcon, TuiInput, TuiSelectLike, TuiTextfield } from '@taiga-ui/core';
 import { TuiBadge, TuiButtonCopy, TuiChevron, TuiDataListWrapper, TuiSwitch, TuiTextarea } from '@taiga-ui/kit';
 import { catchError, finalize, merge, of, switchMap, timer } from 'rxjs';
@@ -36,12 +38,14 @@ import { TimerPreview } from '../../widgets/timer-preview/timer-preview';
 
 		HotbarTimer,
 		TimerPreview,
+		TranslatePipe,
 	],
 	selector: 'app-stream-page',
 	styleUrl: './stream-page.scss',
 	templateUrl: './stream-page.html',
 })
 export default class StreamPage implements AfterViewInit {
+	readonly i18n = inject(I18nService);
 	private readonly obs = inject(ObsService);
 	private readonly stream = inject(StreamService);
 	readonly autoScene = inject(ObsAutoSceneService);
@@ -86,29 +90,29 @@ export default class StreamPage implements AfterViewInit {
 		const stats = this.obsStats();
 
 		if (!stats) {
-			return { label: 'Нет данных', tone: 'neutral', detail: 'OBS не подключён или ещё не передал статистику.' };
+			return { label: this.i18n.t('streamStatus.noData'), tone: 'neutral', detail: this.i18n.t('streamStatus.connectFirst') };
 		}
 		const skipped = stats.outputSkippedFrames + stats.renderSkippedFrames;
 
 		if (skipped > 0 || stats.averageFrameRenderTime > 24) {
 			return {
-				label: 'Есть риск',
+				label: this.i18n.t('streamStatus.risk'),
 				tone: 'warning',
-				detail: `Пропущено кадров: ${skipped}. Среднее время кадра ${stats.averageFrameRenderTime.toFixed(1)} мс — проверьте энкодер и нагрузку.`,
+				detail: this.i18n.t('streamStatus.framesDropped', { skipped, ms: stats.averageFrameRenderTime.toFixed(1) }),
 			};
 		}
 		if (stats.activeFps > 0 && stats.activeFps < 24) {
 			return {
-				label: 'Низкий FPS',
+				label: this.i18n.t('streamStatus.lowFps'),
 				tone: 'warning',
-				detail: `OBS отдаёт ${stats.activeFps.toFixed(1)} FPS. Проверьте сцену, источники и лимиты энкодера.`,
+				detail: this.i18n.t('streamStatus.fps', { fps: stats.activeFps.toFixed(1) }),
 			};
 		}
 
 		return {
-			label: 'Норма',
+			label: this.i18n.t('streamStatus.normal'),
 			tone: 'positive',
-			detail: `${stats.activeFps.toFixed(0)} FPS · кадр ${stats.averageFrameRenderTime.toFixed(1)} мс · пропусков ${skipped}.`,
+			detail: this.i18n.t('streamStatus.stats', { fps: stats.activeFps.toFixed(0), ms: stats.averageFrameRenderTime.toFixed(1), skipped }),
 		};
 	});
 
@@ -144,15 +148,15 @@ export default class StreamPage implements AfterViewInit {
 	readonly editorCard = viewChild<ElementRef<HTMLElement>>('editorCard');
 	readonly showPip = signal(false);
 	readonly editorSceneLabel = computed(
-		() => this.editorScene() || this.obsStatus()?.currentScene || 'Сцена',
+		() => this.editorScene() || this.obsStatus()?.currentScene || this.i18n.t('streamStatus.scene'),
 	);
 
 	readonly editorWidth = computed(() => this.editor()?.video?.baseWidth || 1920);
 	readonly editorHeight = computed(() => this.editor()?.video?.baseHeight || 1080);
 	readonly editorAspect = computed(() => `${this.editorWidth()} / ${this.editorHeight()}`);
 
-	readonly sourceToAddLabel = computed(() => this.sourceToAdd() || 'Источник');
-	readonly autoSceneTargetLabel = computed(() => this.autoSceneTarget() || 'Сцена');
+	readonly sourceToAddLabel = computed(() => this.sourceToAdd() || this.i18n.t('streamStatus.source'));
+	readonly autoSceneTargetLabel = computed(() => this.autoSceneTarget() || this.i18n.t('streamStatus.scene'));
 	readonly settingsEntries = computed(() =>
 		Object.entries(this.settingsValues()).map(([key, value]) => ({
 			key,
@@ -371,7 +375,7 @@ export default class StreamPage implements AfterViewInit {
 				this.refresh.update((v) => v + 1);
 			},
 			error: (response) => {
-				this.obsError.set(response.error?.error ?? 'Не удалось подключиться к OBS');
+				this.obsError.set(response.error?.error ?? this.i18n.t('streamStatus.notConnected'));
 			},
 		});
 	}
@@ -387,7 +391,7 @@ export default class StreamPage implements AfterViewInit {
 			return;
 		}
 		if (!this.obsStatus()?.connected) {
-			this.editorError.set('OBS не подключён: сначала подключите WebSocket');
+			this.editorError.set(this.i18n.t('streamStatus.connectFirst'));
 			return;
 		}
 		this.editorError.set('');
@@ -396,7 +400,7 @@ export default class StreamPage implements AfterViewInit {
 				this.newScene.set('');
 				this.refresh.update((value) => value + 1);
 			},
-			error: (error) => this.editorError.set(this.errorText(error, 'OBS не создал сцену')),
+			error: (error) => this.editorError.set(this.errorText(error, this.i18n.t('streamStatus.createScene'))),
 		});
 	}
 
@@ -452,7 +456,7 @@ export default class StreamPage implements AfterViewInit {
 
 	switchToScene(scene: string): void {
 		if (!scene || !this.obsStatus()?.connected) {
-			this.editorError.set('OBS не подключён: сначала подключите WebSocket');
+			this.editorError.set(this.i18n.t('streamStatus.connectFirst'));
 			return;
 		}
 		this.editorError.set('');
@@ -465,7 +469,7 @@ export default class StreamPage implements AfterViewInit {
 				this.loadEditor();
 				this.loadScreenshot();
 			},
-			error: (error) => this.editorError.set(this.errorText(error, 'OBS не переключил сцену')),
+			error: (error) => this.editorError.set(this.errorText(error, this.i18n.t('streamStatus.switchScene'))),
 		});
 	}
 
@@ -486,11 +490,11 @@ export default class StreamPage implements AfterViewInit {
 		const scene = this.editorScene() || this.obsStatus()?.currentScene || '';
 
 		if (!this.obsStatus()?.connected) {
-			this.editorError.set('OBS не подключён: сначала подключите WebSocket');
+			this.editorError.set(this.i18n.t('streamStatus.connectFirst'));
 			return;
 		}
 		if (!scene) {
-			this.editorError.set('Не выбрана сцена OBS');
+			this.editorError.set(this.i18n.t('streamStatus.noScene'));
 			return;
 		}
 		if (!this.editorScene()) {
@@ -510,7 +514,7 @@ export default class StreamPage implements AfterViewInit {
 					this.selectedItemId.set(snapshot.items[0]?.id ?? null);
 				}
 			},
-			error: (error) => this.editorError.set(this.errorText(error, 'Не удалось загрузить сцену')),
+			error: (error) => this.editorError.set(this.errorText(error, this.i18n.t('streamStatus.loadScene'))),
 		});
 	}
 
@@ -542,7 +546,7 @@ export default class StreamPage implements AfterViewInit {
 				this.screenshotError.set('');
 			},
 			error: (error) =>
-				this.screenshotError.set(this.errorText(error, 'OBS не отдаёт превью сцены')),
+				this.screenshotError.set(this.errorText(error, this.i18n.t('streamStatus.preview'))),
 		});
 	}
 
@@ -613,7 +617,7 @@ export default class StreamPage implements AfterViewInit {
 				this.settingsLoading.set(false);
 			},
 			error: (error) => {
-				this.settingsError.set(this.errorText(error, 'OBS не отдал настройки источника'));
+				this.settingsError.set(this.errorText(error, this.i18n.t('streamStatus.sourceSettings')));
 				this.settingsLoading.set(false);
 			},
 		});
@@ -664,7 +668,7 @@ export default class StreamPage implements AfterViewInit {
 			this.updateSetting(key, JSON.parse(value));
 			this.settingsError.set('');
 		} catch {
-			this.settingsError.set(`Поле ${key}: некорректный JSON`);
+			this.settingsError.set(this.i18n.t('streamStatus.invalidJson', { field: key }));
 		}
 	}
 
@@ -683,21 +687,21 @@ export default class StreamPage implements AfterViewInit {
 			},
 			error: (error) => {
 				this.settingsSaving.set(false);
-				this.settingsError.set(this.errorText(error, 'OBS не сохранил настройки источника'));
+				this.settingsError.set(this.errorText(error, this.i18n.t('streamStatus.saveSource')));
 			},
 		});
 	}
 
 	openNativeSettings(input: string): void {
 		this.obs.openInputProperties(input).subscribe({
-			error: (error) => this.settingsError.set(this.errorText(error, 'OBS не открыл настройки источника')),
+			error: (error) => this.settingsError.set(this.errorText(error, this.i18n.t('streamStatus.openSource'))),
 		});
 	}
 
 	openSourceProperties(item: ObsSceneItem): void {
 		this.obs.openInputProperties(item.sourceName).subscribe({
 			error: (error) =>
-				this.editorError.set(this.errorText(error, 'OBS не открыл настройки источника')),
+				this.editorError.set(this.errorText(error, this.i18n.t('streamStatus.openSource'))),
 		});
 		this.closeContextMenu();
 	}
@@ -824,7 +828,7 @@ export default class StreamPage implements AfterViewInit {
 		this.obs.updateSceneItemTransform(drag.scene, drag.id, transform).subscribe({
 			next: () => this.loadEditor(),
 			error: (error) =>
-				this.editorError.set(this.errorText(error, 'OBS не применил трансформацию источника')),
+				this.editorError.set(this.errorText(error, this.i18n.t('streamStatus.transform'))),
 		});
 	}
 
@@ -864,7 +868,7 @@ export default class StreamPage implements AfterViewInit {
 		});
 		this.obs.updateSceneItemTransform(scene, item.id, transform).subscribe({
 			error: (error) =>
-				this.editorError.set(this.errorText(error, 'OBS не применил трансформацию источника')),
+				this.editorError.set(this.errorText(error, this.i18n.t('streamStatus.transform'))),
 		});
 	}
 
@@ -949,7 +953,7 @@ export default class StreamPage implements AfterViewInit {
 		}
 		this.obs.setSceneItemIndex(this.editorScene(), item.id, target.index).subscribe({
 			next: () => this.loadEditor(),
-			error: (error) => this.editorError.set(this.errorText(error, 'OBS не изменил порядок источников')),
+			error: (error) => this.editorError.set(this.errorText(error, this.i18n.t('streamStatus.reorder'))),
 		});
 	}
 
@@ -1014,11 +1018,11 @@ export default class StreamPage implements AfterViewInit {
 		const video = this.editor()?.video;
 
 		if (!source || !scene || !canvas || !video) {
-			this.editorError.set('Выберите источник и сцену OBS');
+			this.editorError.set(this.i18n.t('streamStatus.selectSource'));
 			return;
 		}
 		if (!this.obsStatus()?.connected) {
-			this.editorError.set('OBS не подключён: сначала подключите WebSocket');
+			this.editorError.set(this.i18n.t('streamStatus.connectFirst'));
 			return;
 		}
 		const rect = canvas.getBoundingClientRect();
@@ -1047,7 +1051,7 @@ export default class StreamPage implements AfterViewInit {
 					this.sourceToAdd.set('');
 					this.loadEditor();
 				},
-				error: (error) => this.editorError.set(this.errorText(error, 'Не удалось добавить источник')),
+				error: (error) => this.editorError.set(this.errorText(error, this.i18n.t('streamStatus.addSource'))),
 			});
 	}
 
@@ -1062,7 +1066,7 @@ export default class StreamPage implements AfterViewInit {
 				this.sourceToAdd.set('');
 				this.loadEditor();
 			},
-			error: (error) => this.editorError.set(this.errorText(error, 'OBS не добавил источник')),
+			error: (error) => this.editorError.set(this.errorText(error, this.i18n.t('streamStatus.sourceAdded'))),
 		});
 	}
 

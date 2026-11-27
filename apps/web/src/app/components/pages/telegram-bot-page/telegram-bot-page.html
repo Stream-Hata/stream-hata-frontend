@@ -1,19 +1,18 @@
 <div class="jk-page">
   <header class="jk-page-header">
     <div class="jk-page-header-text">
-      <h1 class="jk-h1">Telegram-бот</h1>
+      <h1 class="jk-h1">{{ 'settings.telegram' | translate }}</h1>
       <p class="jk-caption">
-        Бот привязан к Twitch-аккаунту
+        {{ 'telegramBotPage.2' | translate }}
         <strong>{{ twitchName() || 'не подключён' }}</strong>
-        и отвечает только в добавленных chat ID. При смене Twitch-аккаунта команды
-        перестанут выполняться до повторного сохранения бота.
+        {{ 'telegramBotPage.7' | translate }}
       </p>
     </div>
     <div class="jk-page-actions">
-      <a routerLink="/app/telegram/editor" appearance="primary" tuiButton>Новая команда</a>
-      <button type="button" appearance="flat" tuiButton (click)="test()">Тест</button>
+      <a routerLink="/app/telegram/editor" appearance="primary" tuiButton>{{ 'telegramBotPage.5' | translate }}</a>
+      <button type="button" appearance="flat" tuiButton (click)="test()">{{ 'commands.test' | translate }}</button>
       <button type="button" appearance="primary" tuiButton (click)="saveSettings()">
-        Сохранить бота
+        {{ 'telegramBotPage.6' | translate }}
       </button>
     </div>
   </header>
@@ -36,10 +35,10 @@
               tuiInput
               [value]="newChatId()"
               (input)="newChatId.set($any($event.target).value)"
-              placeholder="-100... или @channel"
+              placeholder="{{ 'attrs.142' | translate }}"
               />
             </tui-textfield>
-            <button type="button" appearance="flat" tuiButton (click)="addChatID()">Добавить ID</button>
+            <button type="button" appearance="flat" tuiButton (click)="addChatID()">{{ 'telegramBotPage.3' | translate }}</button>
           </div>
           <div class="telegram-chat-list">
             @for (id of current.telegramChatIds ?? [current.telegramChatId]; track id) {
@@ -61,10 +60,10 @@
           </div>
           <div class="telegram-actions">
             <button type="button" appearance="flat" tuiButton (click)="addActiveChats()">
-              Добавить активные
+              {{ 'telegramBotPage.4' | translate }}
             </button>
             <button type="button" appearance="flat" tuiButton (click)="loadChats()">
-              Найти chat ID
+              {{ 'settings.detail.findChatId' | translate }}
             </button>
             @for (chat of chats(); track chat.id) {
               <button
@@ -79,7 +78,7 @@
             }
           </div>
           <div class="editor-switch">
-            <span class="jk-label">Бот включён</span>
+            <span class="jk-label">{{ 'telegramBotPage.1' | translate }}</span>
             <input
               type="checkbox"
               tuiSwitch
@@ -95,13 +94,13 @@
 
         <div class="automation-grid single-column">
           <section class="automation-main">
-            <h2 class="jk-h4">Команды</h2>
+            <h2 class="jk-h4">{{ 'commands.commands' | translate }}</h2>
             <div class="table-wrap">
               <table tuiTable>
                 <thead tuiThead>
                   <tr>
-                    <th tuiTh>Команда</th>
-                    <th tuiTh>Ответ</th>
+                    <th tuiTh>{{ 'commands.rewardCommand' | translate }}</th>
+                    <th tuiTh>{{ 'commands.tableResponse' | translate }}</th>
                     <th tuiTh>Кнопки</th>
                     <th tuiTh></th>
                   </tr>
@@ -120,7 +119,7 @@
                           size="s"
                           tuiButton
                         >
-                          Изменить
+                          {{ 'common.edit' | translate }}
                         </a>
                         <button
                           type="button"
@@ -129,7 +128,7 @@
                           tuiButton
                           (click)="remove(item.id)"
                         >
-                          Удалить
+                          {{ 'blog.delete' | translate }}
                         </button>
                       </td>
                     </tr>

@@ -1,3 +1,4 @@
+import type { TranslationKey } from '@api/i18n.service';
 import type {
 	ChatCommand,
 	CommandVariable,
@@ -154,6 +155,11 @@ export default class CommandsPage {
 	private readonly service = inject(CommandsService);
 	readonly i18n = inject(I18nService);
 	readonly accent = inject(AppSettingsService).accent;
+
+	private dynamicLabel(label: string): string {
+		return this.i18n.t(`commands.dynamic.${label}` as TranslationKey);
+	}
+
 	private readonly triggersService = inject(TriggersService);
 	private readonly destroyRef = inject(DestroyRef);
 	private readonly injector = inject(Injector);
@@ -262,7 +268,7 @@ export default class CommandsPage {
 		'widget.enabled',
 	];
 
-	readonly variableActionLabels = [
+	readonly variableActionLabels = computed(() => [
 		'Не использовать',
 		'Ссылка на текущую музыку',
 		'Ссылка на последний трек',
@@ -292,7 +298,7 @@ export default class CommandsPage {
 		'Подписчики',
 		'Зрители в чате',
 		'Статус виджета',
-	];
+	].map((label) => this.dynamicLabel(label)));
 
 	readonly actionValues = [
 		'say',
@@ -370,7 +376,7 @@ export default class CommandsPage {
 		'chat.settings',
 	];
 
-	readonly actionLabels = [
+	readonly actionLabels = computed(() => [
 		'Сообщение в чат',
 		'Анонс',
 		'Шаут',
@@ -444,12 +450,15 @@ export default class CommandsPage {
 		'Добавить VIP',
 		'Снять VIP',
 		'Настройки чата',
-	];
+	].map((label) => this.dynamicLabel(label)));
 
 	readonly level = signal('everyone');
 	readonly levelControl = signalControl(this.level, this.injector);
 	readonly levelValues = ['everyone', 'subscriber', 'vip', 'moderator', 'broadcaster'];
-	readonly levelLabels = ['Все', 'Сабы', 'VIP', 'Модеры', 'Стример'];
+	readonly levelLabels = computed(() =>
+		['Все', 'Сабы', 'VIP', 'Модеры', 'Стример'].map((label) => this.dynamicLabel(label)),
+	);
+
 	readonly testResult = signal<string | null>(null);
 	readonly error = signal<string | null>(null);
 	readonly commandOverrides = signal<Record<string, boolean>>({});
@@ -485,7 +494,7 @@ export default class CommandsPage {
 
 	saveTelegram(): void {
 		if (!this.telegramCommand().trim()) {
-			this.error.set('Укажите команду Telegram');
+			this.error.set(this.dynamicLabel('Укажите команду Telegram'));
 			return;
 		}
 		this.service
@@ -500,7 +509,7 @@ export default class CommandsPage {
 					this.refresh.update((value) => value + 1);
 					this.resetTelegramForm();
 				},
-				error: () => this.error.set('Не удалось сохранить команду Telegram'),
+				error: () => this.error.set(this.dynamicLabel('Не удалось сохранить команду Telegram')),
 			});
 	}
 
@@ -531,14 +540,14 @@ export default class CommandsPage {
 	readonly rewardAction = signal('say');
 	readonly rewardPayload = signal('');
 	readonly rewardActionValues = ['say', 'points', 'timeout', 'wheel', 'command', 'lastmusic'];
-	readonly rewardActionLabels = [
+	readonly rewardActionLabels = computed(() => [
 		'Сообщение в чат',
 		'Начислить баллы',
 		'Таймаут',
 		'Колесо',
 		'Выполнить команду',
 		'Ссылка на текущую музыку',
-	];
+	].map((label) => this.dynamicLabel(label)));
 
 	readonly commandLabels = computed(() =>
 		this.commands().commands.map((command) => `!${command.name}`),
@@ -547,7 +556,7 @@ export default class CommandsPage {
 	readonly rewardCommandLabel = computed(() => {
 		const command = this.commands().commands.find((item) => item.id === this.rewardPayload());
 
-		return command ? `!${command.name}` : '— выберите команду —';
+		return command ? `!${command.name}` : this.dynamicLabel('— выберите команду —');
 	});
 
 	/* Форма таймера */
@@ -590,7 +599,7 @@ export default class CommandsPage {
 		const title = this.rewardTitle().trim();
 
 		if (!title || this.rewardCost() < 1) {
-			this.error.set('Укажите название и цену награды');
+			this.error.set(this.dynamicLabel('Укажите название и цену награды'));
 
 			return;
 		}
@@ -611,7 +620,7 @@ export default class CommandsPage {
 					this.refresh.update((value) => value + 1);
 				},
 				error: (response) =>
-					this.error.set(response.error?.error ?? 'Не удалось сохранить награду'),
+					this.error.set(response.error?.error ?? this.dynamicLabel('Не удалось сохранить награду')),
 			});
 	}
 
@@ -636,7 +645,10 @@ export default class CommandsPage {
 	readonly triggerAction = signal(TRIGGER_ACTIONS[0].action);
 	readonly triggerActionControl = signalControl(this.triggerAction, this.injector);
 	readonly triggerActionValues = TRIGGER_ACTIONS.map((item) => item.action);
-	readonly triggerActionLabels = TRIGGER_ACTIONS.map((item) => item.description);
+	readonly triggerActionLabels = computed(() =>
+		TRIGGER_ACTIONS.map((item) => this.dynamicLabel(item.description)),
+	);
+
 	readonly triggersSaved = signal(false);
 	private triggersLoaded = false;
 
@@ -688,7 +700,7 @@ export default class CommandsPage {
 				command: '',
 				aliases: [],
 				enabled: true,
-				description: next.description,
+				description: this.dynamicLabel(next.description),
 			},
 		]);
 	}
@@ -721,7 +733,7 @@ export default class CommandsPage {
 					.pipe(takeUntilDestroyed(this.destroyRef))
 					.subscribe(() => this.triggersSaved.set(false));
 			},
-			error: (response) => this.error.set(response.error?.error ?? 'Не удалось сохранить триггеры'),
+			error: (response) => this.error.set(response.error?.error ?? this.dynamicLabel('Не удалось сохранить триггеры')),
 		});
 	}
 
@@ -753,7 +765,7 @@ export default class CommandsPage {
 					this.refresh.update((value) => value + 1);
 				},
 				error: (response) =>
-					this.error.set(response.error?.error ?? 'Не удалось сохранить переменную'),
+					this.error.set(response.error?.error ?? this.dynamicLabel('Не удалось сохранить переменную')),
 			});
 	}
 
@@ -766,7 +778,7 @@ export default class CommandsPage {
 	}
 
 	setTriggerActionLabel(label: string): void {
-		const index = this.triggerActionLabels.indexOf(label);
+		const index = this.triggerActionLabels().indexOf(label);
 
 		if (index >= 0) {
 			this.triggerActionControl.setValue(this.triggerActionValues[index]);
@@ -775,7 +787,7 @@ export default class CommandsPage {
 	}
 
 	setRewardActionLabel(label: string): void {
-		const index = this.rewardActionLabels.indexOf(label);
+		const index = this.rewardActionLabels().indexOf(label);
 
 		if (index >= 0) {
 			this.rewardAction.set(this.rewardActionValues[index]);
@@ -791,7 +803,7 @@ export default class CommandsPage {
 	}
 
 	setVariableActionLabel(label: string): void {
-		const index = this.variableActionLabels.indexOf(label);
+		const index = this.variableActionLabels().indexOf(label);
 		if (index >= 0) {
 			this.variableActionControl.setValue(this.variableActionValues[index]);
 			this.variableAction.set(this.variableActionValues[index]);
@@ -799,7 +811,7 @@ export default class CommandsPage {
 	}
 
 	setActionLabel(label: string): void {
-		const index = this.actionLabels.indexOf(label);
+		const index = this.actionLabels().indexOf(label);
 
 		if (index >= 0) {
 			this.actionControl.setValue(this.actionValues[index]);
@@ -867,7 +879,7 @@ export default class CommandsPage {
 				this.refresh.update((v) => v + 1);
 			},
 			error: (response) => {
-				this.error.set(response.error?.error ?? 'Не удалось сохранить команду');
+				this.error.set(response.error?.error ?? this.dynamicLabel('Не удалось сохранить команду'));
 			},
 		});
 	}
@@ -888,7 +900,7 @@ export default class CommandsPage {
 			next: () => this.refresh.update((v) => v + 1),
 			error: (response) => {
 				this.commandOverrides.update((value) => ({ ...value, [command.id]: !enabled }));
-				this.error.set(response.error?.error ?? 'Не удалось переключить команду');
+				this.error.set(response.error?.error ?? this.dynamicLabel('Не удалось переключить команду'));
 			},
 		});
 	}
@@ -943,7 +955,7 @@ export default class CommandsPage {
 					this.refresh.update((v) => v + 1);
 				},
 				error: (response) => {
-					this.error.set(response.error?.error ?? 'Не удалось сохранить таймер');
+					this.error.set(response.error?.error ?? this.dynamicLabel('Не удалось сохранить таймер'));
 				},
 			});
 	}
@@ -961,8 +973,9 @@ export default class CommandsPage {
 
 	formatInterval(seconds: number): string {
 		const minutes = Math.round(seconds / 60);
+		const token = '$' + '{minutes}';
 
-		return `${minutes} мин`;
+		return this.dynamicLabel(`${token} мин`).replace(token, String(minutes));
 	}
 
 	levelLabel(level: string): string {

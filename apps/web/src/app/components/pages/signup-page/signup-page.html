@@ -1,7 +1,7 @@
 <app-auth-layout>
   <div class="auth-head">
-    <h1 class="jk-h2">Создайте аккаунт</h1>
-    <p class="jk-caption">Пять минут до первого голосования в эфире.</p>
+    <h1 class="jk-h2">{{ 'signupPage.3' | translate }}</h1>
+    <p class="jk-caption">{{ 'signup.subtitle' | translate }}</p>
   </div>
 
   <div class="auth-form">
@@ -16,9 +16,9 @@
         /></tui-textfield>
 
         <tui-textfield>
-        <label tuiLabel>Пароль</label>
+        <label tuiLabel>{{ 'signup.password' | translate }}</label>
         <input
-          placeholder="Минимум 6 символов"
+          placeholder="{{ 'attrs.165' | translate }}"
           type="password"
           [value]="password()"
           (input)="password.set($any($event.target).value)"
@@ -33,7 +33,7 @@
             tuiCheckbox
             />
             <span class="terms-text jk-body-sm">
-              Принимаю условия использования и политику конфиденциальности
+              {{ 'signupPage.2' | translate }}
             </span>
           </label>
 
@@ -45,21 +45,21 @@
             appearance="primary"
             tuiButton
           >
-            Создать аккаунт
+            {{ 'signupPage.4' | translate }}
           </button>
         </div>
 
         <div class="auth-divider">
-          <span>или</span>
+          <span>{{ 'signup.or' | translate }}</span>
         </div>
 
         <a appearance="jkit-tint" size="l" tuiButton routerLink="/onboarding">
           <img alt="" class="twitch-icon" src="icons/svg/twitch.svg" />
-          Зарегистрироваться через Twitch
+          {{ 'signupPage.1' | translate }}
         </a>
 
         <p class="auth-foot">
-          Уже есть аккаунт?
-          <a routerLink="/login" tuiLink>Войти</a>
+          {{ 'signupPage.5' | translate }}
+          <a routerLink="/login" tuiLink>{{ 'signup.login' | translate }}</a>
         </p>
       </app-auth-layout>

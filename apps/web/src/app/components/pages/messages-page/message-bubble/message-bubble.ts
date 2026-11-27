@@ -1,11 +1,12 @@
 import type { DisplayMessage } from '../messages-page.types';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiMedia } from '@taiga-ui/cdk';
 import { TuiIcon } from '@taiga-ui/core';
 import { fileNameFromUrl, formatTime } from '../messages-page.utils';
 
 @Component({
-	imports: [TuiIcon, TuiMedia],
+	imports: [TuiIcon, TuiMedia, TranslatePipe],
 	selector: 'app-message-bubble',
 	styleUrl: './message-bubble.scss',
 	templateUrl: './message-bubble.html',

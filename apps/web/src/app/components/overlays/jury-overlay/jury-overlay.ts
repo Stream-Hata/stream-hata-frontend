@@ -4,9 +4,11 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ChatJuryService } from '@api/chat-jury.service';
 import { WidgetConfigService } from '@api/widgets.service';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { catchError, of, switchMap, timer } from 'rxjs';
 
 @Component({
+	imports: [TranslatePipe],
 	selector: 'app-jury-overlay',
 	styleUrl: './jury-overlay.scss',
 	templateUrl: './jury-overlay.html',

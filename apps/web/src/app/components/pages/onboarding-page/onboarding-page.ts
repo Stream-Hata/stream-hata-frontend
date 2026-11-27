@@ -1,11 +1,12 @@
 import { Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton, TuiIcon, TuiSlider } from '@taiga-ui/core';
 import { TuiStepper } from '@taiga-ui/kit';
 import { Logo } from '../../ui/logo/logo';
 
 @Component({
-	imports: [RouterLink, TuiButton, TuiIcon, TuiSlider, TuiStepper, Logo],
+	imports: [RouterLink, TuiButton, TuiIcon, TuiSlider, TuiStepper, Logo, TranslatePipe],
 	selector: 'app-onboarding-page',
 	styleUrl: './onboarding-page.scss',
 	templateUrl: './onboarding-page.html',

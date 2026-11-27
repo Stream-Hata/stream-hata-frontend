@@ -12,7 +12,7 @@
         tuiButton
       >
         <tui-icon icon="@tui.message-square" />
-        Обсуждение
+        {{ 'discussion.title' | translate }}
       </a>
       <button appearance="flat" type="button" tuiButton [disabled]="loading()" (click)="refresh()">
         <tui-icon icon="@tui.refresh-cw" />
@@ -105,7 +105,7 @@
       </div>
     </header>
 
-    <nav class="game-toc" aria-label="Разделы игры">
+    <nav class="game-toc" aria-label="{{ 'attrs.94' | translate }}">
       @for (section of sections; track section.id) {
         <a
           [href]="'#' + section.id"
@@ -362,7 +362,7 @@
             class="jk-caption"
           >{{ discussion().length }} {{ i18n.t('discussion.messages') }}</span>
           <select
-            aria-label="Сортировка обсуждения"
+            aria-label="{{ 'attrs.105' | translate }}"
             [value]="discussionSort()"
             (change)="setDiscussionSort($any($event.target).value)"
           >
@@ -371,7 +371,7 @@
             <option value="old">{{ i18n.t('discussion.sortOld') }}</option>
           </select>
           <select
-            aria-label="Настройки редактора"
+            aria-label="{{ 'attrs.72' | translate }}"
             [value]="editorMode()"
             (change)="setEditorMode($any($event.target).value)"
           >
@@ -392,7 +392,7 @@
         <div
           class="discussion-progress"
           role="progressbar"
-          aria-label="Прогресс просмотра обсуждения"
+          aria-label="{{ 'attrs.93' | translate }}"
           aria-valuemin="0"
           aria-valuemax="100"
           [attr.aria-valuenow]="discussionProgress()"
@@ -493,7 +493,7 @@
     } @else {
       <div class="jk-card games-state">
         <tui-icon icon="@tui.search-x" />
-        <span>Игра не найдена.</span>
+        <span>{{ 'gameDetails.1' | translate }}</span>
       </div>
     }
   </div>

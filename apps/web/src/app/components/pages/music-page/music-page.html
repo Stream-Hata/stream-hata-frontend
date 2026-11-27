@@ -1,7 +1,7 @@
 <div class="jk-page">
   <header class="jk-page-header">
     <div class="jk-page-header-text">
-      <h1 class="jk-h1">Музыка</h1>
+      <h1 class="jk-h1">{{ 'wheel.lot.music' | translate }}</h1>
       <p class="jk-caption">{{ statsLine }}</p>
     </div>
 
@@ -11,7 +11,7 @@
       </button>
       <button appearance="jkit-tint" type="button" (click)="exportCsv()" tuiButton>
         <tui-icon icon="@tui.copy" />
-        Экспорт CSV
+        {{ 'common.exportCsv' | translate }}
       </button>
     </div>
   </header>
@@ -20,8 +20,8 @@
     <tui-textfield class="add-input">
       <tui-icon icon="@tui.music" />
       <input
-        aria-label="Ссылка на YouTube"
-        placeholder="YouTube или прямой MP3/аудио URL"
+        aria-label="{{ 'attrs.106' | translate }}"
+        placeholder="{{ 'attrs.147' | translate }}"
         type="text"
         [value]="link()"
         (input)="link.set($any($event.target).value)"
@@ -44,6 +44,13 @@
       }
     </section>
 
+    <section class="add-row">
+      <tui-textfield class="add-input">
+        <tui-icon icon="@tui.search" />
+        <input aria-label="{{ 'attrs.127' | translate }}" placeholder="{{ 'attrs.169' | translate }}" type="search" [value]="filter()" (input)="filter.set($any($event.target).value)" tuiInput />
+      </tui-textfield>
+    </section>
+
     @if (tracks().length) {
       <div class="table-wrap">
         <table tuiTable>
@@ -51,13 +58,13 @@
             <tr>
               <th tuiTh class="col-index">#</th>
               <th tuiTh>ID</th>
-              <th tuiTh>Title</th>
-              <th tuiTh>Author</th>
-              <th tuiTh>Album</th>
-              <th tuiTh>Duration</th>
-              <th tuiTh>Year</th>
+              <th tuiTh>{{ 'profile.streamTitle' | translate }}</th>
+              <th tuiTh>{{ 'gameDetails.author' | translate }}</th>
+              <th tuiTh>{{ 'wheel.lot.album' | translate }}</th>
+              <th tuiTh>{{ 'journal.durationLabel' | translate }}</th>
+              <th tuiTh>{{ 'gameDetails.year' | translate }}</th>
               <th tuiTh>Links</th>
-              <th tuiTh class="col-actions"><span class="sr-only">Действия</span></th>
+              <th tuiTh class="col-actions"><span class="sr-only">{{ 'commands.actions' | translate }}</span></th>
             </tr>
           </thead>
 
@@ -87,7 +94,7 @@
                     class="danger-action"
                     size="s"
                     type="button"
-                    aria-label="Удалить трек"
+                    aria-label="{{ 'attrs.125' | translate }}"
                     (click)="remove(track.videoId)"
                     appearance="flat"
                     iconStart="@tui.trash-2"
@@ -102,11 +109,13 @@
     } @else {
       <div class="jk-card jk-empty">
         <span class="jk-empty-icon"><tui-icon icon="@tui.music" /></span>
-        <span class="jk-h4">Трек-лист пуст</span>
-        <span class="jk-body-sm jk-muted">
-          Кидайте YouTube-ссылки в чат — бот сам распарсит название, автора, альбом, год и
-          длительность. Или добавьте трек вручную сверху.
-        </span>
+        <span class="jk-h4">{{ filter() ? 'Ничего не найдено' : 'Трек-лист пуст' }}</span>
+        @if (!filter()) {
+          <span class="jk-body-sm jk-muted">
+            Кидайте YouTube-ссылки в чат — бот сам распарсит название, автора, альбом, год и
+            длительность. Или добавьте трек вручную сверху.
+          </span>
+        }
       </div>
     }
   </div>

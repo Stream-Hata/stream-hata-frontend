@@ -6,11 +6,12 @@ import { I18nService } from '@api/i18n.service';
 import { StreamJournalService } from '@api/stream-journal.service';
 import { StreamReportService } from '@api/stream-report.service';
 import { AnalyticsService } from '@api/stream.services';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton, TuiIcon, TuiInput, TuiTextfield } from '@taiga-ui/core';
 import { catchError, of, switchMap, timer } from 'rxjs';
 
 @Component({
-	imports: [TuiButton, TuiIcon, TuiInput, TuiTextfield],
+	imports: [TuiButton, TuiIcon, TuiInput, TuiTextfield, TranslatePipe],
 	selector: 'app-journal-page',
 	styleUrl: './journal-page.scss',
 	templateUrl: './journal-page.html',
@@ -37,26 +38,26 @@ export default class JournalPage {
 		const state = this.state();
 		const session = state.current ?? state.history[0];
 		const entries = this.journal.entries();
-		const lines = ['# Итоги стрима', ''];
+		const lines = [`# ${this.i18n.t('journal.report')}`, ''];
 
 		if (session) {
 			lines.push(
-				`- Начало: ${this.date(session.startedAt)}`,
-				`- Окончание: ${session.endedAt ? this.date(session.endedAt) : 'в эфире'}`,
-				`- Длительность: ${this.duration(session)}`,
-				`- Пик зрителей: ${session.peakViewers}`,
-				`- Среднее: ${Math.round(session.avgViewers)}`,
-				`- Активных чаттеров: ${session.chatters}`,
-				`- Сообщений: ${session.messages}`,
+				`- ${this.i18n.t('journal.start')}: ${this.date(session.startedAt)}`,
+				`- ${this.i18n.t('journal.end')}: ${session.endedAt ? this.date(session.endedAt) : this.i18n.t('journal.live')}`,
+				`- ${this.i18n.t('journal.durationLabel')}: ${this.duration(session)}`,
+				`- ${this.i18n.t('journal.peak')}: ${session.peakViewers}`,
+				`- ${this.i18n.t('journal.averageViewers')}: ${Math.round(session.avgViewers)}`,
+				`- ${this.i18n.t('journal.activeChatters')}: ${session.chatters}`,
+				`- ${this.i18n.t('journal.messages')}: ${session.messages}`,
 			);
 		} else {
-			lines.push('- Данных о сессии пока нет.');
+			lines.push(`- ${this.i18n.t('journal.noSession')}`);
 		}
-		lines.push('', '## Маркеры и заметки', '');
+		lines.push('', `## ${this.i18n.t('journal.markersNotes')}`, '');
 		if (entries.length) {
 			lines.push(this.journal.toMarkdown().split('\n').slice(2).join('\n'));
 		} else {
-			lines.push('Записей нет.');
+			lines.push(this.i18n.t('journal.noEntries'));
 		}
 
 		return lines.join('\n');
@@ -69,7 +70,7 @@ export default class JournalPage {
 
 	copyReport(): void {
 		void navigator.clipboard.writeText(this.report());
-		this.status.set('Отчёт скопирован.');
+		this.status.set(this.i18n.t('journal.reportCopied'));
 	}
 
 	downloadReport(): void {
@@ -80,7 +81,7 @@ export default class JournalPage {
 		link.download = `stream-report-${new Date().toISOString().slice(0, 10)}.md`;
 		link.click();
 		URL.revokeObjectURL(url);
-		this.status.set('Отчёт сохранён.');
+		this.status.set(this.i18n.t('journal.reportSaved'));
 	}
 
 	downloadSaved(report: SavedStreamReport): void {
@@ -94,16 +95,16 @@ export default class JournalPage {
 	}
 
 	time(value: string): string {
-		return new Date(value).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+		return new Date(value).toLocaleTimeString(this.i18n.language() === 'en' ? 'en-US' : 'ru-RU', { hour: '2-digit', minute: '2-digit' });
 	}
 
 	private date(value: string): string {
-		return new Date(value).toLocaleString('ru-RU');
+		return new Date(value).toLocaleString(this.i18n.language() === 'en' ? 'en-US' : 'ru-RU');
 	}
 
 	private duration(session: StreamSession): string {
 		const end = session.endedAt ? new Date(session.endedAt).getTime() : Date.now();
 		const minutes = Math.max(0, Math.round((end - new Date(session.startedAt).getTime()) / 60000));
-		return `${Math.floor(minutes / 60)} ч ${minutes % 60} мин`;
+		return this.i18n.t('journal.durationFormat', { hours: Math.floor(minutes / 60), minutes: minutes % 60 });
 	}
 }

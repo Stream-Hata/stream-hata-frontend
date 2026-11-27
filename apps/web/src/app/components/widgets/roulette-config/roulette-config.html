@@ -1,11 +1,11 @@
 <section class="roulette-config" [formGroup]="form">
   <header class="cfg-head">
-    <h2 class="cfg-title">Рулетка игр</h2>
-    <p class="jk-caption">Сервер выбирает игру по фильтрам, весам и истории.</p>
+    <h2 class="cfg-title">{{ 'widgetConfig.gameRoulette' | translate }}</h2>
+    <p class="jk-caption">{{ 'rouletteConfigWidget.9' | translate }}</p>
   </header>
 
   <div class="cfg-row">
-    <span class="cfg-label">Режим</span>
+    <span class="cfg-label">{{ 'widgetConfig.mode' | translate }}</span>
     <tui-textfield class="cfg-control" tuiChevron>
       <input [readonly]="true" [value]="modeText()" tuiInput tuiSelectLike />
       <tui-data-list-wrapper
@@ -17,14 +17,14 @@
   </div>
 
   <div class="cfg-row cfg-row-column">
-    <span class="cfg-label">Платформы</span>
+    <span class="cfg-label">{{ 'wheel.lot.platforms' | translate }}</span>
     <tui-textfield>
-      <input formControlName="platforms" placeholder="ps1, ps2, snes (пусто — все)" tuiInput />
+      <input formControlName="platforms" placeholder="{{ 'attrs.149' | translate }}" tuiInput />
     </tui-textfield>
   </div>
 
   <div class="cfg-row">
-    <span class="cfg-label">Эмулятор</span>
+    <span class="cfg-label">{{ 'games.emulator' | translate }}</span>
     <tui-textfield class="cfg-control" tuiChevron>
       <input [readonly]="true" [value]="emulatorText()" tuiInput tuiSelectLike />
       <tui-data-list-wrapper
@@ -37,8 +37,8 @@
 
   <div class="cfg-row">
     <div class="cfg-text">
-      <span class="cfg-label">Без повторов</span>
-      <span class="jk-caption">Не показывать последние N игр</span>
+      <span class="cfg-label">{{ 'rouletteConfigWidget.1' | translate }}</span>
+      <span class="jk-caption">{{ 'rouletteConfigWidget.7' | translate }}</span>
     </div>
     <tui-textfield class="cfg-control">
       <input formControlName="avoidRecent" tuiInputNumber />
@@ -46,7 +46,7 @@
   </div>
 
   <div class="cfg-row cfg-row-wrap">
-    <span class="cfg-label">Веса тиров</span>
+    <span class="cfg-label">{{ 'rouletteConfigWidget.2' | translate }}</span>
     <div class="roulette-weights">
       <label>Gold <tui-textfield><input formControlName="tierGold" tuiInputNumber /></tui-textfield></label>
       <label>Diamond <tui-textfield><input formControlName="tierDiamond" tuiInputNumber /></tui-textfield></label>
@@ -56,23 +56,23 @@
   </div>
 
   <div class="cfg-row cfg-row-wrap">
-    <span class="cfg-label">Внешний вид</span>
+    <span class="cfg-label">{{ 'settings.appearanceTitle' | translate }}</span>
     <div class="roulette-colors">
-      <tui-textfield><input aria-label="Фон" formControlName="background" tuiInputColor /></tui-textfield>
-      <tui-textfield><input aria-label="Акцент" formControlName="accent" tuiInputColor /></tui-textfield>
-      <tui-textfield><input aria-label="Текст" formControlName="text" tuiInputColor /></tui-textfield>
+      <tui-textfield><input [attr.aria-label]="'siteBuilder.background' | translate" formControlName="background" tuiInputColor /></tui-textfield>
+      <tui-textfield><input [attr.aria-label]="'siteBuilder.accent' | translate" formControlName="accent" tuiInputColor /></tui-textfield>
+      <tui-textfield><input aria-label="{{ 'attrs.113' | translate }}" formControlName="text" tuiInputColor /></tui-textfield>
     </div>
   </div>
 
   <div class="cfg-row">
-    <span class="cfg-label">Шрифт</span>
+    <span class="cfg-label">{{ 'widgetConfig.font' | translate }}</span>
     <tui-textfield class="cfg-control">
       <input formControlName="fontFamily" tuiInput />
     </tui-textfield>
   </div>
 
   <div class="cfg-row">
-    <span class="cfg-label">URL шрифта</span>
+    <span class="cfg-label">{{ 'wheelPage.2' | translate }}</span>
     <tui-textfield class="cfg-control">
       <input formControlName="fontUrl" placeholder="https://.../font.woff2" tuiInput />
     </tui-textfield>
@@ -86,14 +86,14 @@
   </div>
 
   <div class="cfg-row">
-    <span class="cfg-label">Музыка</span>
+    <span class="cfg-label">{{ 'wheel.lot.music' | translate }}</span>
     <tui-textfield class="cfg-control">
       <input formControlName="musicUrl" placeholder="https://.../spin.mp3" tuiInput />
     </tui-textfield>
   </div>
 
   <div class="cfg-row">
-    <span class="cfg-label">Звук результата</span>
+    <span class="cfg-label">{{ 'rouletteConfigWidget.4' | translate }}</span>
     <tui-textfield class="cfg-control">
       <input formControlName="revealUrl" placeholder="https://.../win.mp3" tuiInput />
     </tui-textfield>
@@ -109,28 +109,28 @@
 
   <div class="cfg-row">
     <div class="cfg-text">
-      <span class="cfg-label">Кот в мешке</span>
-      <span class="jk-caption">Показывать картинку кота в результате</span>
+      <span class="cfg-label">{{ 'rouletteConfigWidget.6' | translate }}</span>
+      <span class="jk-caption">{{ 'rouletteConfigWidget.8' | translate }}</span>
     </div>
     <input formControlName="showCat" tuiSwitch type="checkbox" />
   </div>
 
   <div class="cfg-row">
-    <span class="cfg-label">Картинка кота</span>
+    <span class="cfg-label">{{ 'rouletteConfigWidget.5' | translate }}</span>
     <tui-textfield class="cfg-control">
       <input formControlName="catImage" placeholder="https://.../cat.png" tuiInput />
     </tui-textfield>
   </div>
 
   <div class="cfg-row">
-    <span class="cfg-label">Шаблон результата</span>
+    <span class="cfg-label">{{ 'rouletteConfigWidget.10' | translate }}</span>
     <tui-textfield class="cfg-control">
       <input formControlName="titleTemplate" tuiInput />
     </tui-textfield>
   </div>
 
   <div class="cfg-row">
-    <span class="cfg-label">Длительность результата</span>
+    <span class="cfg-label">{{ 'rouletteConfigWidget.3' | translate }}</span>
     <tui-textfield class="cfg-control">
       <input formControlName="durationSeconds" tuiInputNumber />
     </tui-textfield>

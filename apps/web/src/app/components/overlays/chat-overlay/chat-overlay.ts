@@ -5,6 +5,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ChatLiveService } from '@api/chat-live.service';
 import { WidgetConfigService } from '@api/widgets.service';
 import { buildChatSegments } from '@shared/helpers/chat-emotes';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiIcon } from '@taiga-ui/core';
 import { catchError, map, of, scan, switchMap, timer } from 'rxjs';
 
@@ -28,8 +29,10 @@ const BADGE_LABELS: Record<string, string> = {
 	staff: 'Сотрудник Twitch',
 };
 
+const VISIBLE_MESSAGE_LIMIT = 10;
+
 @Component({
-	imports: [TuiIcon],
+	imports: [TuiIcon, TranslatePipe],
 	selector: 'app-chat-overlay',
 	styleUrl: './chat-overlay.scss',
 	templateUrl: './chat-overlay.html',
@@ -72,7 +75,7 @@ export class ChatOverlay {
 	);
 
 	readonly rows = computed(() =>
-		this.messages().map((message) => ({
+		this.messages().slice(-VISIBLE_MESSAGE_LIMIT).map((message) => ({
 			id: message.message_id,
 			author: message.author.display_name || message.author.login,
 			color: /^#[0-9a-f]{6}$/i.test(message.color?.trim() ?? '') ? message.color!.trim() : null,

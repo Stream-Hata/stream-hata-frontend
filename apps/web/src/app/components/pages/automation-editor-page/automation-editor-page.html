@@ -1,21 +1,21 @@
 <div class="jk-page">
   <header class="jk-page-header">
     <div class="jk-page-header-text">
-      <h1 class="jk-h1">Редактор автоматизации</h1>
-      <p class="jk-caption">Команда, триггер или переменная — в одном месте.</p>
+      <h1 class="jk-h1">{{ 'automationPage.7' | translate }}</h1>
+      <p class="jk-caption">{{ 'automationPage.4' | translate }}</p>
     </div>
     <div class="jk-page-actions">
-      <a routerLink="/app/commands" tuiButton appearance="flat">Назад</a>
-      <button type="button" tuiButton appearance="primary" (click)="save()">Сохранить</button>
+      <a routerLink="/app/commands" tuiButton appearance="flat">{{ 'common.back' | translate }}</a>
+      <button type="button" tuiButton appearance="primary" (click)="save()">{{ 'commands.triggerSave' | translate }}</button>
     </div>
   </header>
 
   <section class="jk-card editor">
-    <span class="jk-label">Тип</span>
+    <span class="jk-label">{{ 'events.type' | translate }}</span>
     <tui-textfield tuiChevron>
       <input
         [readonly]="true"
-        [value]="types[typeIndex()].label"
+        [value]="types()[typeIndex()].label"
         [style.color]="accent()"
         tuiInput
         tuiSelectLike
@@ -23,24 +23,24 @@
       <tui-data-list-wrapper
         *tuiDropdown
         [itemContent]="accentOption"
-        [items]="types.map((t) => t.label)"
-        (itemClick)="setType(types.map((t) => t.label).indexOf($event))"
+        [items]="types().map((t) => t.label)"
+        (itemClick)="setType(types().map((t) => t.label).indexOf($event))"
         ></tui-data-list-wrapper>
       </tui-textfield>
 
       @if (type() === 'command') {
-        <span class="jk-label">Имя</span>
+        <span class="jk-label">{{ 'commands.name' | translate }}</span>
       <tui-textfield
         ><input
           tuiInput
           [value]="commandName()"
           (input)="commandName.set($any($event.target).value)"
           /></tui-textfield>
-        <span class="jk-label">Действие</span>
+        <span class="jk-label">{{ 'commands.action' | translate }}</span>
         <tui-textfield tuiChevron>
           <input
             [readonly]="true"
-            [value]="actionLabels[actions.indexOf(commandAction())]"
+            [value]="actionLabels()[actions.indexOf(commandAction())]"
             [style.color]="accent()"
             tuiInput
             tuiSelectLike
@@ -48,28 +48,14 @@
         <tui-data-list-wrapper
           *tuiDropdown
           [itemContent]="accentOption"
-          [items]="actionLabels"
+          [items]="actionLabels()"
           (itemClick)="setCommandAction($event)"
             ></tui-data-list-wrapper>
           </tui-textfield>
-          <span class="jk-label">Значение действия</span>
-          @if (commandValueMultiline()) {
-            <tui-textfield>
-          <textarea
-            tuiTextarea
-            rows="6"
-            [value]="commandValue()"
-            (input)="commandValue.set($any($event.target).value)"
-              ></textarea>
-            </tui-textfield>
-          } @else {
-        <tui-textfield
-            ><input
-              tuiInput
-              [value]="commandValue()"
-              (input)="commandValue.set($any($event.target).value)"
-              /></tui-textfield>
-          }
+          <span class="jk-label">{{ 'automationPage.3' | translate }}</span>
+          <tui-textfield>
+            <textarea tuiTextarea rows="6" [value]="commandValue()" (input)="commandValue.set($any($event.target).value)"></textarea>
+          </tui-textfield>
           <label
             class="file-upload"
             tuiInputFiles
@@ -107,24 +93,10 @@
                     />
                   </div>
                 }
-                <span class="jk-label">Ответ бота</span>
-                @if (commandReplyMultiline()) {
-                  <tui-textfield>
-          <textarea
-            tuiTextarea
-            rows="6"
-            [value]="commandReply()"
-            (input)="commandReply.set($any($event.target).value)"
-                    ></textarea>
-                  </tui-textfield>
-                } @else {
-        <tui-textfield
-                  ><input
-                    tuiInput
-                    [value]="commandReply()"
-                    (input)="commandReply.set($any($event.target).value)"
-                    /></tui-textfield>
-                }
+                <span class="jk-label">{{ 'commands.reply' | translate }}</span>
+                <tui-textfield>
+                  <textarea tuiTextarea rows="6" [value]="commandReply()" (input)="commandReply.set($any($event.target).value)"></textarea>
+                </tui-textfield>
                 <label
                   class="file-upload"
                   tuiInputFiles
@@ -150,7 +122,7 @@
                     Построчно
                   </div>
       <span class="jk-caption"
-                  >Twitch не поддерживает переносы в одном сообщении — каждая строка уйдёт отдельно.</span
+                  >{{ 'automationPage.1' | translate }}</span
                 >
                 <div class="switch">
                   <span class="switch-hit">
@@ -165,13 +137,13 @@
             (click)="commandSingleMessage.set(!commandSingleMessage()); $event.preventDefault()"
                       ></span>
                     </span>
-                    Одним сообщением (разделители •)
+                    {{ 'automationPage.5' | translate }}
                   </div>
-                  <span class="jk-label">Вставить переменную</span>
+                  <span class="jk-label">{{ 'automationPage.2' | translate }}</span>
                   <tui-textfield tuiChevron>
                     <input
                       [readonly]="true"
-                      value="Выберите переменную…"
+                      value="{{ 'attrs.201' | translate }}"
                       [style.color]="accent()"
                       tuiInput
                       tuiSelectLike
@@ -183,20 +155,20 @@
           (itemClick)="insertVariable($event)"
                       ></tui-data-list-wrapper>
                     </tui-textfield>
-                    <span class="jk-label">Сообщение при ограничении</span>
+                    <span class="jk-label">{{ 'automationPage.8' | translate }}</span>
                     <tui-textfield>
         <textarea
           tuiTextarea
           rows="4"
           [value]="commandLimitReply()"
           (input)="commandLimitReply.set($any($event.target).value)"
-          placeholder="Например: @user, команда на кулдауне"
+          placeholder="{{ 'attrs.173' | translate }}"
                       ></textarea>
                     </tui-textfield>
       <span class="jk-caption"
-                    >Отправляется, если команда на кулдауне. Длинный текст уйдёт несколькими сообщениями.</span
+                    >{{ 'automationPage.6' | translate }}</span
                   >
-                  <span class="jk-label">Алиасы</span>
+                  <span class="jk-label">{{ 'commands.triggerAliases' | translate }}</span>
       <tui-textfield
                   ><input
                     tuiInput
@@ -205,7 +177,7 @@
                     /></tui-textfield>
                   <div class="row">
                     <div>
-                      <span class="jk-label">Кулдаун, сек</span
+                      <span class="jk-label">{{ 'commands.cooldown' | translate }}</span
                       ><tui-textfield
                     ><input
                     tuiInput
@@ -215,17 +187,17 @@
                     /></tui-textfield>
                 </div>
                 <div>
-                  <span class="jk-label">Доступ</span
+                  <span class="jk-label">{{ 'commands.tableAccess' | translate }}</span
                   ><tui-textfield tuiChevron
                 ><input
                 [readonly]="true"
-                [value]="levelLabels[levels.indexOf(commandLevel())]"
+                [value]="levelLabels()[levels.indexOf(commandLevel())]"
                 [style.color]="accent()"
                 tuiInput
                 tuiSelectLike /><tui-data-list-wrapper
                 *tuiDropdown
                 [itemContent]="accentOption"
-                [items]="levelLabels"
+                [items]="levelLabels()"
                 (itemClick)="setCommandLevel($event)"
               ></tui-data-list-wrapper
             ></tui-textfield>
@@ -242,16 +214,16 @@
             (click)="commandEnabled.set(!commandEnabled()); $event.preventDefault()"
           ></span
         ></span>
-        Включена
+        {{ 'commands.rewardEnabled' | translate }}
       </div>
     }
 
     @if (type() === 'trigger') {
-      <span class="jk-label">Действие</span>
+      <span class="jk-label">{{ 'commands.action' | translate }}</span>
       <tui-textfield tuiChevron>
         <input
           [readonly]="true"
-          [value]="triggerActionLabels[triggerActions.indexOf(triggerAction())]"
+          [value]="triggerActionLabels()[triggerActions.indexOf(triggerAction())]"
           [style.color]="accent()"
           tuiInput
           tuiSelectLike
@@ -259,31 +231,31 @@
         <tui-data-list-wrapper
           *tuiDropdown
           [itemContent]="accentOption"
-          [items]="triggerActionLabels"
+          [items]="triggerActionLabels()"
           (itemClick)="setTriggerAction($event)"
           ></tui-data-list-wrapper>
         </tui-textfield>
-        <span class="jk-label">Команда</span>
+        <span class="jk-label">{{ 'commands.rewardCommand' | translate }}</span>
       <tui-textfield
         ><input
           tuiInput
           [value]="triggerCommand()"
           (input)="triggerCommand.set($any($event.target).value)"
           /></tui-textfield>
-        <span class="jk-label">Сообщение при ограничении</span>
+        <span class="jk-label">{{ 'automationPage.8' | translate }}</span>
         <tui-textfield>
         <textarea
           tuiTextarea
           rows="4"
           [value]="commandLimitReply()"
           (input)="commandLimitReply.set($any($event.target).value)"
-          placeholder="Например: @user, команда на кулдауне"
+          placeholder="{{ 'attrs.173' | translate }}"
           ></textarea>
         </tui-textfield>
       <span class="jk-caption"
-        >Отправляется, если команда на кулдауне. Длинный текст уйдёт несколькими сообщениями.</span
+        >{{ 'automationPage.6' | translate }}</span
       >
-      <span class="jk-label">Алиасы</span>
+      <span class="jk-label">{{ 'commands.triggerAliases' | translate }}</span>
       <tui-textfield
       ><input
         tuiInput
@@ -301,19 +273,19 @@
           (click)="triggerEnabled.set(!triggerEnabled()); $event.preventDefault()"
         ></span
       ></span>
-      Включён
+      {{ 'settings.detail.enabled' | translate }}
     </div>
   }
 
   @if (type() === 'variable') {
-    <span class="jk-label">Имя</span>
+    <span class="jk-label">{{ 'commands.name' | translate }}</span>
       <tui-textfield
     ><input
       tuiInput
       [value]="variableName()"
       (input)="variableName.set($any($event.target).value)"
       /></tui-textfield>
-    <span class="jk-label">Значение</span>
+    <span class="jk-label">{{ 'commands.variableValue' | translate }}</span>
     @if (variableValueMultiline()) {
       <tui-textfield>
           <textarea
@@ -340,11 +312,11 @@
       <input accept=".txt,text/plain" type="file" tuiInputFiles [formControl]="variableFile" />
       <span>{{ (variableFile.value | fileName) || 'Загрузить текст в значение' }}</span>
     </label>
-    <span class="jk-label">Действие</span>
+    <span class="jk-label">{{ 'commands.action' | translate }}</span>
     <tui-textfield tuiChevron>
       <input
         [readonly]="true"
-        [value]="variableActionLabels[variableActionValues.indexOf(variableAction())]"
+        [value]="variableActionLabels()[variableActionValues.indexOf(variableAction())]"
         [style.color]="accent()"
         tuiInput
         tuiSelectLike
@@ -352,7 +324,7 @@
         <tui-data-list-wrapper
           *tuiDropdown
           [itemContent]="accentOption"
-          [items]="variableActionLabels"
+          [items]="variableActionLabels()"
           (itemClick)="setVariableAction($event)"
         ></tui-data-list-wrapper>
       </tui-textfield>

@@ -14,7 +14,9 @@
 	display: flex;
 	gap: 6px;
 	flex-direction: column;
+	overflow: hidden;
 	width: min(520px, 100%);
+	max-height: min(70vh, 440px);
 	padding: 14px 18px;
 	border: 1px solid rgb(255, 255, 255, 0.1);
 	border-radius: 16px;

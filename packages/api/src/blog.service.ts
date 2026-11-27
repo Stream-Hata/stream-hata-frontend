@@ -19,6 +19,14 @@ export interface BlogArticle {
 	updatedAt: string;
 }
 
+export interface BlogLinkPreview {
+	url: string;
+	domain: string;
+	title: string;
+	description?: string;
+	image?: string;
+}
+
 export interface BlogList {
 	items: BlogArticle[];
 	total: number;
@@ -53,6 +61,10 @@ export class BlogService {
 
 	get(slug: string) {
 		return this.http.get<BlogArticle>(`rgg-sync/blog/${encodeURIComponent(slug)}`);
+	}
+
+	linkPreview(url: string) {
+		return this.http.get<BlogLinkPreview>('rgg-sync/blog/link-preview', { params: { url } });
 	}
 
 	adminList(params: { limit?: number; offset?: number; q?: string; status?: BlogStatus | '' } = {}) {

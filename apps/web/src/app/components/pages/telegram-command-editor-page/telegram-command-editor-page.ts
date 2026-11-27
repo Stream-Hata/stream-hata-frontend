@@ -4,11 +4,12 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CommandsService } from '@api/commands.service';
 import { TELEGRAM_ACTION_LABELS, TELEGRAM_ACTIONS } from '@shared/config/telegram-actions';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton, TuiDropdown, TuiInput, TuiSelectLike, TuiTextfield } from '@taiga-ui/core';
 import { TuiChevron, TuiDataListWrapper, TuiSwitch, TuiTextarea } from '@taiga-ui/kit';
 
 @Component({
-	imports: [RouterLink, TuiButton, TuiChevron, TuiDataListWrapper, TuiDropdown, TuiInput, TuiSelectLike, TuiSwitch, TuiTextarea, TuiTextfield],
+	imports: [RouterLink, TuiButton, TuiChevron, TuiDataListWrapper, TuiDropdown, TuiInput, TuiSelectLike, TuiSwitch, TuiTextarea, TuiTextfield, TranslatePipe],
 	selector: 'app-telegram-command-editor-page',
 	styleUrl: './telegram-command-editor-page.scss',
 	templateUrl: './telegram-command-editor-page.html',

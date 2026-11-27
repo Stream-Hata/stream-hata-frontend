@@ -4,6 +4,7 @@ import { DecimalPipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { GamesService } from '@api/engagement.services';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton } from '@taiga-ui/core';
 import { catchError, of, timeout, timer } from 'rxjs';
 
@@ -14,7 +15,7 @@ const WINNER_INDEX = 28;
 const DEFAULT_MULTIPLIERS = [0, 1, 2, 3, 5, 10, 100];
 
 @Component({
-	imports: [DecimalPipe, TuiButton],
+	imports: [DecimalPipe, TuiButton, TranslatePipe],
 	selector: 'app-wheel-boost-dialog',
 	styleUrl: './wheel-boost-dialog.scss',
 	templateUrl: './wheel-boost-dialog.html',

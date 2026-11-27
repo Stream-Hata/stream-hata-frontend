@@ -3,18 +3,17 @@
     <header class="public-nav">
       <a class="public-logo" routerLink="/"><app-logo /></a>
       <nav class="public-links">
-        <a routerLink="/suggest-game" tuiLink>Предложить игру</a>
-        <a routerLink="/" tuiLink>На главную</a>
-        <a routerLink="/app/dashboard" tuiLink>В панель</a>
+        <a routerLink="/suggest-game" tuiLink>{{ 'faqPage.9' | translate }}</a>
+        <a routerLink="/" tuiLink>{{ 'siteBuilder.home' | translate }}</a>
+        <a routerLink="/app/dashboard" tuiLink>{{ 'faqPage.2' | translate }}</a>
       </nav>
     </header>
 
     <section class="faq-hero">
-      <span class="eyebrow">Справка</span>
+      <span class="eyebrow">{{ 'siteBuilder.help' | translate }}</span>
       <h1 class="jk-display">FAQ</h1>
       <p class="faq-lead">
-        Пошаговая настройка StreamHata: от входа через Twitch до команд бота, OBS-виджетов,
-        модерации, музыки и донатов. Скриншоты показывают основные разделы панели.
+        {{ 'faqPage.7' | translate }}
       </p>
 
       <div class="faq-search-row">
@@ -22,8 +21,8 @@
           <tui-icon icon="@tui.search" />
           <input
             type="search"
-            aria-label="Поиск по FAQ"
-            placeholder="Найти ответ: OBS, Steam, рулетка, донаты…"
+            aria-label="{{ 'attrs.90' | translate }}"
+            placeholder="{{ 'attrs.171' | translate }}"
             #searchInput
             [value]="query()"
             (input)="query.set($any($event.target).value)"
@@ -32,12 +31,12 @@
           </tui-textfield>
           <button type="button" appearance="secondary" tuiButton (click)="startVoice($event)">
             <tui-icon icon="@tui.mic" />
-            Голосом
+            {{ 'faq.voice' | translate }}
           </button>
         </div>
         <span
           class="jk-caption"
-        >Ctrl+F / Alt+K — поиск · «Голосом» — спросите: «Как установить desktop?»</span>
+        >{{ 'faqPage.1' | translate }}</span>
         @if (voiceError()) {
           <span class="error-text">{{ voiceError() }}</span>
         }
@@ -52,11 +51,11 @@
             (click)="setCategory('all')"
           >
             <tui-icon icon="@tui.layers" />
-            <span>Все разделы</span>
+            <span>{{ 'faqPage.3' | translate }}</span>
             <b>{{ items.length }}</b>
           </button>
 
-          @for (item of categories; track item.id) {
+          @for (item of categories(); track item.id) {
             <button
               class="faq-category"
               type="button"
@@ -75,7 +74,7 @@
             <span class="jk-caption">Найдено: {{ filtered().length }}</span>
             @if (query() || category() !== 'all') {
               <button class="faq-reset" type="button" (click)="query.set(''); category.set('all')">
-                Сбросить
+                {{ 'faq.reset' | translate }}
               </button>
             }
           </div>
@@ -100,7 +99,7 @@
                 }
                 @if (item.image; as image) {
                   <figure class="faq-image">
-                    <img [src]="image.src" [alt]="image.alt" loading="lazy" />
+                    <img [src]="image.src" alt="{{ image.alt }}" loading="lazy" />
                     <figcaption>{{ image.caption }}</figcaption>
                   </figure>
                 }
@@ -109,15 +108,15 @@
           } @empty {
           <div class="jk-empty faq-empty">
             <tui-icon icon="@tui.search-x" />
-            <span class="jk-h4">Ничего не найдено</span>
-            <span class="jk-caption">Попробуйте другой запрос или выберите раздел.</span>
+            <span class="jk-h4">{{ 'search.noResults' | translate }}</span>
+            <span class="jk-caption">{{ 'faqPage.6' | translate }}</span>
             <button
               type="button"
               (click)="query.set(''); category.set('all')"
               appearance="flat"
               tuiButton
             >
-              Сбросить поиск
+              {{ 'faqPage.10' | translate }}
             </button>
           </div>
         }
@@ -125,8 +124,8 @@
     </div>
 
     <footer class="faq-footer jk-caption">
-      Не нашли ответ? <a routerLink="/suggest-game" tuiLink>Предложите игру</a> или напишите в чат
-      стримера. · <a routerLink="/terms" tuiLink>Пользовательское соглашение</a>
+      {{ 'faqPage.4' | translate }} <a routerLink="/suggest-game" tuiLink>{{ 'faqPage.8' | translate }}</a> или напишите в чат
+      стримера. · <a routerLink="/terms" tuiLink>{{ 'faqPage.5' | translate }}</a>
     </footer>
   </div>
 </div>

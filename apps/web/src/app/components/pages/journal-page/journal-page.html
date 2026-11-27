@@ -78,7 +78,7 @@
         <span class="journal-time">{{ report.session.startedAt.slice(0, 10) }}</span>
         <span class="journal-kind">Отчёт</span>
         <span class="journal-text">Пик {{ report.session.peakViewers }} · сообщений {{ report.session.messages }}</span>
-        <button type="button" appearance="flat" size="xs" tuiButton (click)="downloadSaved(report)">Скачать</button>
+        <button type="button" appearance="flat" size="xs" tuiButton (click)="downloadSaved(report)">{{ 'common.download' | translate }}</button>
         <button type="button" appearance="flat" size="xs" tuiButton (click)="reportService.remove(report.id)">×</button>
       </div>
     } @empty {

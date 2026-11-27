@@ -3,21 +3,21 @@
     <header class="public-nav">
       <a class="public-logo" routerLink="/"><app-logo /></a>
       <nav class="public-links">
-        <a routerLink="/faq" tuiLink>FAQ</a>
-        <a routerLink="/" tuiLink>На главную</a>
+        <a routerLink="/faq" tuiLink>{{ 'common.faq' | translate }}</a>
+        <a routerLink="/" tuiLink>{{ 'siteBuilder.home' | translate }}</a>
       </nav>
     </header>
     <section class="changelog-hero">
-      <span class="eyebrow">История версий</span>
-      <h1 class="jk-display">Что нового</h1>
-      <p class="jk-body-sm jk-muted">Все изменения StreamHata по версиям.</p>
+      <span class="eyebrow">{{ 'changelog.2' | translate }}</span>
+      <h1 class="jk-display">{{ 'nav.whatsNew' | translate }}</h1>
+      <p class="jk-body-sm jk-muted">{{ 'changelog.1' | translate }}</p>
     </section>
     @for (item of versions(); track item.version) {
       <section class="jk-card changelog-card">
         <header>
           <strong>Версия {{ item.version }}</strong>
           <span class="jk-caption">{{ item.date }}</span>
-          <a href="https://github.com/p7x-dev/rgg-inventory-2/commits/main" target="_blank" rel="noopener" tuiLink>Коммиты</a>
+          <a href="https://github.com/p7x-dev/rgg-inventory-2/commits/main" target="_blank" rel="noopener" tuiLink>{{ 'common.commits' | translate }}</a>
         </header>
         @for (section of item.sections; track section.title) {
           <h3>{{ section.title }}</h3>
@@ -34,7 +34,7 @@
         }
       </section>
     } @empty {
-    <div class="jk-card jk-empty"><tui-icon icon="@tui.book-open" /><span>Патчноут пока пуст</span></div>
+    <div class="jk-card jk-empty"><tui-icon icon="@tui.book-open" /><span>{{ 'changelog.3' | translate }}</span></div>
   }
 </div>
 </div>

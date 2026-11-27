@@ -1,13 +1,13 @@
 <div class="jk-page">
   <header class="jk-page-header">
     <div class="jk-page-header-text">
-      <h1 class="jk-h1">Баллы и вовлечение</h1>
-      <p class="jk-caption">Лояльность, магазин, чат-игры, цитаты и channel points.</p>
+      <h1 class="jk-h1">{{ 'pointsPage.5' | translate }}</h1>
+      <p class="jk-caption">{{ 'pointsPage.12' | translate }}</p>
     </div>
 
     <div class="jk-page-actions">
       <button appearance="jkit-tint" tuiButton type="button" (click)="saveRates()">
-        {{ saved() ? 'Сохранено' : 'Сохранить ставки' }}
+        {{ saved() ? ('points.saved' | translate) : ('points.saveRates' | translate) }}
       </button>
     </div>
   </header>
@@ -19,7 +19,7 @@
       [class.jk-chip-active]="tab() === 'board'"
       (click)="tab.set('board')"
     >
-      Лидерборд
+      {{ 'points.leaderboard' | translate }}
     </button>
     <button
       class="jk-chip"
@@ -27,7 +27,7 @@
       [class.jk-chip-active]="tab() === 'shop'"
       (click)="tab.set('shop')"
     >
-      Магазин
+      {{ 'points.shop' | translate }}
     </button>
     <button
       class="jk-chip"
@@ -35,7 +35,7 @@
       [class.jk-chip-active]="tab() === 'games'"
       (click)="tab.set('games')"
     >
-      Игры
+      {{ 'search.games' | translate }}
     </button>
     <button
       class="jk-chip"
@@ -43,7 +43,7 @@
       [class.jk-chip-active]="tab() === 'quotes'"
       (click)="tab.set('quotes')"
     >
-      Цитаты
+      {{ 'widgets.quotes' | translate }}
     </button>
     <button
       class="jk-chip"
@@ -51,7 +51,7 @@
       [class.jk-chip-active]="tab() === 'redemptions'"
       (click)="tab.set('redemptions')"
     >
-      Channel Points
+      {{ 'common.channelPoints' | translate }}
     </button>
   </div>
 
@@ -60,12 +60,12 @@
     <div class="points-grid">
       <section class="main-col">
         <div class="board-head">
-          <h2 class="jk-h4">Топ зрителей</h2>
+          <h2 class="jk-h4">{{ 'pointsPage.32' | translate }}</h2>
           <tui-textfield class="board-search">
             <tui-icon icon="@tui.search" />
             <input
-              aria-label="Поиск зрителя"
-              placeholder="Поиск..."
+              aria-label="{{ 'attrs.89' | translate }}"
+              [placeholder]="'points.search' | translate"
               type="search"
               [value]="search()"
               (input)="search.set(value($event))"
@@ -80,10 +80,10 @@
                 <thead tuiThead>
                   <tr>
                     <th tuiTh class="col-index">#</th>
-                    <th tuiTh>Зритель</th>
-                    <th tuiTh>Баланс</th>
-                    <th tuiTh>Заработано</th>
-                    <th tuiTh>Потрачено</th>
+                    <th tuiTh>{{ 'wheel.lot.viewer' | translate }}</th>
+                    <th tuiTh>{{ 'points.balance' | translate }}</th>
+                    <th tuiTh>{{ 'points.earned' | translate }}</th>
+                    <th tuiTh>{{ 'points.spent' | translate }}</th>
                   </tr>
                 </thead>
 
@@ -109,18 +109,18 @@
           } @else {
             <div class="jk-card jk-empty">
               <span class="jk-empty-icon"><tui-icon icon="@tui.coins" /></span>
-              <span class="jk-h4">Кошельков пока нет</span>
-              <span class="jk-body-sm jk-muted">Баллы начнут капать, как только чат оживёт.</span>
+              <span class="jk-h4">{{ 'pointsPage.11' | translate }}</span>
+              <span class="jk-body-sm jk-muted">{{ 'pointsPage.6' | translate }}</span>
             </div>
           }
         </section>
 
         <aside class="jk-card side-col settings-card" [class.settings-collapsed]="!settingsOpen()">
           <div class="side-head">
-            <h2 class="jk-h4">Начисление</h2>
+            <h2 class="jk-h4">{{ 'points.accrual' | translate }}</h2>
             <div class="side-head-actions">
               <input
-                aria-label="Включить баллы"
+                aria-label="{{ 'attrs.14' | translate }}"
                 type="checkbox"
                 [checked]="state().settings.enabled"
                 (change)="togglePoints($event)"
@@ -130,7 +130,7 @@
                 appearance="flat"
                 size="s"
                 type="button"
-                [attr.aria-label]="settingsOpen() ? 'Свернуть настройки' : 'Развернуть настройки'"
+                [attr.aria-label]="settingsOpen() ? ('points.collapseSettings' | translate) : ('points.expandSettings' | translate)"
                 [iconStart]="settingsOpen() ? '@tui.chevron-up' : '@tui.chevron-down'"
                 (click)="settingsOpen.set(!settingsOpen())"
                 tuiIconButton
@@ -141,13 +141,13 @@
             <div class="settings-body">
               @for (
               rate of [
-              { field: 'pointsPerMessage', label: 'Баллов за сообщение' },
-              { field: 'messageCooldownSeconds', label: 'Кулдаун сообщений, сек' },
-              { field: 'pointsPerMinute', label: 'Баллов за минуту просмотра' },
-              { field: 'streakBonusPerLevel', label: 'Бонус за уровень стрика' },
-              { field: 'subscribeBonus', label: 'Бонус за подписку' },
-              { field: 'giftBonus', label: 'Бонус за подарочную подписку' },
-              { field: 'cheerBonusPerBit', label: 'Баллов за 1 битс' },
+              { field: 'pointsPerMessage', label: ('points.perMessage' | translate) },
+              { field: 'messageCooldownSeconds', label: ('points.messageCooldown' | translate) },
+              { field: 'pointsPerMinute', label: ('points.perMinute' | translate) },
+              { field: 'streakBonusPerLevel', label: ('points.streakBonus' | translate) },
+              { field: 'subscribeBonus', label: ('points.subscribeBonus' | translate) },
+              { field: 'giftBonus', label: ('points.giftBonus' | translate) },
+              { field: 'cheerBonusPerBit', label: ('points.bitsBonus' | translate) },
               ];
               track rate.field
               ) {
@@ -164,7 +164,7 @@
                 </div>
               }
 
-              <h2 class="jk-h4 side-subtitle">Последние транзакции</h2>
+              <h2 class="jk-h4 side-subtitle">{{ 'pointsPage.26' | translate }}</h2>
 
               @for (transaction of state().transactions.slice(0, 8); track transaction.id) {
                 <div class="tx-row">
@@ -185,17 +185,17 @@
       @case ('shop') {
       <div class="points-grid">
         <section class="main-col">
-          <h2 class="jk-h4">Награды</h2>
+          <h2 class="jk-h4">{{ 'commands.rewards' | translate }}</h2>
 
           @if (state().rewards.length) {
             <div class="table-wrap">
               <table tuiTable>
                 <thead tuiThead>
                   <tr>
-                    <th tuiTh>Название</th>
-                    <th tuiTh>Стоимость</th>
-                    <th tuiTh>Ответ</th>
-                    <th tuiTh class="col-actions"><span class="sr-only">Действия</span></th>
+                    <th tuiTh>{{ 'siteBuilder.name' | translate }}</th>
+                    <th tuiTh>{{ 'points.cost' | translate }}</th>
+                    <th tuiTh>{{ 'commands.tableResponse' | translate }}</th>
+                    <th tuiTh class="col-actions"><span class="sr-only">{{ 'commands.actions' | translate }}</span></th>
                   </tr>
                 </thead>
 
@@ -209,7 +209,7 @@
                         <button
                           size="s"
                           type="button"
-                          aria-label="Редактировать"
+                          [attr.aria-label]="'points.edit' | translate"
                           (click)="editReward(reward)"
                           appearance="flat"
                           iconStart="@tui.pencil"
@@ -219,7 +219,7 @@
                           class="danger-action"
                           size="s"
                           type="button"
-                          aria-label="Удалить"
+                          [attr.aria-label]="'points.delete' | translate"
                           (click)="removeReward(reward.id)"
                           appearance="flat"
                           iconStart="@tui.trash-2"
@@ -234,23 +234,23 @@
           } @else {
             <div class="jk-card jk-empty">
               <span class="jk-empty-icon"><tui-icon icon="@tui.gift" /></span>
-              <span class="jk-h4">Магазин пуст</span>
+              <span class="jk-h4">{{ 'pointsPage.13' | translate }}</span>
               <span
                 class="jk-body-sm jk-muted"
-              >Добавьте первую награду — чат купит её через !redeem.</span
+              >{{ 'pointsPage.8' | translate }}</span
             >
           </div>
         }
       </section>
 
       <aside class="jk-card side-col">
-        <h2 class="jk-h4">{{ editingReward() ? 'Редактирование' : 'Новая награда' }}</h2>
+        <h2 class="jk-h4">{{ editingReward() ? ('points.editing' | translate) : ('points.newReward' | translate) }}</h2>
 
-        <span class="jk-label">Название</span>
+        <span class="jk-label">{{ 'siteBuilder.name' | translate }}</span>
         <tui-textfield>
           <input
-            aria-label="Название награды"
-            placeholder="Сменить игру"
+            aria-label="{{ 'attrs.68' | translate }}"
+            placeholder="{{ 'attrs.187' | translate }}"
             type="text"
             [value]="rewardName()"
             (input)="rewardName.set(value($event))"
@@ -258,31 +258,31 @@
             />
           </tui-textfield>
 
-          <span class="jk-label">Стоимость</span>
+          <span class="jk-label">{{ 'points.cost' | translate }}</span>
           <tui-textfield>
             <input type="number" tuiInput
-              aria-label="Стоимость" min="1"
+              aria-label="{{ 'attrs.109' | translate }}" min="1"
 
               [value]="rewardCost()"
               (input)="rewardCost.set(number($event))"
               />
             </tui-textfield>
 
-            <span class="jk-label">Ответ в чат</span>
+            <span class="jk-label">{{ 'pointsPage.22' | translate }}</span>
             <tui-textfield>
               <textarea
-                aria-label="Вопросы викторины"
+                aria-label="{{ 'attrs.25' | translate }}"
                 rows="4"
                 [value]="questionsDraft()"
                 (input)="triviaQuestions.set(value($event))"
                 tuiTextarea
               ></textarea>
             </tui-textfield>
-            <span class="jk-caption">Переменные: $(user), $(channel)</span>
+            <span class="jk-caption">{{ 'pointsPage.24' | translate }}</span>
 
             <div class="editor-actions">
               <button appearance="primary" tuiButton type="button" (click)="saveReward()">
-                {{ editingReward() ? 'Сохранить' : 'Создать' }}
+                {{ editingReward() ? ('common.save' | translate) : ('points.create' | translate) }}
               </button>
               @if (editingReward()) {
                 <button
@@ -291,7 +291,7 @@
                   appearance="flat"
                   tuiButton
                 >
-                  Отмена
+                  {{ 'commands.variableCancel' | translate }}
                 </button>
               }
             </div>
@@ -303,16 +303,16 @@
       @if (games(); as settings) {
         <div class="points-grid">
           <section class="main-col">
-            <h2 class="jk-h4">Игры чата</h2>
+            <h2 class="jk-h4">{{ 'pointsPage.9' | translate }}</h2>
 
             <div class="jk-card game-card">
               <div class="game-row">
                 <div class="cfg-text">
-                  <span class="cfg-label">Слоты</span>
+                  <span class="cfg-label">{{ 'points.slots' | translate }}</span>
                   <span class="jk-caption">!slots &lt;ставка&gt; · три в ряд ×10, пара ×2</span>
                 </div>
                 <input
-                  aria-label="Слоты"
+                  aria-label="{{ 'attrs.103' | translate }}"
                   type="checkbox"
                   [checked]="settings.slotsEnabled"
                   (change)="toggleGame('slotsEnabled', $event)"
@@ -322,7 +322,7 @@
 
                 <div class="game-row">
                   <div class="cfg-text">
-                    <span class="cfg-label">Колесо</span>
+                    <span class="cfg-label">{{ 'commands.actionWheel' | translate }}</span>
                     <span class="jk-caption">!wheel &lt;ставка&gt; · от ×0 до ×5</span>
                   </div>
                   <input
@@ -336,10 +336,10 @@
 
                   <div class="game-row">
                     <div class="cfg-text">
-                      <span class="cfg-label">Режим колеса</span>
+                      <span class="cfg-label">{{ 'pointsPage.30' | translate }}</span>
                       <span
                         class="jk-caption"
-                      >Обычное — приз за спин; на выбывание — раунд по ставкам</span
+                      >{{ 'pointsPage.21' | translate }}</span
                     >
                   </div>
                   <tui-textfield tuiChevron>
@@ -360,12 +360,12 @@
 
                   <div class="game-row">
                     <div class="cfg-text">
-                      <span class="cfg-label">Раунд колеса, сек</span>
-                      <span class="jk-caption">Сколько ждать ставок и участников</span>
+                      <span class="cfg-label">{{ 'pointsPage.29' | translate }}</span>
+                      <span class="jk-caption">{{ 'pointsPage.31' | translate }}</span>
                     </div>
                     <tui-textfield class="cfg-control">
                       <input type="number" tuiInput
-                        aria-label="Длительность раунда колеса" min="10"
+                        aria-label="{{ 'attrs.34' | translate }}" min="10"
 
                         [value]="wheelRoundSeconds()"
                         (input)="wheelRoundSeconds.set(number($event))"
@@ -373,10 +373,10 @@
                         </div>
 
                         <div class="game-row cfg-row-column">
-                        <span class="cfg-label">Колесо на выбывание: запуск</span>
+                        <span class="cfg-label">{{ 'pointsPage.10' | translate }}</span>
                         <tui-textfield>
                         <input
-                          aria-label="Название игры для колеса"
+                          aria-label="{{ 'attrs.66' | translate }}"
                           placeholder="TBoI"
                           [value]="wheelTitle()"
                           (input)="wheelTitle.set(value($event))"
@@ -384,7 +384,7 @@
                           /></tui-textfield>
                           <tui-textfield>
                           <input type="number" tuiInput
-                            aria-label="Ставка колеса" min="1"
+                            aria-label="{{ 'attrs.107' | translate }}" min="1"
 
                             [value]="wheelBet()"
                             (input)="wheelBet.set(number($event))"
@@ -395,7 +395,7 @@
                             type="button"
                             (click)="startWheel()"
                             tuiButton
-                            >Запустить</button>
+                            >{{ 'widgets.launch' | translate }}</button>
                             <button
                               size="s"
                               type="button"
@@ -403,20 +403,20 @@
                               appearance="secondary"
                               tuiButton
                             >
-                              Крутить
+                              {{ 'points.spin' | translate }}
                             </button>
                           </div>
                         </div>
 
                         <div class="game-row">
                           <div class="cfg-text">
-                            <span class="cfg-label">Викторина</span>
+                            <span class="cfg-label">{{ 'points.quiz' | translate }}</span>
                           <span
                             class="jk-caption"
-                            >!trivia · первый правильный ответ забирает баллы</span>
+                            >{{ 'pointsPage.2' | translate }}</span>
                           </div>
                           <input
-                            aria-label="Викторина"
+                            aria-label="{{ 'attrs.12' | translate }}"
                             type="checkbox"
                             [checked]="settings.triviaEnabled"
                             (change)="toggleGame('triviaEnabled', $event)"
@@ -427,42 +427,42 @@
                       </section>
 
                       <aside class="jk-card side-col">
-                        <h2 class="jk-h4">Параметры</h2>
+                        <h2 class="jk-h4">{{ 'points.parameters' | translate }}</h2>
 
-                        <span class="jk-label">Мин. ставка</span>
+                        <span class="jk-label">{{ 'pointsPage.15' | translate }}</span>
                         <tui-textfield>
                           <input type="number" tuiInput
-                            aria-label="Минимальная ставка" min="1"
+                            aria-label="{{ 'attrs.60' | translate }}" min="1"
 
                             [value]="gameMinBet() || settings.minBet"
                             (input)="gameMinBet.set(number($event))"
                             />
                           </tui-textfield>
 
-                          <span class="jk-label">Макс. ставка</span>
+                          <span class="jk-label">{{ 'pointsPage.14' | translate }}</span>
                           <tui-textfield>
                             <input type="number" tuiInput
-                              aria-label="Максимальная ставка" min="1"
+                              aria-label="{{ 'attrs.57' | translate }}" min="1"
 
                               [value]="gameMaxBet() || settings.maxBet"
                               (input)="gameMaxBet.set(number($event))"
                               />
                             </tui-textfield>
 
-                            <span class="jk-label">Баллов за ответ в викторине</span>
+                            <span class="jk-label">{{ 'pointsPage.4' | translate }}</span>
                             <tui-textfield>
                               <input type="number" tuiInput
-                                aria-label="Баллы за викторину" min="1"
+                                aria-label="{{ 'attrs.7' | translate }}" min="1"
 
                                 [value]="triviaPoints() || settings.triviaPoints"
                                 (input)="triviaPoints.set(number($event))"
                                 />
                               </tui-textfield>
 
-                              <span class="jk-label">Вопросы (формат: вопрос | ответ)</span>
+                              <span class="jk-label">{{ 'pointsPage.7' | translate }}</span>
                               <tui-textfield>
                               <textarea
-                                aria-label="Вопросы викторины"
+                                aria-label="{{ 'attrs.25' | translate }}"
                                 rows="4"
                                 [value]="questionsDraft()"
                                 (input)="triviaQuestions.set(value($event))"
@@ -477,7 +477,7 @@
                                   appearance="primary"
                                   tuiButton
                                 >
-                                  Сохранить
+                                  {{ 'commands.triggerSave' | translate }}
                                 </button>
                               </div>
                             </aside>
@@ -488,7 +488,7 @@
                       @case ('quotes') {
                       <div class="points-grid">
                         <section class="main-col">
-                          <h2 class="jk-h4">Цитаты</h2>
+                          <h2 class="jk-h4">{{ 'widgets.quotes' | translate }}</h2>
 
                           @if (quotes().quotes.length) {
                             <div class="quote-list">
@@ -504,7 +504,7 @@
                                 <button
                                   size="s"
                                   type="button"
-                                  [attr.aria-label]="'Голосовать за цитату #' + quote.number"
+                                  [attr.aria-label]="i18n.t('points.voteQuote', { number: quote.number })"
                                   (click)="voteQuote(quote.id)"
                                   appearance="flat"
                                   iconStart="@tui.heart"
@@ -515,7 +515,7 @@
                                   class="danger-action"
                                   size="s"
                                   type="button"
-                                  aria-label="Удалить цитату"
+                                  aria-label="{{ 'attrs.126' | translate }}"
                                   (click)="removeQuote(quote.id)"
                                   appearance="flat"
                                   iconStart="@tui.trash-2"
@@ -527,22 +527,22 @@
                           } @else {
                             <div class="jk-card jk-empty">
                               <span class="jk-empty-icon"><tui-icon icon="@tui.message-square" /></span>
-                              <span class="jk-h4">Цитат нет</span>
+                              <span class="jk-h4">{{ 'pointsPage.33' | translate }}</span>
                             <span
                               class="jk-body-sm jk-muted"
-                              >Чат добавляет их командой !quote add, вы — формой справа.</span
+                              >{{ 'pointsPage.34' | translate }}</span
                             >
                           </div>
                         }
                       </section>
 
                       <aside class="jk-card side-col">
-                        <h2 class="jk-h4">Новая цитата</h2>
+                        <h2 class="jk-h4">{{ 'pointsPage.20' | translate }}</h2>
 
-                        <span class="jk-label">Текст</span>
+                        <span class="jk-label">{{ 'points.text' | translate }}</span>
                         <tui-textfield>
                         <textarea
-                          aria-label="Текст цитаты"
+                          aria-label="{{ 'attrs.115' | translate }}"
                           rows="3"
                           [value]="quoteText()"
                           (input)="quoteText.set(value($event))"
@@ -550,11 +550,11 @@
                           ></textarea>
                         </tui-textfield>
 
-                        <span class="jk-label">Автор</span>
+                        <span class="jk-label">{{ 'blog.by' | translate }}</span>
                         <tui-textfield>
                           <input
-                            aria-label="Автор цитаты"
-                            placeholder="Название награды"
+                            aria-label="{{ 'attrs.3' | translate }}"
+                            placeholder="{{ 'attrs.68' | translate }}"
                             type="text"
                             [value]="quoteAuthor()"
                             (input)="quoteAuthor.set(value($event))"
@@ -564,7 +564,7 @@
 
                           <div class="editor-actions">
                             <button type="button" (click)="addQuote()" appearance="primary" tuiButton>
-                              Добавить
+                              {{ 'commands.add' | translate }}
                             </button>
                           </div>
                         </aside>
@@ -574,17 +574,17 @@
                     @case ('redemptions') {
                     <div class="points-grid">
                       <section class="main-col">
-                        <h2 class="jk-h4">Привязки наград</h2>
+                        <h2 class="jk-h4">{{ 'pointsPage.27' | translate }}</h2>
 
                         @if (redemptions().mappings.length) {
                           <div class="table-wrap">
                             <table tuiTable>
                               <thead tuiThead>
                                 <tr>
-                                  <th tuiTh>Награда Twitch</th>
-                                  <th tuiTh>Действие</th>
-                                  <th tuiTh>Параметр</th>
-                                  <th tuiTh class="col-actions"><span class="sr-only">Действия</span></th>
+                                  <th tuiTh>{{ 'pointsPage.16' | translate }}</th>
+                                  <th tuiTh>{{ 'commands.action' | translate }}</th>
+                                  <th tuiTh>{{ 'points.parameter' | translate }}</th>
+                                  <th tuiTh class="col-actions"><span class="sr-only">{{ 'commands.actions' | translate }}</span></th>
                                 </tr>
                               </thead>
 
@@ -614,15 +614,14 @@
                         } @else {
                           <div class="jk-card jk-empty">
                             <span class="jk-empty-icon"><tui-icon icon="@tui.gift" /></span>
-                            <span class="jk-h4">Привязок нет</span>
+                            <span class="jk-h4">{{ 'pointsPage.28' | translate }}</span>
                             <span class="jk-body-sm jk-muted">
-                              Назовите награду в Twitch так же, как здесь, и выкуп будет выполняться
-                              автоматически.
+                              {{ 'pointsPage.18' | translate }}
                             </span>
                           </div>
                         }
 
-                        <h2 class="jk-h4">Последние выкупы</h2>
+                        <h2 class="jk-h4">{{ 'pointsPage.25' | translate }}</h2>
 
                         @for (record of redemptions().recent.slice(0, 8); track record.id) {
                           <div class="redemption-row">
@@ -642,13 +641,13 @@
                     </section>
 
                     <aside class="jk-card side-col">
-                      <h2 class="jk-h4">Новая привязка</h2>
+                      <h2 class="jk-h4">{{ 'pointsPage.19' | translate }}</h2>
 
-                      <span class="jk-label">Название награды в Twitch</span>
+                      <span class="jk-label">{{ 'pointsPage.17' | translate }}</span>
                       <tui-textfield>
                         <input
-                          aria-label="Название награды"
-                          placeholder="Спрятаться за бочкой"
+                          aria-label="{{ 'attrs.68' | translate }}"
+                          placeholder="{{ 'attrs.191' | translate }}"
                           type="text"
                           [value]="mappingTitle()"
                           (input)="mappingTitle.set(value($event))"
@@ -656,7 +655,7 @@
                           />
                         </tui-textfield>
 
-                        <span class="jk-label">Действие</span>
+                        <span class="jk-label">{{ 'commands.action' | translate }}</span>
                         <tui-textfield tuiChevron>
                           <input
                             aria-label="Действие"
@@ -672,11 +671,11 @@
                             ></tui-data-list-wrapper>
                           </tui-textfield>
 
-                          <span class="jk-label">Параметр (текст / баллы / секунды)</span>
+                          <span class="jk-label">{{ 'pointsPage.23' | translate }}</span>
                           <tui-textfield>
                             <input
-                              aria-label="Параметр"
-                              placeholder="$(user) выкупил награду!"
+                              aria-label="{{ 'attrs.83' | translate }}"
+                              placeholder="{{ 'attrs.141' | translate }}"
                               type="text"
                               [value]="mappingPayload()"
                               (input)="mappingPayload.set(value($event))"
@@ -691,7 +690,7 @@
                                 appearance="primary"
                                 tuiButton
                               >
-                                Создать
+                                {{ 'commands.rewardCreate' | translate }}
                               </button>
                             </div>
                           </aside>

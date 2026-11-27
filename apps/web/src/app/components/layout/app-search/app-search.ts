@@ -2,6 +2,7 @@ import type { Subscription } from 'rxjs';
 import { Component, computed, DestroyRef, effect, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { VoiceSearchService } from '@api/voice-search.service';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiAutoFocus } from '@taiga-ui/cdk';
 import { TuiButton, TuiIcon, TuiInput, TuiTextfield } from '@taiga-ui/core';
 import { timer } from 'rxjs';
@@ -22,7 +23,7 @@ export interface SearchItem {
 const GROUP_ORDER: SearchGroup[] = ['games', 'faq', 'pages', 'settings', 'widgets'];
 
 @Component({
-	imports: [TuiAutoFocus, TuiButton, TuiIcon, TuiInput, TuiTextfield],
+	imports: [TranslatePipe, TuiAutoFocus, TuiButton, TuiIcon, TuiInput, TuiTextfield],
 	selector: 'app-search',
 	styleUrl: './app-search.scss',
 	templateUrl: './app-search.html',

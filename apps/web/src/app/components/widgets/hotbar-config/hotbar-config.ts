@@ -10,6 +10,7 @@ import {
 	removeSlot,
 	reorderSlots,
 } from '@api/platform-catalog.service';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton, TuiDropdown, TuiIcon, TuiInput, TuiSelectLike, TuiSlider, TuiTextfield } from '@taiga-ui/core';
 import { TuiChevron, TuiDataListWrapper, TuiSegmented, TuiSwitch } from '@taiga-ui/kit';
 import { HotbarPreview } from '../hotbar-preview/hotbar-preview';
@@ -30,6 +31,7 @@ import { HotbarPreview } from '../hotbar-preview/hotbar-preview';
 		TuiSwitch,
 		TuiTextfield,
 		HotbarPreview,
+		TranslatePipe,
 	],
 	selector: 'app-hotbar-config',
 	styleUrl: './hotbar-config.scss',

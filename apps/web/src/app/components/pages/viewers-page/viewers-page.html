@@ -9,7 +9,7 @@
       <tui-textfield>
         <tui-icon icon="@tui.search" />
         <input
-          aria-label="Поиск зрителя"
+          aria-label="{{ 'attrs.89' | translate }}"
           type="search"
           [placeholder]="i18n.t('viewers.search')"
           [formControl]="searchControl"
@@ -23,13 +23,13 @@
         <span class="cfg-label">{{ i18n.t('viewers.owners') }}</span>
         <span
           class="jk-caption"
-        >Смена ника Twitch не снимает доступ — просто добавь новый логин.</span>
+        >{{ 'viewersPage.4' | translate }}</span>
       </div>
 
       <div class="access-row">
         <tui-textfield>
           <input
-            aria-label="Логин владельца"
+            aria-label="{{ 'attrs.56' | translate }}"
             placeholder="grep_ban"
             [value]="ownerDraft()"
             (input)="ownerDraft.set($any($event.target).value)"
@@ -37,7 +37,7 @@
             />
           </tui-textfield>
           <button appearance="primary" tuiButton type="button" (click)="addOwner()">
-            Добавить владельца
+            {{ 'viewersPage.1' | translate }}
           </button>
         </div>
 
@@ -49,7 +49,7 @@
                 <button
                   size="xs"
                   type="button"
-                  aria-label="Убрать владельца"
+                  aria-label="{{ 'attrs.118' | translate }}"
                   (click)="removeOwner(owner)"
                   appearance="flat"
                   iconStart="@tui.x"
@@ -104,7 +104,7 @@
                   <td tuiTd class="role-cell">
                     <tui-textfield class="role-select" tuiChevron>
                       <input
-                        aria-label="Роль зрителя"
+                        aria-label="{{ 'attrs.97' | translate }}"
                         [readonly]="true"
                         [value]="roleLabel(row.login)"
                         tuiInput
@@ -131,10 +131,10 @@
         } @else {
           <div class="jk-card jk-empty">
             <span class="jk-empty-icon"><tui-icon icon="@tui.users" /></span>
-            <span class="jk-h4">Пока нет данных</span>
+            <span class="jk-h4">{{ 'viewersPage.3' | translate }}</span>
             <span
               class="jk-body-sm jk-muted"
-            >Зрители появятся после подключения Twitch и активности в чате.</span>
+            >{{ 'viewersPage.2' | translate }}</span>
           </div>
         }
       </div>

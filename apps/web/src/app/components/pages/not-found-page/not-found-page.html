@@ -4,13 +4,13 @@
   </a>
 
   <span class="nf-code">404</span>
-  <h1 class="jk-h2">Страница ушла в оффлайн</h1>
+  <h1 class="jk-h2">{{ 'notFound.1' | translate }}</h1>
   <p class="jk-body-sm jk-muted nf-sub">
-    Такой страницы нет или она переехала. Вернитесь на главную или откройте панель.
+    {{ 'notFound.2' | translate }}
   </p>
 
   <div class="nf-actions">
-    <a appearance="primary" size="l" tuiButton routerLink="/">На главную</a>
-    <a appearance="jkit-tint" size="l" tuiButton routerLink="/app/dashboard">Открыть панель</a>
+    <a appearance="primary" size="l" tuiButton routerLink="/">{{ 'siteBuilder.home' | translate }}</a>
+    <a appearance="jkit-tint" size="l" tuiButton routerLink="/app/dashboard">{{ 'notFound.openDashboard' | translate }}</a>
   </div>
 </div>

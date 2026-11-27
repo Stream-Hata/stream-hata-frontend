@@ -10,6 +10,7 @@ export interface NavItem {
 export const MAIN_NAV: NavItem[] = [
 	{ labelKey: 'nav.dashboard', link: '/app/dashboard', icon: '@tui.layout-dashboard' },
 	{ labelKey: 'nav.events', link: '/app/events', icon: '@tui.calendar-days' },
+	{ labelKey: 'nav.site', link: '/app/site', icon: '@tui.layout-template' },
 	{ labelKey: 'nav.games', link: '/app/games', icon: '@tui.gamepad-2' },
 	{ labelKey: 'nav.plugins', link: '/app/plugins', icon: '@tui.package' },
 	{ labelKey: 'nav.chat', link: '/app/chat', icon: '@tui.message-circle' },
@@ -40,6 +41,7 @@ export const MAIN_NAV: NavItem[] = [
 const TITLES: Record<string, string> = {
 	'dashboard': 'Дашборд',
 	'events': 'События',
+	'site': 'Сайт стримера',
 	'chat': 'Чат',
 	'messages': 'Сообщения',
 	'chat-jury': 'Чат-жюри',

@@ -1,3 +1,4 @@
+import type { TranslationKey } from '@api/i18n.service';
 import type { ChatCommand, CommandVariable, Trigger } from '@shared/types/automation';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -5,8 +6,10 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AppSettingsService } from '@api/app-settings.service';
 import { CommandsService } from '@api/commands.service';
+import { I18nService } from '@api/i18n.service';
 import { TriggersService } from '@api/ops.services';
 import { FileNamePipe } from '@shared/pipes/file-name.pipe';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton, TuiDropdown, TuiInput, TuiSelectLike, TuiTextfield } from '@taiga-ui/core';
 import {
 	TuiChevron,
@@ -407,32 +410,43 @@ const VARIABLE_ACTION_LABELS = [
 		TuiSwitch,
 		TuiTextarea,
 		TuiTextfield,
+		TranslatePipe,
 	],
 	selector: 'app-automation-editor-page',
 	templateUrl: './automation-editor-page.html',
 	styleUrl: './automation-editor-page.scss',
 })
 export default class AutomationEditorPage {
+	readonly i18n = inject(I18nService);
 	private readonly commands = inject(CommandsService);
 	private readonly triggers = inject(TriggersService);
 	readonly accent = inject(AppSettingsService).accent;
 	private readonly router = inject(Router);
 	private readonly id = new URLSearchParams(location.search).get('id');
 
-	readonly types = TYPES;
+	readonly types = computed(() =>
+		TYPES.map((item) => ({ ...item, label: this.dynamicLabel(item.label) })),
+	);
+
 	readonly type = signal<EditorType>(
 		(new URLSearchParams(location.search).get('type') as EditorType) || 'command',
 	);
 
 	readonly typeIndex = computed(() => TYPES.findIndex((item) => item.value === this.type()));
 	readonly actions = ACTIONS;
-	readonly actionLabels = ACTION_LABELS;
+	readonly actionLabels = computed(() => ACTION_LABELS.map((label) => this.dynamicLabel(label)));
 	readonly levels = LEVELS;
-	readonly levelLabels = LEVEL_LABELS;
+	readonly levelLabels = computed(() => LEVEL_LABELS.map((label) => this.dynamicLabel(label)));
 	readonly triggerActions = TRIGGER_ACTIONS;
-	readonly triggerActionLabels = TRIGGER_ACTIONS.map((item) => TRIGGER_LABELS[item] ?? item);
+	readonly triggerActionLabels = computed(() =>
+		TRIGGER_ACTIONS.map((item) => this.dynamicLabel(TRIGGER_LABELS[item] ?? item)),
+	);
+
 	readonly variableActionValues = VARIABLE_ACTIONS;
-	readonly variableActionLabels = VARIABLE_ACTION_LABELS;
+	readonly variableActionLabels = computed(() =>
+		VARIABLE_ACTION_LABELS.map((label) => this.dynamicLabel(label)),
+	);
+
 	readonly commandAction = signal('say');
 	readonly commandName = signal('');
 	readonly commandAliases = signal('');
@@ -440,14 +454,6 @@ export default class AutomationEditorPage {
 	readonly commandReply = signal('');
 	readonly commandLineBreaks = signal(false);
 	readonly commandSingleMessage = signal(false);
-	readonly commandReplyMultiline = computed(
-		() => !this.commandReply() || this.commandReply().includes('\n'),
-	);
-
-	readonly commandValueMultiline = computed(
-		() => !this.commandValue() || this.commandValue().includes('\n'),
-	);
-
 	readonly variableValueMultiline = computed(
 		() => !this.variableValue() || this.variableValue().includes('\n'),
 	);
@@ -578,7 +584,7 @@ export default class AutomationEditorPage {
 
 		if (this.type() === 'command') {
 			if (!this.commandName().trim()) {
-				this.error.set('Укажите имя команды');
+				this.error.set(this.dynamicLabel('Укажите имя команды'));
 				return;
 			}
 			await firstValueFrom(
@@ -613,14 +619,14 @@ export default class AutomationEditorPage {
 					.map((item) => item.trim())
 					.filter(Boolean),
 				enabled: this.triggerEnabled(),
-				description: TRIGGER_LABELS[this.triggerAction()] ?? this.triggerAction(),
+				description: this.dynamicLabel(TRIGGER_LABELS[this.triggerAction()] ?? this.triggerAction()),
 			});
 			await firstValueFrom(this.triggers.save(list));
 		}
 
 		if (this.type() === 'variable') {
 			if (!this.variableName().trim()) {
-				this.error.set('Укажите имя переменной');
+				this.error.set(this.dynamicLabel('Укажите имя переменной'));
 				return;
 			}
 			await firstValueFrom(
@@ -637,31 +643,35 @@ export default class AutomationEditorPage {
 		await this.router.navigateByUrl('/app/commands');
 	}
 
+	private dynamicLabel(label: string): string {
+		return this.i18n.t(`commands.dynamic.${label}` as TranslationKey);
+	}
+
 	private hintFor(action: string): string {
 		switch (action) {
 			case 'dice':
-				return 'Формат: d100, 2d6, 1d20. Аргумент из чата имеет приоритет.';
+				return this.i18n.t('automation.hint.dice');
 			case 'dice.name':
-				return 'Имя кубика берётся из сообщения (!dice d100), значение — запасной вариант.';
+				return this.i18n.t('automation.hint.diceName');
 			case 'dice.result':
-				return 'Значение задаёт конкретный кубик, например d100; иначе берётся из сообщения.';
+				return this.i18n.t('automation.hint.diceResult');
 			case 'random':
-				return 'Варианты через | (да|нет|может) или диапазон 1-100.';
+				return this.i18n.t('automation.hint.random');
 			case 'random.number':
-				return 'Диапазон от и до; результат — целое число.';
+				return this.i18n.t('automation.hint.randomNumber');
 			case 'coinflip':
-				return 'Пусто — случайно; heads/tails (орёл/решка) — принудительно нужная сторона.';
+				return this.i18n.t('automation.hint.coinflip');
 			case 'poll':
-				return 'Формат: вопрос | вариант 1 | вариант 2 | секунды.';
+				return this.i18n.t('automation.hint.poll');
 			case 'points.add':
 			case 'points.remove':
 			case 'points.set':
 			case 'commercial':
-				return 'Число: количество баллов или секунд.';
+				return this.i18n.t('automation.hint.points');
 			case 'ban':
-				return 'Формат: логин причина.';
+				return this.i18n.t('automation.hint.ban');
 			default:
-				return 'В ответе можно использовать выражения: {{ 1 + 2 * 3 }}, {{ user }}, {{ args }}, {{ upper(args) }}, {{ counter }}.';
+				return this.i18n.t('automation.hint.default');
 		}
 	}
 
@@ -713,7 +723,7 @@ export default class AutomationEditorPage {
 	}
 
 	setCommandAction(label: string): void {
-		const index = ACTION_LABELS.indexOf(label);
+		const index = this.actionLabels().indexOf(label);
 		if (index >= 0) {
 			this.commandAction.set(ACTIONS[index]);
 			this.syncCommandRange();
@@ -763,17 +773,17 @@ export default class AutomationEditorPage {
 	}
 
 	setCommandLevel(label: string): void {
-		const index = LEVEL_LABELS.indexOf(label);
+		const index = this.levelLabels().indexOf(label);
 		if (index >= 0) this.commandLevel.set(LEVELS[index]);
 	}
 
 	setTriggerAction(label: string): void {
-		const index = this.triggerActionLabels.indexOf(label);
+		const index = this.triggerActionLabels().indexOf(label);
 		if (index >= 0) this.triggerAction.set(TRIGGER_ACTIONS[index]);
 	}
 
 	setVariableAction(label: string): void {
-		const index = this.variableActionLabels.indexOf(label);
+		const index = this.variableActionLabels().indexOf(label);
 		if (index >= 0) {
 			this.variableAction.set(this.variableActionValues[index]);
 			this.syncVariableRange();

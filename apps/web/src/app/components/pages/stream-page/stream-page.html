@@ -1,8 +1,8 @@
 <div class="jk-page">
   <header class="jk-page-header">
     <div class="jk-page-header-text">
-      <h1 class="jk-h1">Стрим и OBS</h1>
-      <p class="jk-caption">Сцены, звук, выходы, инфо канала, шилд-мод и уведомления.</p>
+      <h1 class="jk-h1">{{ 'nav.stream' | translate }}</h1>
+      <p class="jk-caption">{{ 'streamPage.39' | translate }}</p>
     </div>
 
     <div class="jk-page-actions">
@@ -13,39 +13,39 @@
             (click)="output('stream', 'stop')"
             appearance="jkit-tint"
             tuiButton
-          >Остановить стрим</button>
+          >{{ 'streamPage.29' | translate }}</button>
         } @else {
           <button
             type="button"
             (click)="output('stream', 'start')"
             appearance="primary"
             tuiButton
-          >Начать стрим</button>
+          >{{ 'streamPage.28' | translate }}</button>
         }
-        <span appearance="positive" tuiBadge>OBS подключён</span>
+        <span appearance="positive" tuiBadge>{{ 'streamPage.9' | translate }}</span>
       } @else {
-        <span appearance="neutral" tuiBadge>OBS оффлайн</span>
+        <span appearance="neutral" tuiBadge>{{ 'streamPage.7' | translate }}</span>
       }
     </div>
   </header>
 
   @if (obsStatus()?.streaming && !twitchOnline()) {
     <div class="stream-alert" role="alert">
-      <strong>Стрим не обнаружен на Twitch.</strong>
-      <span>OBS передаёт поток, но Twitch не показывает эфир. Проверьте подключение и ключ стрима.</span>
+      <strong>{{ 'streamPage.38' | translate }}</strong>
+      <span>{{ 'streamPage.8' | translate }}</span>
     </div>
   }
 
   <section class="jk-card auto-scene-card">
     <div class="card-head">
       <div>
-        <h2 class="jk-h4">Авто-сцены OBS</h2>
-        <p class="jk-caption">Переключать сцену при смене категории Twitch. Работает только в desktop.</p>
+        <h2 class="jk-h4">{{ 'streamPage.11' | translate }}</h2>
+        <p class="jk-caption">{{ 'streamPage.30' | translate }}</p>
       </div>
       <input
         type="checkbox"
         tuiSwitch
-        aria-label="Включить авто-сцены"
+        aria-label="{{ 'attrs.13' | translate }}"
         [checked]="autoScene.enabled()"
         (change)="autoScene.toggle($any($event.target).checked)"
         />
@@ -55,7 +55,7 @@
           <tui-textfield>
             <input
               tuiInput
-              placeholder="Категория Twitch"
+              placeholder="{{ 'attrs.159' | translate }}"
               [value]="autoSceneGame()"
               (input)="autoSceneGame.set($any($event.target).value)"
               />
@@ -68,17 +68,17 @@
             (itemClick)="autoSceneTarget.set($event)"
               ></tui-data-list-wrapper>
             </tui-textfield>
-            <button type="button" size="s" tuiButton appearance="secondary" (click)="addAutoScene()">Добавить</button>
+            <button type="button" size="s" tuiButton appearance="secondary" (click)="addAutoScene()">{{ 'commands.add' | translate }}</button>
           </div>
           <div class="auto-scene-list">
             @for (mapping of autoScene.mappings(); track mapping.game) {
               <div class="auto-scene-row">
                 <span>{{ mapping.game }}</span>
                 <span>→ {{ mapping.scene }}</span>
-                <button type="button" size="xs" tuiButton appearance="flat" (click)="autoScene.remove(mapping.game)">Удалить</button>
+                <button type="button" size="xs" tuiButton appearance="flat" (click)="autoScene.remove(mapping.game)">{{ 'blog.delete' | translate }}</button>
               </div>
             } @empty {
-            <span class="jk-caption">Правил пока нет.</span>
+            <span class="jk-caption">{{ 'streamPage.35' | translate }}</span>
           }
         </div>
       }
@@ -88,14 +88,14 @@
       <section class="jk-card stream-health">
         <header class="card-head">
           <div>
-            <h2 class="jk-h4">Здоровье стрима</h2>
+            <h2 class="jk-h4">{{ 'streamPage.21' | translate }}</h2>
             <p class="jk-caption">{{ health().detail }}</p>
           </div>
           <span [appearance]="health().tone" tuiBadge>{{ health().label }}</span>
         </header>
         <div class="stream-health-grid">
           <span><b>{{ stats.activeFps.toFixed(1) }}</b> FPS</span>
-          <span><b>{{ stats.averageFrameRenderTime.toFixed(1) }}</b> мс кадр</span>
+          <span><b>{{ stats.averageFrameRenderTime.toFixed(1) }}</b> {{ 'streamPage.40' | translate }}</span>
           <span><b>{{ stats.renderSkippedFrames + stats.outputSkippedFrames }}</b> пропущено</span>
           <span><b>{{ stats.cpuUsage.toFixed(0) }}%</b> CPU OBS</span>
           <span><b>{{ stats.memoryUsage.toFixed(0) }}</b> MB RAM</span>
@@ -106,10 +106,10 @@
     <section class="jk-card obs-editor-card" #editorCard>
       <div class="card-head obs-editor-head">
         <div>
-          <h2 class="jk-h4">Визуальный редактор сцены</h2>
+          <h2 class="jk-h4">{{ 'streamPage.13' | translate }}</h2>
         <p
           class="jk-caption"
-          >Полноразмерное окно OBS: перетаскивайте источники, меняйте размер и порядок.</p>
+          >{{ 'streamPage.32' | translate }}</p>
         </div>
         <tui-textfield tuiChevron class="obs-editor-scene">
           <input [readonly]="true" tuiInput tuiSelectLike [value]="editorSceneLabel()" />
@@ -125,7 +125,7 @@
         tuiButton
         appearance="primary"
         (click)="switchToScene(editorSceneLabel())"
-        >Переключить в OBS</button>
+        >{{ 'streamPage.31' | translate }}</button>
       </div>
 
       @if (editorError()) {
@@ -140,7 +140,7 @@
         </div>
 
         <div class="obs-source-palette">
-          <span class="obs-source-palette-label">Источники OBS</span>
+          <span class="obs-source-palette-label">{{ 'streamPage.22' | translate }}</span>
           @for (source of availableInputs(); track source) {
           <button
             type="button"
@@ -165,7 +165,7 @@
           (drop)="dropSourceOnCanvas($event)"
         >
           @if (screenshot()) {
-            <img class="obs-editor-preview" [src]="screenshot()" alt="Превью сцены OBS" />
+            <img class="obs-editor-preview" [src]="screenshot()" alt="{{ 'attrs.209' | translate }}" />
           } @else {
             <div class="obs-editor-placeholder">
               {{ screenshotError() || 'OBS не отдаёт превью сцены' }}
@@ -210,21 +210,21 @@
                   <span class="obs-context-id">#{{ item.id }}</span>
                 </button>
               } @empty {
-              <span class="obs-context-empty">В сцене нет источников</span>
+              <span class="obs-context-empty">{{ 'streamPage.12' | translate }}</span>
             }
             @if (selectedItem(); as item) {
               <span class="obs-context-divider"></span>
-              <button type="button" class="obs-context-item" (click)="openSourceSettings(item)">Настройки в приложении…</button>
-              <button type="button" class="obs-context-item" (click)="openSourceProperties(item)">Полные настройки OBS…</button>
+              <button type="button" class="obs-context-item" (click)="openSourceSettings(item)">{{ 'streamPage.26' | translate }}</button>
+              <button type="button" class="obs-context-item" (click)="openSourceProperties(item)">{{ 'streamPage.34' | translate }}</button>
               <button type="button" class="obs-context-item" (click)="contextToggle(item, 'enabled')">
                 {{ item.enabled ? 'Скрыть источник' : 'Показать источник' }}
               </button>
               <button type="button" class="obs-context-item" (click)="contextToggle(item, 'locked')">
                 {{ item.locked ? 'Разблокировать' : 'Заблокировать' }}
               </button>
-              <button type="button" class="obs-context-item" (click)="contextMove(item, -1)">Выше</button>
-              <button type="button" class="obs-context-item" (click)="contextMove(item, 1)">Ниже</button>
-              <button type="button" class="obs-context-item obs-context-danger" (click)="contextRemove(item)">Удалить</button>
+              <button type="button" class="obs-context-item" (click)="contextMove(item, -1)">{{ 'common.above' | translate }}</button>
+              <button type="button" class="obs-context-item" (click)="contextMove(item, 1)">{{ 'common.below' | translate }}</button>
+              <button type="button" class="obs-context-item obs-context-danger" (click)="contextRemove(item)">{{ 'blog.delete' | translate }}</button>
             }
           </div>
         }
@@ -234,7 +234,7 @@
         <span>Сцена: {{ editorSceneLabel() }}</span>
         <span>{{ editor()?.items?.length ?? 0 }} источников</span>
         <button type="button" class="obs-preview-toggle" (click)="toggleScreenshot()">
-          Превью: {{ screenshotEnabled() ? 'вкл' : 'выкл' }}
+          {{ 'streamPage.preview' | translate }} {{ screenshotEnabled() ? ('common.on' | translate) : ('common.off' | translate) }}
         </button>
         <span>{{ selectedItem()?.sourceName ? 'Выбран: ' + selectedItem()?.sourceName : 'Выберите источник' }}</span>
       </div>
@@ -274,28 +274,28 @@
             (click)="moveItem(item, -1)"
             appearance="flat"
             tuiButton
-          >Выше</button>
+          >{{ 'common.above' | translate }}</button>
           <button
             type="button"
             size="s"
             (click)="moveItem(item, 1)"
             appearance="flat"
             tuiButton
-          >Ниже</button>
+          >{{ 'common.below' | translate }}</button>
           <button
             type="button"
             size="s"
             (click)="removeSelectedItem()"
             appearance="flat"
             tuiButton
-          >Удалить</button>
+          >{{ 'blog.delete' | translate }}</button>
         </div>
       } @else {
-        <p class="jk-caption obs-editor-empty">Выберите источник на превью или в списке.</p>
+        <p class="jk-caption obs-editor-empty">{{ 'streamPage.14' | translate }}</p>
       }
 
       <div class="obs-editor-add">
-        <span class="jk-label">Добавить источник</span>
+        <span class="jk-label">{{ 'streamPage.16' | translate }}</span>
         <tui-textfield tuiChevron>
           <input [readonly]="true" tuiInput tuiSelectLike [value]="sourceToAddLabel()" />
           <tui-data-list-wrapper
@@ -310,7 +310,7 @@
           (click)="addSourceToScene()"
           appearance="secondary"
           tuiButton
-        >Добавить</button>
+        >{{ 'commands.add' | translate }}</button>
       </div>
     </aside>
   </section>
@@ -320,8 +320,8 @@
       <section class="jk-card timer-control-card">
         <div class="card-head">
           <div>
-            <h2 class="jk-h4">Таймер</h2>
-            <p class="jk-caption">Запуск, пауза и сброс таймера для оверлея.</p>
+            <h2 class="jk-h4">{{ 'widgets.timer' | translate }}</h2>
+            <p class="jk-caption">{{ 'streamPage.19' | translate }}</p>
           </div>
         </div>
         <div class="stream-timer">
@@ -341,7 +341,7 @@
               appearance="flat"
               tuiButton
             >
-              Отключить
+              {{ 'settings.disconnect' | translate }}
             </button>
           }
         </div>
@@ -350,7 +350,7 @@
           <div class="connect-row">
             <tui-textfield class="connect-url">
               <input
-                aria-label="Адрес OBS WebSocket"
+                aria-label="{{ 'attrs.4' | translate }}"
                 placeholder="ws://127.0.0.1:4455"
                 type="text"
                 [value]="obsUrl()"
@@ -361,8 +361,8 @@
 
               <tui-textfield class="connect-password">
                 <input
-                  aria-label="Пароль OBS"
-                  placeholder="Пароль (если задан)"
+                  aria-label="{{ 'attrs.84' | translate }}"
+                  placeholder="{{ 'attrs.178' | translate }}"
                   type="password"
                   [value]="obsPassword()"
                   (input)="obsPassword.set(value($event))"
@@ -371,7 +371,7 @@
                 </tui-textfield>
 
                 <button type="button" (click)="connectObs()" appearance="primary" tuiButton>
-                  Подключить
+                  {{ 'settings.detail.connect' | translate }}
                 </button>
               </div>
 
@@ -398,8 +398,8 @@
               <div class="scene-create">
                 <tui-textfield>
                   <input
-                    aria-label="Новая сцена OBS"
-                    placeholder="Название новой сцены"
+                    aria-label="{{ 'attrs.77' | translate }}"
+                    placeholder="{{ 'attrs.168' | translate }}"
                     [value]="newScene()"
                     (input)="newScene.set(value($event))"
                     (keydown.enter)="createScene()"
@@ -411,11 +411,11 @@
                     (click)="createScene()"
                     appearance="flat"
                     tuiButton
-                  >Добавить сцену</button>
+                  >{{ 'streamPage.17' | translate }}</button>
                 </div>
 
                 <div class="scene-sources">
-                  <span class="jk-label">Источники выбранной сцены</span>
+                  <span class="jk-label">{{ 'streamPage.23' | translate }}</span>
                   <div class="source-list">
                     @for (item of sceneOrder(); track item.id) {
                       <div
@@ -430,18 +430,18 @@
                         <span class="source-row-handle">⋮⋮</span>
                         <span class="source-row-name">{{ item.sourceName }}</span>
                         <span class="source-row-index">{{ item.index + 1 }}</span>
-                        <button type="button" class="source-row-action" (click)="$event.stopPropagation(); moveItem(item, -1)" title="Выше">↑</button>
-                        <button type="button" class="source-row-action" (click)="$event.stopPropagation(); moveItem(item, 1)" title="Ниже">↓</button>
+                        <button type="button" class="source-row-action" (click)="$event.stopPropagation(); moveItem(item, -1)" title="{{ 'attrs.204' | translate }}">↑</button>
+                        <button type="button" class="source-row-action" (click)="$event.stopPropagation(); moveItem(item, 1)" title="{{ 'attrs.205' | translate }}">↓</button>
                       </div>
                     } @empty {
-                    <span class="jk-caption">На сцене пока нет источников.</span>
+                    <span class="jk-caption">{{ 'streamPage.25' | translate }}</span>
                   }
                 </div>
               </div>
 
               <div class="obs-split">
                 <div class="inputs">
-                  <span class="jk-label">Источники звука</span>
+                  <span class="jk-label">{{ 'streamPage.24' | translate }}</span>
 
                   @for (input of obsStatus()?.inputs; track input) {
                     <div class="input-row">
@@ -453,7 +453,7 @@
                         appearance="flat"
                         tuiButton
                       >
-                        Mute/Unmute
+                        {{ 'common.muteUnmute' | translate }}
                       </button>
                     </div>
                   }
@@ -463,7 +463,7 @@
                   <span class="jk-label">Выходы</span>
 
                   <div class="output-row">
-                    <span>Стрим</span>
+                    <span>{{ 'profile.stream' | translate }}</span>
                     @if (streamActive()) {
                       <button
                         size="s"
@@ -472,7 +472,7 @@
                         appearance="jkit-tint"
                         tuiButton
                       >
-                        Стоп
+                        {{ 'common.stop' | translate }}
                       </button>
                     } @else {
                       <button
@@ -482,7 +482,7 @@
                         appearance="primary"
                         tuiButton
                       >
-                        Начать
+                        {{ 'common.start' | translate }}
                       </button>
                     }
                   </div>
@@ -497,7 +497,7 @@
                         appearance="jkit-tint"
                         tuiButton
                       >
-                        Стоп
+                        {{ 'common.stop' | translate }}
                       </button>
                     } @else {
                       <button
@@ -507,7 +507,7 @@
                         appearance="jkit-tint"
                         tuiButton
                       >
-                        Начать
+                        {{ 'common.start' | translate }}
                       </button>
                     }
                   </div>
@@ -521,7 +521,7 @@
                       appearance="jkit-tint"
                       tuiButton
                     >
-                      Сохранить буфер
+                      {{ 'streamPage.36' | translate }}
                     </button>
                   </div>
                 </div>
@@ -530,14 +530,14 @@
           </section>
 
           <section class="jk-card channel-card">
-            <h2 class="jk-h4">Канал Twitch</h2>
+            <h2 class="jk-h4">{{ 'siteBuilder.twitchChannel' | translate }}</h2>
 
             <div class="channel-row">
               <tui-textfield class="channel-field">
                 <tui-icon icon="@tui.square-pen" />
                 <input
-                  aria-label="Заголовок стрима"
-                  placeholder="Заголовок стрима"
+                  aria-label="{{ 'attrs.42' | translate }}"
+                  placeholder="{{ 'attrs.42' | translate }}"
                   type="text"
                   [value]="title()"
                   (input)="title.set(value($event))"
@@ -548,8 +548,8 @@
                 <tui-textfield class="channel-field">
                   <tui-icon icon="@tui.music" />
                   <input
-                    aria-label="Категория"
-                    placeholder="Категория (напр. Just Chatting)"
+                    aria-label="{{ 'attrs.49' | translate }}"
+                    placeholder="{{ 'attrs.158' | translate }}"
                     type="text"
                     [value]="gameQuery()"
                     (input)="gameQuery.set(value($event))"
@@ -566,7 +566,7 @@
                   <div class="action-item">
                     <div class="cfg-text">
                       <span class="cfg-label">Shield Mode</span>
-                      <span class="jk-caption">Защита чата от рейдов и хейта</span>
+                      <span class="jk-caption">{{ 'streamPage.20' | translate }}</span>
                     </div>
                     <input
                       aria-label="Shield Mode"
@@ -587,7 +587,7 @@
                           appearance="jkit-tint"
                           tuiButton
                         >
-                          30с
+                          {{ 'streamPage.2' | translate }}
                         </button>
                         <button
                           size="s"
@@ -596,7 +596,7 @@
                           appearance="jkit-tint"
                           tuiButton
                         >
-                          60с
+                          {{ 'streamPage.3' | translate }}
                         </button>
                         <button
                           size="s"
@@ -605,7 +605,7 @@
                           appearance="jkit-tint"
                           tuiButton
                         >
-                          90с
+                          {{ 'streamPage.4' | translate }}
                         </button>
                       </div>
                     </div>
@@ -619,7 +619,7 @@
                     <h2 class="jk-h4">Discord / Telegram</h2>
                     @if (notifySettings()?.enabled) {
                       <input
-                        aria-label="Включить уведомления"
+                        aria-label="{{ 'attrs.23' | translate }}"
                         type="checkbox"
                         checked
                         (change)="toggleNotify('enabled', $event)"
@@ -627,7 +627,7 @@
                         />
                       } @else {
                         <input
-                          aria-label="Включить уведомления"
+                          aria-label="{{ 'attrs.23' | translate }}"
                           type="checkbox"
                           (change)="toggleNotify('enabled', $event)"
                           tuiSwitch
@@ -673,7 +673,7 @@
 
                             <div class="notify-toggles">
                               <label class="notify-toggle">
-                                <span class="jk-caption">Старт стрима</span>
+                                <span class="jk-caption">{{ 'streamPage.37' | translate }}</span>
                                 <input
                                   type="checkbox"
                                   [checked]="notifySettings()?.onStreamOnline ?? true"
@@ -682,7 +682,7 @@
                                   />
                                 </label>
                                 <label class="notify-toggle">
-                                  <span class="jk-caption">Алерты</span>
+                                  <span class="jk-caption">{{ 'widgets.alerts' | translate }}</span>
                                   <input
                                     type="checkbox"
                                     [checked]="notifySettings()?.onAlerts ?? true"
@@ -691,7 +691,7 @@
                                     />
                                   </label>
                                   <label class="notify-toggle">
-                                    <span class="jk-caption">Донаты</span>
+                                    <span class="jk-caption">{{ 'settings.detail.clipDonations' | translate }}</span>
                                     <input
                                       type="checkbox"
                                       [checked]="notifySettings()?.onDonations ?? true"
@@ -718,15 +718,15 @@
                                       appearance="flat"
                                       tuiButton
                                     >
-                                      Тест
+                                      {{ 'commands.test' | translate }}
                                     </button>
                                   </div>
                                 </section>
 
                                 <section class="jk-card api-card">
-                                  <h2 class="jk-h4">API для деков</h2>
+                                  <h2 class="jk-h4">{{ 'streamPage.5' | translate }}</h2>
                                   <p class="jk-body-sm jk-muted">
-                                    Stream Deck и макросы ходят сюда с заголовком <code>X-API-Key</code> (значение —
+                                    {{ 'streamPage.10' | translate }} <code>X-API-Key</code> (значение —
                                     `DECK_API_KEY` из .env).
                                   </p>
 
@@ -740,12 +740,12 @@
                                       tuiButton
                                       tuiButtonCopy
                                     >
-                                      Копировать
+                                      {{ 'settings.copy' | translate }}
                                     </button>
                                   </div>
 
                                   <p class="jk-caption">
-                                    Действия: clip, obs.scene, obs.mute, obs.replay, stream.title, stream.shield.
+                                    {{ 'streamPage.15' | translate }}
                                   </p>
                                 </section>
                               </aside>
@@ -756,7 +756,7 @@
                                 <section class="obs-settings-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
                                   <header class="obs-settings-head">
                                     <div>
-                                      <h2 class="jk-h4">Настройки источника</h2>
+                                      <h2 class="jk-h4">{{ 'streamPage.27' | translate }}</h2>
                                       <span class="jk-caption">{{ settingsInput() }} @if (settingsKind()) { · {{ settingsKind() }} }</span>
                                     </div>
                                     <button type="button" class="obs-settings-close" (click)="closeSourceSettings()">×</button>
@@ -766,7 +766,7 @@
                                     <p class="error-text">{{ settingsError() }}</p>
                                   }
                                   @if (settingsLoading()) {
-                                    <p class="jk-caption">Загружаем настройки из OBS…</p>
+                                    <p class="jk-caption">{{ 'streamPage.18' | translate }}</p>
                                   } @else {
                                     <div class="obs-settings-fields">
                                       @for (entry of settingsEntries(); track entry.key) {
@@ -813,14 +813,14 @@
                                         }
                                       </label>
                                     } @empty {
-                                    <span class="jk-caption">OBS не вернул настраиваемых полей для этого источника.</span>
+                                    <span class="jk-caption">{{ 'streamPage.6' | translate }}</span>
                                   }
                                 </div>
                               }
 
                               <footer class="obs-settings-actions">
-                                <button type="button" tuiButton appearance="flat" (click)="openNativeSettings(settingsInput())">Полные настройки OBS</button>
-                                <button type="button" tuiButton appearance="secondary" (click)="reloadSourceSettings()">Обновить</button>
+                                <button type="button" tuiButton appearance="flat" (click)="openNativeSettings(settingsInput())">{{ 'streamPage.33' | translate }}</button>
+                                <button type="button" tuiButton appearance="secondary" (click)="reloadSourceSettings()">{{ 'common.refreshPage' | translate }}</button>
                                 <button type="button" tuiButton appearance="primary" [disabled]="settingsSaving() || settingsLoading()" (click)="saveSourceSettings()">
                                   {{ settingsSaving() ? 'Сохраняем…' : 'Сохранить в OBS' }}
                                 </button>
@@ -830,8 +830,8 @@
                         }
 
                         @if (showPip() && !settingsOpen() && screenshot()) {
-                          <button type="button" class="obs-pip" (click)="scrollToEditor()" title="Вернуться к редактору">
-                            <img [src]="screenshot()" alt="Мини-превью сцены OBS" />
+                          <button type="button" class="obs-pip" (click)="scrollToEditor()" title="{{ 'attrs.203' | translate }}">
+                            <img [src]="screenshot()" alt="{{ 'attrs.208' | translate }}" />
                             <span class="obs-pip-bar">
                               <span>{{ editorSceneLabel() }}</span>
                               <span>{{ editor()?.items?.length ?? 0 }} источников</span>

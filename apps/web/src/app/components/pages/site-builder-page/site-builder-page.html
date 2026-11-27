@@ -1,0 +1,93 @@
+<div class="jk-page site-builder-page">
+  <header class="jk-page-header">
+    <div class="jk-page-header-text">
+      <h1 class="jk-h1">{{ i18n.t('siteBuilder.title') }}</h1>
+      <p class="jk-caption">{{ i18n.t('siteBuilder.subtitle') }}</p>
+    </div>
+    <div class="site-header-actions">
+      @if (site() && previewUrl()) {
+        <a [href]="previewUrl()" target="_blank" rel="noopener" appearance="secondary" tuiButton>
+          <tui-icon icon="@tui.external-link" /> {{ i18n.t('siteBuilder.preview') }}
+        </a>
+      }
+      @if (site()?.published && publicUrl()) {
+        <a [href]="publicUrl()" target="_blank" rel="noopener" appearance="flat" tuiButton>
+          <tui-icon icon="@tui.globe" /> {{ i18n.t('siteBuilder.openSite') }}
+        </a>
+      }
+      <button type="button" appearance="primary" tuiButton [disabled]="saving() || loading()" (click)="save()">
+        <tui-icon icon="@tui.save" /> {{ saving() ? i18n.t('siteBuilder.saving') : i18n.t('siteBuilder.saveSite') }}
+      </button>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <section class="jk-card site-state" animate.enter="site-block-enter"><tui-icon icon="@tui.loader" /> {{ i18n.t('siteBuilder.loading') }}</section>
+  } @else {
+    @if (error()) { <p class="site-error" role="alert" animate.enter="site-block-enter">{{ error() }}</p> }
+    @if (saved()) { <p class="site-success" role="status" animate.enter="site-block-enter">{{ i18n.t('siteBuilder.saved') }}</p> }
+
+    <section class="jk-card site-settings-card" animate.enter="site-block-enter">
+      <div class="site-section-head">
+        <div><h2 class="jk-h3">{{ i18n.t('siteBuilder.publishAddress') }}</h2><p class="jk-caption">{{ i18n.t('siteBuilder.publishHint') }}</p></div>
+        <label class="site-publish-toggle"><input type="checkbox" tuiSwitch [checked]="published()" (change)="published.set($any($event.target).checked)" /><span>{{ published() ? i18n.t('siteBuilder.published') : i18n.t('siteBuilder.draft') }}</span></label>
+      </div>
+      <div class="site-fields">
+        <label><span class="jk-label">{{ i18n.t('siteBuilder.name') }}</span><tui-textfield><input [formControl]="title" maxlength="160" [placeholder]="i18n.t('siteBuilder.namePlaceholder')" tuiInput /></tui-textfield></label>
+        <label><span class="jk-label">{{ i18n.t('siteBuilder.address') }}</span><tui-textfield><input [formControl]="slug" maxlength="80" [placeholder]="i18n.t('siteBuilder.addressPlaceholder')" tuiInput /></tui-textfield><span class="jk-caption">{{ previewUrl() || i18n.t('siteBuilder.addressHint') }}</span></label>
+        <label class="site-field-wide"><span class="jk-label">{{ i18n.t('siteBuilder.description') }}</span><tui-textfield><textarea [formControl]="description" maxlength="500" [placeholder]="i18n.t('siteBuilder.descriptionPlaceholder')" tuiTextarea></textarea></tui-textfield></label>
+      </div>
+    </section>
+
+    <section class="jk-card site-design-card" animate.enter="site-block-enter">
+      <div class="site-section-head">
+        <div><h2 class="jk-h3">{{ i18n.t('siteBuilder.appearance') }}</h2><p class="jk-caption">{{ i18n.t('siteBuilder.appearanceHint') }}</p></div>
+      </div>
+      <div class="site-theme-presets" [attr.aria-label]="i18n.t('siteBuilder.presetLabel')">
+        @for (theme of themePresets; track theme.id) {
+          <button type="button" tuiButton [appearance]="design().preset === theme.id ? 'primary' : 'secondary'" (click)="selectTheme(theme.id)">
+            <span class="site-theme-swatch" [style.background]="'linear-gradient(135deg, ' + theme.accentColor + ', ' + theme.backgroundColor + ')'" aria-hidden="true"></span>
+            {{ i18n.t(theme.labelKey) }}
+          </button>
+        }
+      </div>
+      <div class="site-design-controls">
+        <label class="site-color-field"><span class="jk-label">{{ i18n.t('siteBuilder.accent') }}</span><tui-textfield><input tuiInputColor [value]="design().accentColor" (input)="setAccentColor($event)" /></tui-textfield></label>
+        <label class="site-color-field"><span class="jk-label">{{ i18n.t('siteBuilder.background') }}</span><tui-textfield><input tuiInputColor [value]="design().backgroundColor" (input)="setBackgroundColor($event)" /></tui-textfield></label>
+        <div class="site-background-upload"><span class="jk-label">{{ i18n.t('siteBuilder.backgroundImage') }}</span><label tuiInputFiles><input type="file" tuiInputFiles accept="image/avif,image/gif,image/jpeg,image/png,image/webp" (change)="setBackgroundImage($event)" /></label><span class="jk-caption">{{ design().backgroundImage ? i18n.t('siteBuilder.backgroundLoaded') : i18n.t('siteBuilder.imageSizeHint') }}</span></div>
+        @if (design().backgroundImage) {
+          <button type="button" tuiButton appearance="flat" (click)="clearBackgroundImage()">{{ i18n.t('siteBuilder.removeBackground') }}</button>
+        }
+      </div>
+      <label class="site-theme-switcher"><input type="checkbox" tuiSwitch [checked]="design().themeSwitcher" (change)="toggleThemeSwitcher($event)" /><span>{{ i18n.t('siteBuilder.themeSwitcher') }}</span></label>
+    </section>
+
+    <section class="jk-card site-editor-card" animate.enter="site-block-enter">
+      <div class="site-section-head site-editor-heading">
+        <div><h2 class="jk-h3">{{ i18n.t('siteBuilder.editor') }}</h2><p class="jk-caption">{{ i18n.t('siteBuilder.editorHint') }}</p></div>
+      </div>
+      <div class="site-plugin-toolbar" [attr.aria-label]="i18n.t('siteBuilder.extraTools')">
+        <input #toolbarFileInput hidden type="file" multiple accept="image/avif,image/bmp,image/gif,image/jpeg,image/png,image/webp" (change)="insertImages($event)" />
+        <button type="button" tuiButton appearance="secondary" size="s" [disabled]="uploading()" (pointerdown)="preserveEditorSelection()" (click)="pickImages(toolbarFileInput)">
+          <tui-icon icon="@tui.images" /> {{ uploading() ? i18n.t('siteBuilder.saving') : i18n.t('siteBuilder.uploadImages') }}
+        </button>
+        <button type="button" tuiButton appearance="secondary" size="s" (pointerdown)="preserveEditorSelection()" (click)="insertSchedule()">
+          <tui-icon icon="@tui.calendar-days" /> {{ i18n.t('siteBuilder.insertSchedule') }}
+        </button>
+        <button type="button" tuiButton appearance="flat" size="s" (click)="sourceMode.set(!sourceMode())">
+          <tui-icon [icon]="sourceMode() ? '@tui.file-pen-line' : '@tui.code'" /> {{ sourceMode() ? i18n.t('siteBuilder.visualMode') : i18n.t('siteBuilder.exactMode') }}
+        </button>
+        <span class="jk-caption">{{ i18n.t('siteBuilder.toolbarHint') }}</span>
+      </div>
+      @if (sourceMode()) {
+        <tui-textfield class="site-source-field"><textarea [formControl]="content" [min]="18" [max]="18" tuiTextarea></textarea></tui-textfield>
+      } @else {
+        <div #editorHost><tui-editor class="site-rich-editor" [formControl]="content" [tools]="tools" /></div>
+      }
+      <div class="site-editor-footer">
+        <span class="jk-caption">{{ i18n.t('siteBuilder.sourceHint') }}</span>
+        <button type="button" appearance="primary" tuiButton [disabled]="saving()" (click)="save()">{{ saving() ? i18n.t('siteBuilder.saving') : i18n.t('siteBuilder.saveChanges') }}</button>
+      </div>
+    </section>
+  }
+</div>

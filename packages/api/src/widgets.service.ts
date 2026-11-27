@@ -19,6 +19,14 @@ export class WidgetsService {
 	set(kind: string, enabled: boolean): Observable<WidgetsState> {
 		return this.http.post<WidgetsState>(`rgg-sync/widgets/${kind}`, { enabled });
 	}
+
+	createAccessToken() {
+		return this.http.post<{ token: string }>('rgg-sync/widget-token', {});
+	}
+
+	revokeAccessToken() {
+		return this.http.delete<void>('rgg-sync/widget-token');
+	}
 }
 
 export interface WidgetConfig {

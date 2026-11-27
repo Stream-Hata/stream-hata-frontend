@@ -10,6 +10,7 @@ import { WidgetConfigService } from '@api/widgets.service';
 import { HotbarStore } from '@app/stores/hotbar.store';
 import { WebglHelp } from '@shared/components/webgl-help/webgl-help';
 import { signalControl } from '@shared/helpers/form-control';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import {
 	TuiButton,
 	TuiDropdown,
@@ -89,6 +90,7 @@ const KIND_TITLES: Record<string, string> = {
 		HotbarPreview,
 		RouletteConfigForm,
 		Timer,
+		TranslatePipe,
 	],
 	selector: 'app-widget-config-page',
 	providers: [

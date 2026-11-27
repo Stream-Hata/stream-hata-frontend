@@ -4,12 +4,13 @@ import type { TuiEditorToolType } from '@taiga-ui/editor';
 import { DatePipe } from '@angular/common';
 import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { GamesCatalogService } from '@api/games-catalog.service';
 import { I18nService } from '@api/i18n.service';
 import { imageUrl } from '@shared/helpers/proxy-image';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton, TuiIcon } from '@taiga-ui/core';
 import { provideTuiEditor, TuiEditor, TuiEditorTool } from '@taiga-ui/editor';
 import { TuiBadge } from '@taiga-ui/kit';
@@ -31,7 +32,7 @@ function hasServiceSource(game: Game): boolean {
 }
 
 @Component({
-	imports: [DatePipe, ReactiveFormsModule, RouterLink, TuiBadge, TuiButton, TuiEditor, TuiIcon],
+	imports: [DatePipe, ReactiveFormsModule, RouterLink, TuiBadge, TuiButton, TuiEditor, TuiIcon, TranslatePipe],
 	providers: [provideTuiEditor()],
 	selector: 'app-game-details-page',
 	styleUrl: './game-details-page.scss',

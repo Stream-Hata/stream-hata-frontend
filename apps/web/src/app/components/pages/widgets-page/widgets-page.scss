@@ -2,6 +2,35 @@
 	display: block;
 }
 
+.widget-token-panel {
+	display: flex;
+	gap: var(--space-md);
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: var(--space-md);
+	padding: var(--space-md);
+	border: 1px solid var(--border-normal);
+	border-radius: var(--radius-lg);
+	background: var(--surface-elevated-1);
+}
+
+.widget-token-panel h2 {
+	margin: 0 0 var(--space-xs);
+	font: var(--font-h4);
+}
+
+.widget-token-panel .widget-note {
+	margin: var(--space-xs) 0 0;
+}
+
+.widget-token-error {
+	color: var(--text-danger, #f87171);
+}
+
+.widget-token-value {
+	font-size: 12px;
+}
+
 .widgets-grid {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));

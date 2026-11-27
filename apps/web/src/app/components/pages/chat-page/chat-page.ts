@@ -10,6 +10,7 @@ import { I18nService } from '@api/i18n.service';
 import { ModerationService } from '@api/moderation.service';
 import { TwitchService } from '@api/twitch.service';
 import { buildChatSegments } from '@shared/helpers/chat-emotes';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton, TuiDialogService, TuiIcon, TuiInput, TuiTextfield } from '@taiga-ui/core';
 import { catchError, firstValueFrom, map, of, scan, switchMap, timer } from 'rxjs';
 import { UserProfileDialog } from '../../chat/user-profile-dialog/user-profile-dialog';
@@ -35,7 +36,7 @@ const BADGE_LABELS: Record<string, string> = {
 };
 
 @Component({
-	imports: [TuiButton, TuiIcon, TuiInput, TuiTextfield],
+	imports: [TuiButton, TuiIcon, TuiInput, TuiTextfield, TranslatePipe],
 	selector: 'app-chat-page',
 	styleUrl: './chat-page.scss',
 	templateUrl: './chat-page.html',

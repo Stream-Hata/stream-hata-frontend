@@ -3,10 +3,11 @@ import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { StatusService } from '@api/status.service';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton } from '@taiga-ui/core';
 
 @Component({
-	imports: [DatePipe, TuiButton],
+	imports: [DatePipe, TuiButton, TranslatePipe],
 	selector: 'app-status-page',
 	styleUrl: './status-page.scss',
 	templateUrl: './status-page.html',

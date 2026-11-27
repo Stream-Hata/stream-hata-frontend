@@ -1,11 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { TwitchService } from '@api/twitch.service';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton } from '@taiga-ui/core';
 import { catchError, of } from 'rxjs';
 import AuthLayout from '../../layout/auth-layout/auth-layout';
 
 @Component({
-	imports: [AuthLayout, TuiButton],
+	imports: [AuthLayout, TuiButton, TranslatePipe],
 	selector: 'app-login-page',
 	styleUrl: './login-page.scss',
 	templateUrl: './login-page.html',

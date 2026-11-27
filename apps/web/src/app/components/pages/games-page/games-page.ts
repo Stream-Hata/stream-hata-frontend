@@ -11,6 +11,7 @@ import { RoleService } from '@api/role.service';
 import { DOWNLOAD_URL } from '@shared/config';
 import { openDesktopAppOrDownload } from '@shared/helpers/open-desktop-app';
 import { imageUrl } from '@shared/helpers/proxy-image';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import {
 	TuiButton,
 	TuiDropdown,
@@ -65,6 +66,7 @@ const TIER_LABELS: Record<GameTier, string> = {
 		TuiSelectLike,
 		TuiSwitch,
 		TuiTextfield,
+		TranslatePipe,
 	],
 	providers: [
 		tuiItemsHandlersProvider({

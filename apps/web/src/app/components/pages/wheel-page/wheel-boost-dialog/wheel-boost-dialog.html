@@ -1,7 +1,7 @@
 <div class="boost-backdrop" (click)="close()">
   <section class="boost-dialog" (click)="$event.stopPropagation()">
     <header class="boost-head">
-      <span class="boost-kicker">Буст удачи</span>
+      <span class="boost-kicker">{{ 'boostDialog.2' | translate }}</span>
       <strong class="boost-name">{{ participant()?.displayName }}</strong>
       @if (participant()?.lot) {
         <span class="boost-lot">{{ participant()?.lot }}</span>
@@ -25,12 +25,12 @@
 
     @if (!started()) {
       <div class="boost-info">
-        <span class="boost-info-label">Ставка</span>
+        <span class="boost-info-label">{{ 'wheel.lot.bet' | translate }}</span>
         <strong class="boost-info-bet">{{ baseBet() }}</strong>
-        <span class="boost-info-hint">0 — сгорает · 1 — без изменений · N — умножает</span>
+        <span class="boost-info-hint">{{ 'boostDialog.1' | translate }}</span>
       </div>
     } @else if (spinning()) {
-      <div class="boost-status">Крутим буст…</div>
+      <div class="boost-status">{{ 'boostDialog.3' | translate }}</div>
     } @else if (multiplier() !== null) {
       <div
         class="boost-outcome"
@@ -50,7 +50,7 @@
       <div class="boost-error">{{ errorText() || 'Не удалось применить буст' }}</div>
     }
 
-    <div class="boost-odds" aria-label="Шансы буста">
+    <div class="boost-odds" aria-label="{{ 'attrs.139' | translate }}">
       @for (odd of boostOdds(); track odd.value) {
         <span class="boost-odd" [class.boost-odd-zero]="odd.value === 0">
           <b>×{{ odd.value }}</b>
@@ -61,14 +61,14 @@
 
     <div class="boost-actions">
       @if (!started()) {
-        <button appearance="primary" tuiButton type="button" (click)="start()">Крутить</button>
-        <button appearance="flat" tuiButton type="button" (click)="close()">Отмена</button>
+        <button appearance="primary" tuiButton type="button" (click)="start()">{{ 'common.spin' | translate }}</button>
+        <button appearance="flat" tuiButton type="button" (click)="close()">{{ 'commands.variableCancel' | translate }}</button>
       } @else if (spinning()) {
-        <span class="boost-wait">Подождите результат…</span>
+        <span class="boost-wait">{{ 'boostDialog.4' | translate }}</span>
       } @else if (multiplier() !== null) {
-        <button appearance="primary" tuiButton type="button" (click)="apply()">Готово</button>
+        <button appearance="primary" tuiButton type="button" (click)="apply()">{{ 'common.done' | translate }}</button>
       } @else {
-        <button appearance="flat" tuiButton type="button" (click)="close()">Закрыть</button>
+        <button appearance="flat" tuiButton type="button" (click)="close()">{{ 'chatProfile.close' | translate }}</button>
       }
     </div>
   </section>

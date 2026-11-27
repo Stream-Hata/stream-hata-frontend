@@ -2,6 +2,7 @@ import type { PollsState } from '@shared/types/automation';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { PollsService } from '@api/engagement.services';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import {
 	TuiTable,
 	TuiTableTbody,
@@ -35,6 +36,7 @@ const DATE_FORMAT: Intl.DateTimeFormatOptions = {
 		TuiTableThead,
 		TuiTextarea,
 		TuiTextfield,
+		TranslatePipe,
 	],
 	selector: 'app-polls-page',
 	styleUrl: './polls-page.scss',

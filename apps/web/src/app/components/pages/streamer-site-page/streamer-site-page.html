@@ -1,0 +1,26 @@
+<main class="streamer-site-page" [attr.data-theme]="activePreset()" [style.--site-accent]="activeAccent()" [style.--site-background]="activeBackground()" [style.--site-foreground]="activeForeground()" [style.--site-background-image]="backgroundImage()">
+  <header class="streamer-site-nav">
+    <a class="streamer-site-brand" routerLink="/">StreamHata</a>
+    <div class="streamer-site-nav-actions">
+      @if (preview) { <span class="streamer-site-preview-badge">{{ i18n.t('siteBuilder.publicPreview') }}</span> }
+      @if (site()?.design?.themeSwitcher) {
+        <button type="button" appearance="secondary" tuiButton (click)="cycleTheme()"><tui-icon icon="@tui.palette" /> {{ i18n.t('siteBuilder.switchTheme') }}</button>
+      }
+      <a routerLink="/faq" appearance="flat" tuiButton>{{ i18n.t('siteBuilder.help') }}</a>
+    </div>
+  </header>
+  @if (loading()) {
+    <section class="streamer-site-state" animate.enter="site-block-enter"><tui-icon icon="@tui.loader" /> {{ i18n.t('siteBuilder.publicLoading') }}</section>
+  } @else if (site(); as item) {
+    <article class="streamer-site-shell" animate.enter="site-block-enter">
+      <header class="streamer-site-hero">
+        @if (item.avatarUrl) { <img class="streamer-site-avatar" [src]="item.avatarUrl" alt="{{ item.ownerName }}" /> }
+        <div><span class="streamer-site-eyebrow">{{ i18n.t('siteBuilder.twitchChannel') }} · {{ '@' + item.ownerLogin }}</span><h1>{{ item.title }}</h1>@if (item.description) { <p>{{ item.description }}</p> }</div>
+      </header>
+      <section class="streamer-site-content" [innerHTML]="renderedContent()" animate.enter="site-content-enter"></section>
+      <footer class="streamer-site-footer">{{ i18n.t('siteBuilder.footer') }}</footer>
+    </article>
+  } @else if (missing()) {
+    <section class="streamer-site-state" animate.enter="site-block-enter"><tui-icon icon="@tui.file-question" /><h1>{{ i18n.t('siteBuilder.notFound') }}</h1><p>{{ i18n.t('siteBuilder.notFoundHint') }}</p><a routerLink="/" appearance="primary" tuiButton>{{ i18n.t('siteBuilder.home') }}</a></section>
+  }
+</main>

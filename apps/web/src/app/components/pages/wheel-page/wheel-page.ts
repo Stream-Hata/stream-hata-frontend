@@ -16,6 +16,7 @@ import { I18nService } from '@api/i18n.service';
 import { LotsService } from '@api/lots.service';
 import { MediaService } from '@api/media.service';
 import { luminance } from '@shared/helpers/color';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import {
 	TuiButton,
 	TuiHintDirective,
@@ -104,6 +105,7 @@ function polar(cx: number, cy: number, radius: number, angle: number): { x: numb
 		TuiSwitch,
 		TuiTextfield,
 		WheelBoostDialog,
+		TranslatePipe,
 	],
 	selector: 'app-wheel-page',
 	styleUrl: './wheel-page.scss',

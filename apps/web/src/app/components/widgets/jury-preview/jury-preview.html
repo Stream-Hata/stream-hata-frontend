@@ -1,17 +1,17 @@
 @if (compact()) {
   <div class="jury compact">
-    <p class="question">Спрятаться или сражаться?</p>
+    <p class="question">{{ 'widgetConfig.demoQuestion' | translate }}</p>
 
     <div class="votes">
       <div class="vote">
-        <span class="vote-label">Yea</span>
+        <span class="vote-label">{{ 'dashboard.yea' | translate }}</span>
         <span class="bar">
           <span class="bar-fill yea" style="width: 72%"></span>
         </span>
         <span class="vote-count">18</span>
       </div>
       <div class="vote">
-        <span class="vote-label">Nei</span>
+        <span class="vote-label">{{ 'dashboard.nei' | translate }}</span>
         <span class="bar">
           <span class="bar-fill nei" style="width: 28%"></span>
         </span>
@@ -24,26 +24,26 @@
 } @else {
   <div class="jury">
     <div class="head">
-      <span class="label">Чат-жюри</span>
+      <span class="label">{{ 'settings.juryTitle' | translate }}</span>
       <span class="live">
         <span class="jk-dot jk-dot-live"></span>
         Live
       </span>
     </div>
 
-    <p class="question">Спрятаться или сражаться?</p>
-    <p class="source">Совет из чата · AI-оценка</p>
+    <p class="question">{{ 'widgetConfig.demoQuestion' | translate }}</p>
+    <p class="source">{{ 'widgetConfig.demoSuggestion' | translate }}</p>
 
     <div class="votes">
       <div class="vote">
-        <span class="vote-label">Yea</span>
+        <span class="vote-label">{{ 'dashboard.yea' | translate }}</span>
         <span class="bar">
           <span class="bar-fill yea" style="width: 72%"></span>
         </span>
         <span class="vote-count">18</span>
       </div>
       <div class="vote">
-        <span class="vote-label">Nei</span>
+        <span class="vote-label">{{ 'dashboard.nei' | translate }}</span>
         <span class="bar">
           <span class="bar-fill nei" style="width: 28%"></span>
         </span>
@@ -53,12 +53,12 @@
 
     <div class="timer">
       <span class="time">00:12</span>
-      <span class="caption">до конца голосования</span>
+      <span class="caption">{{ 'juryPreviewWidget.2' | translate }}</span>
     </div>
 
     <div class="chips">
       <span class="chip">AI 88%</span>
-      <span class="chip">72% одобрение</span>
+      <span class="chip">{{ 'juryPreviewWidget.1' | translate }}</span>
     </div>
   </div>
 }

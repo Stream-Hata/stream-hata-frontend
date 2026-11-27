@@ -11,6 +11,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TtsService } from '@api/tts.service';
 import { WidgetConfigService } from '@api/widgets.service';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { donationConfig } from '@shared/types/donation';
 import { TuiButton, TuiDropdown, TuiInput, TuiSelectLike, TuiTextfield } from '@taiga-ui/core';
 import {
@@ -41,6 +42,7 @@ import { DonationGoalBar } from '../donation-goal/donation-goal';
 		TuiTextfield,
 		DonationCard,
 		DonationGoalBar,
+		TranslatePipe,
 	],
 	selector: 'app-donation-config',
 	styleUrl: './donation-config.scss',

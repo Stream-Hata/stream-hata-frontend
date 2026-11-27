@@ -265,21 +265,69 @@
 	width: 100%;
 	height: auto;
 	border-radius: 10px;
-	background: var(--surface-base);
+	background: radial-gradient(circle at center, color-mix(in srgb, #22e0ff 8%, var(--surface-base)), var(--surface-base) 68%);
 }
 
 .graph-svg line {
 	opacity: 0.6;
 }
 
+.graph-svg .graph-edge {
+	animation: graph-edge-draw 460ms cubic-bezier(0.2, 0.75, 0.3, 1) both;
+	stroke-dasharray: 1;
+	stroke-dashoffset: 1;
+}
+
 .graph-svg circle {
 	cursor: pointer;
+}
+
+.graph-svg .graph-node {
+	opacity: 0;
+	transition: filter 140ms ease;
+	transform-origin: center;
+	animation: graph-node-enter 420ms cubic-bezier(0.18, 0.72, 0.25, 1.2) both;
+	transform-box: fill-box;
+}
+
+.graph-svg .graph-node:hover {
+	filter: drop-shadow(0 0 7px currentcolor);
+}
+
+.graph-svg .graph-label {
+	opacity: 0;
+	animation: graph-label-enter 260ms ease-out both;
+}
+
+.graph-svg .graph-center-node {
+	transform-origin: center;
+	animation: graph-center-pulse 2.8s ease-in-out infinite;
+	transform-box: fill-box;
 }
 
 .graph-svg text {
 	font: 9px/1 var(--font-ui);
 	pointer-events: none;
 	fill: var(--text-secondary);
+}
+
+@keyframes graph-edge-draw {
+	to { stroke-dashoffset: 0; }
+}
+
+@keyframes graph-node-enter {
+	from { opacity: 0; transform: scale(0.25); }
+	to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes graph-label-enter {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+
+@keyframes graph-center-pulse {
+	0%, 100% { filter: drop-shadow(0 0 3px #22e0ff66); transform: scale(1); }
+	50% { filter: drop-shadow(0 0 8px #22e0ff99); transform: scale(1.07); }
 }
 
 .graph-center {
@@ -313,6 +361,19 @@
 
 .legend-stranger {
 	background: #5a4a6d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.graph-svg .graph-edge,
+	.graph-svg .graph-node,
+	.graph-svg .graph-label,
+	.graph-svg .graph-center-node {
+		opacity: 1;
+		transition: none;
+		transform: none;
+		animation: none;
+		stroke-dashoffset: 0;
+	}
 }
 
 @media (width <= 900px) {

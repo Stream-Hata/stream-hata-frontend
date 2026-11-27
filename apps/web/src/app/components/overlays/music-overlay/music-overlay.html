@@ -1,6 +1,6 @@
 <div class="overlay-stage">
   <article class="music-card">
-    <span class="music-kicker">ОЧЕРЕДЬ АУДИО</span>
+    <span class="music-kicker">{{ 'musicOverlay.1' | translate }}</span>
 
     @if (tracks().length) {
       <div class="music-next">
@@ -13,7 +13,7 @@
         }
       </div>
     } @else {
-      <span class="jk-caption">Трек-лист пуст</span>
+      <span class="jk-caption">{{ 'musicOverlay.2' | translate }}</span>
     }
   </article>
 </div>

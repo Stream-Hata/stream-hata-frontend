@@ -1,5 +1,5 @@
 @if (status.loading()) {
-  <div class="route-loader" role="status" aria-label="Загрузка">
+  <div class="route-loader" role="status" aria-label="{{ 'attrs.43' | translate }}">
     <span class="route-loader-bar"></span>
   </div>
 }
@@ -8,9 +8,9 @@
   <div class="app-error" role="alertdialog" aria-modal="true">
     <div class="app-error-card">
       <tui-icon icon="@tui.triangle-alert" />
-      <strong>Ошибка приложения</strong>
+      <strong>{{ 'common.appError' | translate }}</strong>
       <span>{{ error }}</span>
-      <button appearance="primary" tuiButton type="button" (click)="reload()">Обновить</button>
+      <button appearance="primary" tuiButton type="button" (click)="reload()">{{ 'common.refreshPage' | translate }}</button>
     </div>
   </div>
 }

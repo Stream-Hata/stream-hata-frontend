@@ -36,6 +36,7 @@ import {
 } from '@shared/messaging/code-format';
 import { inspectLink } from '@shared/messaging/link-safety';
 import { detectCodeLanguage, parseMessageContent } from '@shared/messaging/message-content';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { contactBundle } from '@shared/types/messaging';
 import { TuiMedia } from '@taiga-ui/cdk';
 import { TuiButton, TuiDialog, TuiIcon, TuiInput, TuiTextfield } from '@taiga-ui/core';
@@ -85,6 +86,7 @@ import {
 		TuiSwitch,
 		TuiTextarea,
 		TuiTextfield,
+		TranslatePipe,
 	],
 	selector: 'app-messages-page',
 	styleUrl: './messages-page.scss',
@@ -189,7 +191,7 @@ export default class MessagesPage {
 
 	readonly presenceLabel = computed(() => {
 		if (this.presence().typing) {
-			return 'печатает…';
+			return this.i18n.t('messagesStatus.typing');
 		}
 
 		return this.presence().online ? 'онлайн' : 'офлайн';
@@ -285,10 +287,18 @@ export default class MessagesPage {
 
 	async init(): Promise<void> {
 		this.loading.set(true);
-		const identity = await this.identityService.ensure();
+		let identity: Identity | null;
+		try {
+			identity = await this.identityService.ensure();
+		} catch (error) {
+			this.error.set(error instanceof Error ? error.message : this.i18n.t('messagesStatus.loadKeys'));
+			this.loading.set(false);
+
+			return;
+		}
 
 		if (!identity) {
-			this.error.set('Мессенджер доступен только в desktop-приложении.');
+			this.error.set(this.i18n.t('messagesStatus.desktopOnly'));
 			this.loading.set(false);
 
 			return;
@@ -303,7 +313,7 @@ export default class MessagesPage {
 					this.loading.set(false);
 				},
 				error: () => {
-					this.error.set('Не удалось загрузить список стримеров.');
+					this.error.set(this.i18n.t('messagesStatus.loadStreamers'));
 					this.loading.set(false);
 				},
 			});
@@ -377,14 +387,14 @@ export default class MessagesPage {
 		}
 		if (error.status === 422 && scan?.verdict === 'blocked') {
 			this.error.set(
-				`Файл заблокирован проверкой: ${scan.reason ?? 'обнаружена угроза'}`,
+				this.i18n.t('messagesStatus.attachmentBlocked', { reason: scan.reason ?? this.i18n.t('common.unknown') }),
 			);
 			if (contact) {
 				this.loadSecurityNotices(contact.login);
 			}
 			return;
 		}
-		this.error.set('Не удалось загрузить вложение.');
+		this.error.set(this.i18n.t('messagesStatus.loadAttachment'));
 	}
 
 	openLink(event: Event, url: string, encrypted: boolean): void {
@@ -464,7 +474,7 @@ export default class MessagesPage {
 						{ id: `local-${Date.now()}`, user: 'Вы', text, color: '#22e0ff' },
 					]);
 				},
-				error: () => this.error.set('Не удалось отправить в Twitch-чат.'),
+				error: () => this.error.set(this.i18n.t('messagesStatus.twitch')),
 			});
 	}
 
@@ -685,7 +695,7 @@ export default class MessagesPage {
 			this.contacts.update((items) => [...items, contact]);
 			this.select(contact);
 		} catch {
-			this.error.set('Не удалось создать тестового собеседника.');
+			this.error.set(this.i18n.t('messagesStatus.testContact'));
 		} finally {
 			this.creatingTest.set(false);
 		}
@@ -749,7 +759,7 @@ export default class MessagesPage {
 				finalize(() => this.messagesLoading.set(false)),
 			)
 			.subscribe({
-				error: () => this.error.set('Не удалось загрузить переписку.'),
+				error: () => this.error.set(this.i18n.t('messagesStatus.loadConversation')),
 			});
 	}
 
@@ -875,18 +885,18 @@ export default class MessagesPage {
 			if (phase === 'upload') {
 				this.attachmentError(error as HttpErrorResponse, contact);
 			} else if (phase === 'edit') {
-				this.error.set('Не удалось изменить сообщение.');
+				this.error.set(this.i18n.t('messagesStatus.edit'));
 			} else if (error instanceof HttpErrorResponse && error.status === 429) {
 				const payload = error.error as { retryAfterSeconds?: number } | null;
 				this.error.set(
 					`Слишком часто. Повторите через ${payload?.retryAfterSeconds ?? 60} с.`,
 				);
 			} else if (error instanceof Error && error.name === 'TimeoutError') {
-				this.error.set('Сервер не ответил. Сообщение не отправлено.');
+				this.error.set(this.i18n.t('messagesStatus.serverTimeout'));
 			} else if (error instanceof HttpErrorResponse) {
 				this.error.set('Не удалось отправить сообщение.');
 			} else {
-				this.error.set('Не удалось зашифровать сообщение.');
+				this.error.set(this.i18n.t('messagesStatus.encrypt'));
 			}
 		} finally {
 			this.sending.set(false);
@@ -909,7 +919,7 @@ export default class MessagesPage {
 				contact.login,
 				self,
 				identity.bundle,
-				`Тестовый ответ: ${text}`,
+				this.i18n.t('messagesStatus.testReply', { text }),
 				this.encryptEnabled(),
 			);
 			await firstValueFrom(this.messaging.testReply(contact.login, envelope));
@@ -951,7 +961,7 @@ export default class MessagesPage {
 			this.forwardOpen.set(false);
 			this.forwardMessage.set(null);
 		} catch {
-			this.error.set('Не удалось переслать сообщение.');
+			this.error.set(this.i18n.t('messagesStatus.forward'));
 		}
 	}
 
@@ -987,7 +997,7 @@ export default class MessagesPage {
 						}),
 					);
 				},
-				error: () => this.error.set('Не удалось поставить реакцию.'),
+				error: () => this.error.set(this.i18n.t('messagesStatus.react')),
 			});
 	}
 
@@ -1059,7 +1069,7 @@ export default class MessagesPage {
 						label: blocked ? 'Заблокирован' : 'Незнакомец',
 					});
 				},
-				error: () => this.error.set('Не удалось изменить блокировку.'),
+				error: () => this.error.set(this.i18n.t('messagesStatus.block')),
 			});
 	}
 
@@ -1089,7 +1099,7 @@ export default class MessagesPage {
 					this.deleteOpen.set(false);
 					this.deleteTarget.set(null);
 				},
-				error: () => this.error.set('Не удалось удалить диалог.'),
+				error: () => this.error.set(this.i18n.t('messagesStatus.delete')),
 			});
 	}
 

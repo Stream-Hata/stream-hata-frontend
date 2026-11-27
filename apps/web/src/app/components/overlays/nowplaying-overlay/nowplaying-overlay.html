@@ -12,8 +12,8 @@
           (currentTimeChange)="onMediaTime($event)"
           (playing)="onMediaPlaying()"
           (pause)="onMediaPause()"
-          (ended)="nextTrack()"
-          (error)="handleVideoError()"
+          (ended)="handleMediaEnded($event)"
+          (error)="handleMediaError($event)"
           (loadedmetadata)="onMediaMetadata($event)"
           tuiMedia
         ></audio>
@@ -28,8 +28,8 @@
           (currentTimeChange)="onMediaTime($event)"
           (playing)="onMediaPlaying()"
           (pause)="onMediaPause()"
-          (ended)="nextTrack()"
-          (error)="handleVideoError()"
+          (ended)="handleMediaEnded($event)"
+          (error)="handleMediaError($event)"
           (loadedmetadata)="onMediaMetadata($event)"
           tuiMedia
         ></video>
@@ -57,14 +57,14 @@
           <span class="nowplaying-cover nowplaying-cover-empty" aria-hidden="true">♪</span>
         }
         @if (searchingAudio()) {
-          <span class="nowplaying-error">Ищу рабочую аудиоссылку…</span>
+          <span class="nowplaying-error">{{ 'nowPlayingOverlay.2' | translate }}</span>
         }
         @if (videoError() && track.kind !== 'audio') {
-          <span class="nowplaying-error">Видео недоступно встраиванию</span>
+          <span class="nowplaying-error">{{ 'nowPlayingOverlay.1' | translate }}</span>
         }
         @if (needsGesture()) {
           <button class="nowplaying-play" type="button" (click)="resumePlayback()">
-            ▶ Включить звук
+            {{ 'nowPlayingOverlay.4' | translate }}
           </button>
         }
         <div class="nowplaying-meta">
@@ -87,7 +87,7 @@
           </button>
         }
         <button class="nowplaying-control nowplaying-skip" type="button" (click)="skipTrack()">
-          Пропустить →
+          {{ 'nowPlayingOverlay.3' | translate }}
         </button>
       </div>
     }

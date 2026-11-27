@@ -1,8 +1,8 @@
 <div class="jk-page">
   <header class="jk-page-header">
     <div class="jk-page-header-text">
-      <h1 class="jk-h1">Опросы и предикты</h1>
-      <p class="jk-caption">Нативные голосования Twitch — создание, зеркало и история.</p>
+      <h1 class="jk-h1">{{ 'pollsPage.9' | translate }}</h1>
+      <p class="jk-caption">{{ 'pollsPage.7' | translate }}</p>
     </div>
 
     <div class="jk-page-actions">
@@ -13,7 +13,7 @@
         appearance="jkit-tint"
         tuiButton
       >
-        Завершить опрос
+        {{ 'pollsPage.4' | translate }}
       </button>
     </div>
   </header>
@@ -49,10 +49,10 @@
       } @else {
         <div class="jk-card jk-empty">
           <span class="jk-empty-icon"><tui-icon icon="@tui.bar-chart-3" /></span>
-          <span class="jk-h4">Активного опроса нет</span>
+          <span class="jk-h4">{{ 'pollsPage.1' | translate }}</span>
           <span
             class="jk-body-sm jk-muted"
-          >Создайте опрос справа — он появится прямо в чате Twitch.</span
+          >{{ 'pollsPage.11' | translate }}</span
         >
       </div>
     }
@@ -111,19 +111,19 @@
           </table>
         </div>
       } @else {
-        <p class="jk-body-sm jk-muted">Завершённые опросы появятся здесь.</p>
+        <p class="jk-body-sm jk-muted">{{ 'pollsPage.5' | translate }}</p>
       }
     </section>
   </div>
 
   <aside class="jk-card side-col">
-    <h2 class="jk-h4">Новый опрос</h2>
+    <h2 class="jk-h4">{{ 'pollsPage.8' | translate }}</h2>
 
     <span class="jk-label">Вопрос</span>
     <tui-textfield>
       <input
-        aria-label="Вопрос опроса"
-        placeholder="Куда идём дальше?"
+        aria-label="{{ 'attrs.24' | translate }}"
+        placeholder="{{ 'attrs.160' | translate }}"
         type="text"
         [value]="title()"
         (input)="title.set(value($event))"
@@ -131,10 +131,10 @@
         />
       </tui-textfield>
 
-      <span class="jk-label">Варианты (по одному на строку)</span>
+      <span class="jk-label">{{ 'pollsPage.2' | translate }}</span>
       <tui-textfield>
         <textarea
-          aria-label="Варианты опроса"
+          aria-label="{{ 'attrs.9' | translate }}"
           rows="4"
           [value]="choices()"
           (input)="choices.set(value($event))"
@@ -142,10 +142,10 @@
         ></textarea>
       </tui-textfield>
 
-      <span class="jk-label">Длительность, сек</span>
+      <span class="jk-label">{{ 'pollsPage.3' | translate }}</span>
       <tui-textfield>
         <input type="number" tuiInput
-          aria-label="Длительность опроса" max="1800" min="15"
+          aria-label="{{ 'attrs.32' | translate }}" max="1800" min="15"
 
           [value]="duration()"
           (input)="duration.set(+value($event))"
@@ -158,12 +158,12 @@
 
         <div class="create-actions">
           <button appearance="primary" tuiButton type="button" (click)="create()">
-            Запустить опрос
+            {{ 'pollsPage.6' | translate }}
           </button>
         </div>
 
         <p class="jk-caption">
-          Предикты и опросы, запущенные вручную в Twitch, тоже зеркалируются сюда автоматически.
+          {{ 'pollsPage.10' | translate }}
         </p>
       </aside>
     </div>

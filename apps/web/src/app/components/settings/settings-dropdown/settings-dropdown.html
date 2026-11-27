@@ -2,13 +2,13 @@
   <section class="platforms">
     <div class="section-header">
       <div class="name" (click)="showHideMaintainersSet()">
-        <span>Список платформ</span>
+        <span>{{ 'settingsDropdown.platformList' | translate }}</span>
         <tui-icon
           [icon]="maintainersSetShown() ? '@tui.chevron-up' : '@tui.chevron-down'"
         ></tui-icon>
       </div>
       <br />
-      <span>Выбери тут не более 10 платформ</span>
+      <span>{{ 'settingsDropdown.platformLimit' | translate }}</span>
     </div>
 
     <div class="platforms-container" [class.expanded]="maintainersSetShown()">

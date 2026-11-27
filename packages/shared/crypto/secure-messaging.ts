@@ -19,6 +19,7 @@ export interface SecureEnvelope {
 	sender: string;
 	recipient: string;
 	keyId: string;
+	recipientKeyId?: string;
 	nonce?: string;
 	ciphertext?: string;
 	body?: string;
@@ -69,6 +70,7 @@ export async function encryptMessage(
 			sender: senderLogin,
 			recipient: recipientLogin,
 			keyId: sender.bundle.keyId,
+			recipientKeyId: recipient.keyId,
 			body: text,
 		};
 		const signature = await signPayload(sender, plain);
@@ -107,6 +109,7 @@ export async function encryptMessage(
 		sender: senderLogin,
 		recipient: recipientLogin,
 		keyId: sender.bundle.keyId,
+		recipientKeyId: recipient.keyId,
 		nonce: toBase64(nonce),
 		ciphertext: toBase64(new Uint8Array(ciphertext)),
 	};

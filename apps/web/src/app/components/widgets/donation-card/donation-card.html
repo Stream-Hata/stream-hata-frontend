@@ -7,8 +7,8 @@
 >
   @if (layout() !== 'table' && event(); as donation) {
     <article class="donation-card" [class]="animationClass()">
-      <span class="donation-kicker">{{ config().kicker || 'ДОНАТ' }}</span>
-      <strong class="donation-user">{{ donation.username || 'Зритель' }}</strong>
+      <span class="donation-kicker">{{ config().kicker || ('donationsPage.17' | translate) }}</span>
+      <strong class="donation-user">{{ donation.username || ('wheel.lot.viewer' | translate) }}</strong>
       @if (config().showAmount) {
         <span class="donation-amount">{{ donation.amount }} {{ donation.currency }}</span>
       }
@@ -21,13 +21,13 @@
   @if (layout() !== 'card' && rows().length) {
     <div class="donation-table">
       <div class="donation-table-head">
-        <span>Зритель</span>
-        <span>Сумма</span>
-        <span>Сообщение</span>
+        <span>{{ 'wheel.lot.viewer' | translate }}</span>
+        <span>{{ 'wheel.lot.amount' | translate }}</span>
+        <span>{{ 'messagesPage.26' | translate }}</span>
       </div>
       @for (row of rows(); track row.id) {
         <div class="donation-table-row" [class.donation-table-latest]="row.id === event()?.id">
-          <span class="donation-table-user">{{ row.username || 'Зритель' }}</span>
+          <span class="donation-table-user">{{ row.username || ('wheel.lot.viewer' | translate) }}</span>
           <span class="donation-table-amount">{{ row.amount }} {{ row.currency }}</span>
           <span class="donation-table-message">{{ row.message || '—' }}</span>
         </div>

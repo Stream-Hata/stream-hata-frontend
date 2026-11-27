@@ -8,7 +8,7 @@
     <div class="jk-page-actions">
       <button appearance="secondary-destructive" tuiButton type="button" (click)="logout()">
         <tui-icon icon="@tui.log-out" />
-        Выйти
+        {{ 'common.logout' | translate }}
       </button>
     </div>
   </header>
@@ -64,7 +64,7 @@
               type="button"
               (click)="unlinkSteam()"
             >
-              Отключить
+              {{ 'settings.disconnect' | translate }}
             </button>
           </div>
         } @else {
@@ -77,7 +77,7 @@
             >
           </div>
           <button appearance="primary" size="s" tuiButton type="button" (click)="linkSteam()">
-            Подключить Steam
+            {{ 'profilePage.7' | translate }}
           </button>
         </div>
       }
@@ -164,7 +164,7 @@
         } @else {
           <p class="jk-body-sm jk-muted">{{ i18n.t('profile.noSteam') }}</p>
           <button appearance="primary" size="s" tuiButton type="button" (click)="linkSteam()">
-            Подключить Steam
+            {{ 'profilePage.7' | translate }}
           </button>
         }
       </section>
@@ -186,7 +186,7 @@
           <tui-textfield>
             <tui-icon icon="@tui.search" />
             <input
-              placeholder="Найти игру в библиотеке Steam"
+              placeholder="{{ 'attrs.170' | translate }}"
               [formControl]="gameQuery"
               (input)="gamePage.set(1)"
               tuiInput
@@ -236,7 +236,7 @@
             [disabled]="safeGamePage() === 1"
             (click)="gamePage.set(safeGamePage() - 1)"
           >
-            Назад
+            {{ 'common.back' | translate }}
           </button>
           <span class="jk-caption">Страница {{ safeGamePage() }} из {{ gamePages() }}</span>
           <button
@@ -247,7 +247,7 @@
             [disabled]="safeGamePage() === gamePages()"
             (click)="gamePage.set(safeGamePage() + 1)"
           >
-            Вперёд
+            {{ 'common.forward' | translate }}
           </button>
         </div>
       }
@@ -276,8 +276,8 @@
         (activeItemIndexChange)="setInventorySort($event)"
       >
         <button type="button">{{ i18n.t('profile.streamTitle') }}</button>
-        <button type="button">Количество</button>
-        <button type="button">Тип</button>
+        <button type="button">{{ 'common.quantity' | translate }}</button>
+        <button type="button">{{ 'events.type' | translate }}</button>
       </tui-segmented>
     </div>
 
@@ -297,8 +297,8 @@
     } @else {
       <div class="jk-empty">
         <tui-icon icon="@tui.package" />
-        <span class="jk-h4">Инвентарь пуст или закрыт</span>
-        <span class="jk-caption">Проверьте публичность инвентаря Steam.</span>
+        <span class="jk-h4">{{ 'profilePage.4' | translate }}</span>
+        <span class="jk-caption">{{ 'profilePage.8' | translate }}</span>
       </div>
     }
   </section>
@@ -307,7 +307,7 @@
     <div class="profile-toolbar">
       <tui-textfield tuiChevron>
         <input
-          aria-label="Фильтр достижений по игре"
+          aria-label="{{ 'attrs.128' | translate }}"
           [readonly]="true"
           [value]="achievementGameLabel()"
           tuiInput
@@ -327,8 +327,8 @@
     @if (achievementsLoading()) {
       <div class="jk-empty">
         <tui-icon icon="@tui.loader" />
-        <span class="jk-h4">Загружаем достижения</span>
-        <span class="jk-caption">Steam может отвечать до минуты.</span>
+        <span class="jk-h4">{{ 'profilePage.3' | translate }}</span>
+        <span class="jk-caption">{{ 'profilePage.1' | translate }}</span>
       </div>
     } @else if (filteredAchievements().length) {
       <div class="steam-achievements">
@@ -358,7 +358,7 @@
               >Получено {{ achievementDate(achievement.unlockTime) }}</span
             >
           } @else {
-            <span appearance="neutral" tuiBadge>Не получено</span>
+            <span appearance="neutral" tuiBadge>{{ 'profilePage.5' | translate }}</span>
           }
         </article>
       }
@@ -366,8 +366,8 @@
   } @else {
     <div class="jk-empty">
       <tui-icon icon="@tui.trophy" />
-      <span class="jk-h4">Достижений не найдено</span>
-      <span class="jk-caption">Подключите Steam или выберите другую игру.</span>
+      <span class="jk-h4">{{ 'profilePage.2' | translate }}</span>
+      <span class="jk-caption">{{ 'profilePage.6' | translate }}</span>
     </div>
   }
 </section>

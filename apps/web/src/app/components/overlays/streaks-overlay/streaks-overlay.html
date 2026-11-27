@@ -6,7 +6,7 @@
         <strong class="streak-name">{{ event.displayName }}</strong>
         <span class="streak-count">{{ event.streakCount }} стриков подряд</span>
         @if (milestone()) {
-          <span class="streak-badge">Милстоун!</span>
+          <span class="streak-badge">{{ 'streaksOverlay.1' | translate }}</span>
         }
       </div>
       <span class="streak-points">+{{ event.channelPointsAwarded }}</span>

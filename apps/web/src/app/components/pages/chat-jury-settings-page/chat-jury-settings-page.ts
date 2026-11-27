@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { I18nService } from '@api/i18n.service';
 import { TriggersService } from '@api/ops.services';
 import { signalControl } from '@shared/helpers/form-control';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import {
 	TuiButton,
 	TuiDropdown,
@@ -50,6 +51,7 @@ const SELECT_LABELS: Record<string, string> = {
 		TuiTabs,
 		TuiTextarea,
 		TuiTextfield,
+		TranslatePipe,
 	],
 	providers: [
 		tuiItemsHandlersProvider({

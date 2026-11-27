@@ -8,6 +8,7 @@ import { Component, computed, DestroyRef, effect, inject, signal } from '@angula
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { GamesService } from '@api/engagement.services';
 import { MediaService } from '@api/media.service';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { catchError, of, switchMap, timer } from 'rxjs';
 
 const DEFAULT_APPEARANCE: WheelAppearance = {
@@ -32,6 +33,7 @@ const DEFAULT_APPEARANCE: WheelAppearance = {
 };
 
 @Component({
+	imports: [TranslatePipe],
 	selector: 'app-wheel-overlay',
 	styleUrl: './wheel-overlay.scss',
 	templateUrl: './wheel-overlay.html',

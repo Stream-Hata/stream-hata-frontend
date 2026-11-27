@@ -7,7 +7,7 @@
     <div class="jk-page-actions">
       <button type="button" appearance="flat" tuiButton (click)="openGraph()">
         <tui-icon icon="@tui.network" />
-        Граф отношений
+        {{ 'messagesPage.5' | translate }}
       </button>
     </div>
   </header>
@@ -36,7 +36,7 @@
       <div class="twitch-head">
         <tui-textfield class="twitch-channel">
           <input
-            placeholder="Логин Twitch-канала"
+            placeholder="{{ 'attrs.161' | translate }}"
             [value]="twitchChannel()"
             (input)="twitchChannel.set($any($event.target).value)"
             (keydown.enter)="connectTwitch()"
@@ -61,13 +61,13 @@
             <span>{{ message.text }}</span>
           </div>
         } @empty {
-        <p class="jk-caption">Введите канал и подключитесь, чтобы читать Twitch-чат.</p>
+        <p class="jk-caption">{{ 'messagesPage.2' | translate }}</p>
       }
     </div>
     <div class="twitch-composer">
       <tui-textfield class="twitch-channel">
         <input
-          placeholder="Сообщение в Twitch-чат…"
+          placeholder="{{ 'attrs.189' | translate }}"
           [value]="twitchDraft()"
           (input)="twitchDraft.set($any($event.target).value)"
           (keydown.enter)="sendTwitch()"
@@ -75,7 +75,7 @@
           />
         </tui-textfield>
         <button type="button" size="s" (click)="sendTwitch()" appearance="primary" tuiButton>
-          Отправить
+          {{ 'settings.send' | translate }}
         </button>
       </div>
     </section>
@@ -88,7 +88,7 @@
   @if (loading()) {
     <div class="jk-card jk-empty chat-loading">
       <span class="chat-spinner" aria-hidden="true"></span>
-      <span>Загружаем контакты…</span>
+      <span>{{ 'messagesPage.6' | translate }}</span>
     </div>
   } @else {
     <div class="messenger-layout" [hidden]="tab() === 'twitch'">
@@ -113,7 +113,7 @@
             tuiButton
           >
             <tui-icon icon="@tui.bot" />
-            Тестовый собеседник
+            {{ 'messagesPage.17' | translate }}
           </button>
           <div class="contacts-list">
             @for (contact of filteredContacts(); track contact.login) {
@@ -140,7 +140,7 @@
             </button>
           } @empty {
           @if (searching()) {
-            <p class="jk-caption">Ищем стримера…</p>
+            <p class="jk-caption">{{ 'messagesPage.8' | translate }}</p>
           } @else {
             <p class="jk-caption">{{ i18n.t('messenger.empty') }}</p>
             @if (search().trim()) {
@@ -192,7 +192,7 @@
           <tui-icon icon="@tui.search" />
           <input
             type="search"
-            placeholder="Поиск по сообщениям…"
+            placeholder="{{ 'attrs.181' | translate }}"
             [value]="messageQuery()"
             (input)="messageQuery.set($any($event.target).value)"
             tuiInput
@@ -212,8 +212,8 @@
             <button
               type="button"
               size="s"
-              title="Очистить диалог"
-              aria-label="Очистить диалог"
+              title="{{ 'attrs.82' | translate }}"
+              aria-label="{{ 'attrs.82' | translate }}"
               (click)="clearConversation()"
               appearance="flat"
               tuiButton
@@ -243,7 +243,7 @@
 
         @if (!encryptEnabled()) {
           <p class="plain-warning">
-            Шифрование выключено: сообщения будут храниться на сервере в открытом виде.
+            {{ 'messagesPage.23' | translate }}
           </p>
         }
 
@@ -251,7 +251,7 @@
           @if (messagesLoading()) {
             <div class="chat-loading chat-loading-inline">
               <span class="chat-spinner" aria-hidden="true"></span>
-              <span>Загружаем переписку…</span>
+              <span>{{ 'messagesPage.7' | translate }}</span>
             </div>
           }
           @if (securityNotices().length) {
@@ -259,7 +259,7 @@
               @for (notice of securityNotices(); track notice.id) {
                 <article class="security-notice" role="alert">
                   <div class="security-notice-copy">
-                    <strong>Опасное вложение заблокировано</strong>
+                    <strong>{{ 'messagesPage.11' | translate }}</strong>
                     <span> {{ notice.fileName || notice.kind }} · {{ notice.reason }} </span>
                     <span class="security-notice-hash">{{ notice.fileHash }}</span>
                   </div>
@@ -269,7 +269,7 @@
                     appearance="flat"
                     tuiButton
                   >
-                    Посмотреть отчёт
+                    {{ 'messagesPage.14' | translate }}
                   </button>
                 </article>
               }
@@ -283,7 +283,7 @@
               (react)="react($event.message, $event.emoji)"
               />
             } @empty {
-            <p class="jk-caption">Сообщений пока нет. Напишите первым.</p>
+            <p class="jk-caption">{{ 'messagesPage.16' | translate }}</p>
           }
         </div>
 
@@ -300,14 +300,14 @@
               appearance="flat"
               tuiButton
             >
-              Закрыть
+              {{ 'chatProfile.close' | translate }}
             </button>
           </div>
         }
         @if (pendingAttachment(); as attachment) {
           <div class="attachment-preview">
             @if (attachment.previewUrl) {
-              <img class="attachment-thumb" [src]="attachment.previewUrl" alt="Предпросмотр вложения" />
+              <img class="attachment-thumb" [src]="attachment.previewUrl" alt="{{ 'attrs.210' | translate }}" />
             } @else {
               <span class="attachment-file-icon"><tui-icon icon="@tui.file" /></span>
             }
@@ -318,7 +318,7 @@
             <button type="button" size="xs" appearance="flat" tuiButton (click)="toggleAttachmentDocument()">
               {{ attachment.asDocument ? 'Обычным вложением' : 'Отправить документом' }}
             </button>
-            <button type="button" size="xs" appearance="flat" tuiButton aria-label="Убрать вложение" (click)="removeAttachment()">
+            <button type="button" size="xs" appearance="flat" tuiButton aria-label="{{ 'attrs.119' | translate }}" (click)="removeAttachment()">
               <tui-icon icon="@tui.x" />
             </button>
           </div>
@@ -327,7 +327,7 @@
           <div class="reply-preview">
             <span>Ответ на: {{ quoted.text.slice(0, 120) }}</span>
             <button type="button" size="xs" (click)="cancelReply()" appearance="flat" tuiButton>
-              Отмена
+              {{ 'commands.variableCancel' | translate }}
             </button>
           </div>
         }
@@ -335,7 +335,7 @@
           <div class="reply-preview editing-preview">
             <span>Редактирование: {{ edited.text.slice(0, 120) }}</span>
             <button type="button" size="xs" (click)="cancelEdit()" appearance="flat" tuiButton>
-              Отмена
+              {{ 'commands.variableCancel' | translate }}
             </button>
           </div>
         }
@@ -343,8 +343,8 @@
           <tui-textfield class="composer-field">
     <textarea
       maxlength="8192"
-      placeholder="Сообщение…"
-      title="Enter — отправить · Shift+Enter — новая строка · Ctrl+Shift+Enter — отправить кодом"
+      placeholder="{{ 'attrs.190' | translate }}"
+      title="{{ 'attrs.202' | translate }}"
       #composerInput
       [value]="draft()"
       [disabled]="relationship()?.blocked ?? false"
@@ -355,7 +355,7 @@
             ></textarea>
           </tui-textfield>
           <button type="button" size="s" (click)="sendAsCode()" appearance="flat" tuiButton>
-            Код + Enter
+            {{ 'messagesPage.9' | translate }}
           </button>
           <input
             accept="image/avif,image/bmp,image/gif,image/jpeg,image/png,image/webp,audio/*,video/mp4,video/webm,application/pdf,text/plain,application/zip"
@@ -376,7 +376,7 @@
               <tui-icon icon="@tui.paperclip" />
             </button>
             <button type="button" size="s" (click)="formatDraftCode()" appearance="flat" tuiButton>
-              Формат
+              {{ 'common.format' | translate }}
             </button>
             <button
               type="button"
@@ -392,8 +392,8 @@
         } @else {
           <div class="jk-empty">
             <tui-icon icon="@tui.messages-square" />
-            <span class="jk-h4">Выберите стримера</span>
-            <span class="jk-caption">Слева список стримеров с настроенным мессенджером.</span>
+            <span class="jk-h4">{{ 'messagesPage.4' | translate }}</span>
+            <span class="jk-caption">{{ 'messagesPage.15' | translate }}</span>
           </div>
         }
       </section>
@@ -423,33 +423,33 @@
             {{ menu.contact.archived ? 'Из архива' : 'В архив' }}
           </button>
           <button type="button" (click)="deleteDialog(menu.contact, 'me'); closeMenu()">
-            Удалить у себя
+            {{ 'messagesPage.20' | translate }}
           </button>
           <button type="button" class="context-danger" (click)="deleteDialog(menu.contact, 'all')">
-            Удалить для всех
+            {{ 'messagesPage.19' | translate }}
           </button>
         } @else if (menu.kind === 'format') {
-          <span class="context-title">Форматирование</span>
+          <span class="context-title">{{ 'messagesPage.24' | translate }}</span>
           <button type="button" role="menuitem" (click)="formatDraftCode(); closeMenu()">
-            Форматировать код
+            {{ 'messagesPage.22' | translate }}
           </button>
           <button type="button" role="menuitem" (click)="closeMenu(); sendAsCode()">
-            Отправить как код
+            {{ 'messagesPage.12' | translate }}
           </button>
           <button type="button" role="menuitem" (click)="applyFormat('bold')">
-            <strong>Жирный</strong>
+            <strong>{{ 'siteBuilder.toolBold' | translate }}</strong>
           </button>
           <button type="button" role="menuitem" (click)="applyFormat('italic')">
-            <em>Курсив</em>
+            <em>{{ 'siteBuilder.toolItalic' | translate }}</em>
           </button>
           <button type="button" role="menuitem" (click)="applyFormat('code')">
-            <code>Код</code>
+            <code>{{ 'siteBuilder.toolCode' | translate }}</code>
           </button>
-          <button type="button" role="menuitem" (click)="applyFormat('spoiler')">Спойлер</button>
+          <button type="button" role="menuitem" (click)="applyFormat('spoiler')">{{ 'common.spoiler' | translate }}</button>
           <button type="button" role="menuitem" (click)="applyFormat('codeblock')">
-            Блок кода
+            {{ 'messagesPage.1' | translate }}
           </button>
-          <span class="context-title">Цвет</span>
+          <span class="context-title">{{ 'messagesPage.25' | translate }}</span>
           <div class="color-row">
             @for (
             color of ['#ff2ea6', '#ff5c5c', '#ff9f1a', '#39ff88', '#22e0ff', '#b388ff'];
@@ -466,7 +466,7 @@
           }
         </div>
       } @else {
-        <span class="context-title">Сообщение</span>
+        <span class="context-title">{{ 'messagesPage.26' | translate }}</span>
         <div class="reaction-picker">
           @for (emoji of ['👍', '❤️', '😂', '😮', '😢']; track emoji) {
             <button
@@ -479,15 +479,15 @@
           }
         </div>
         <button type="button" role="menuitem" (click)="copyMessage(menu.message)">
-          Копировать
+          {{ 'settings.copy' | translate }}
         </button>
-        <button type="button" role="menuitem" (click)="reply(menu.message)">Ответить</button>
+        <button type="button" role="menuitem" (click)="reply(menu.message)">{{ 'discussion.reply' | translate }}</button>
         <button type="button" role="menuitem" (click)="openForward(menu.message)">
-          Переслать
+          {{ 'common.forward' | translate }}
         </button>
         @if (menu.message.mine) {
           <button type="button" role="menuitem" (click)="startEdit(menu.message)">
-            Редактировать
+            {{ 'blog.edit' | translate }}
           </button>
           <button
             type="button"
@@ -495,7 +495,7 @@
             class="context-danger"
             (click)="deleteMessage(menu.message)"
           >
-            Удалить
+            {{ 'blog.delete' | translate }}
           </button>
         }
       }
@@ -509,14 +509,14 @@
 >
   @if (messageDeleteTarget(); as message) {
     <div class="delete-dialog">
-      <p>Удалить это сообщение?</p>
+      <p>{{ 'messagesPage.21' | translate }}</p>
       <p class="jk-caption">{{ message.text.slice(0, 160) }}</p>
       <div class="delete-actions">
         <button type="button" (click)="messageDeleteOpen.set(false)" appearance="flat" tuiButton>
-          Отмена
+          {{ 'commands.variableCancel' | translate }}
         </button>
         <button type="button" (click)="confirmDeleteMessage()" appearance="primary" tuiButton>
-          Удалить
+          {{ 'blog.delete' | translate }}
         </button>
       </div>
     </div>
@@ -534,10 +534,10 @@
     </p>
     <div class="delete-actions">
       <button type="button" (click)="deleteOpen.set(false)" appearance="flat" tuiButton>
-        Отмена
+        {{ 'commands.variableCancel' | translate }}
       </button>
       <button type="button" (click)="confirmClearConversation()" appearance="primary" tuiButton>
-        Удалить
+        {{ 'blog.delete' | translate }}
       </button>
     </div>
   </div>
@@ -557,7 +557,7 @@
         </span>
       </button>
     } @empty {
-    <p class="jk-caption">Нет доступных собеседников.</p>
+    <p class="jk-caption">{{ 'messagesPage.10' | translate }}</p>
   }
 </div>
 </ng-template>
@@ -567,12 +567,15 @@
   [tuiDialogOptions]="{ label: 'Граф отношений', size: 'l' }"
 >
   <div class="graph-card">
-    <span class="jk-caption">Толщина связи зависит от интенсивности общения.</span>
-    <svg class="graph-svg" viewBox="0 0 320 320" role="img" aria-label="Граф отношений стримеров">
-      @for (node of graphNodes(); track node.login) {
+    <span class="jk-caption">{{ 'messagesPage.18' | translate }}</span>
+    <svg class="graph-svg" viewBox="0 0 320 320" role="img" aria-label="{{ 'attrs.28' | translate }}">
+      @for (node of graphNodes(); track node.login; let index = $index) {
         <line
+          class="graph-edge"
           [attr.x2]="node.x"
           [attr.y2]="node.y"
+          [attr.pathLength]="1"
+          [style.animation-delay.ms]="index * 45"
           [attr.stroke-width]="strokeWidth(node.strength)"
           [attr.stroke]="
           node.label === 'Друг'
@@ -585,17 +588,19 @@
           y1="160"
           />
           <circle
+            class="graph-node"
             [attr.cx]="node.x"
             [attr.cy]="node.y"
             [attr.fill]="graphNodeColor(node.label)"
+            [style.animation-delay.ms]="index * 55"
             (click)="pickGraphNode(node.login)"
             r="13"
             />
-            <text [attr.x]="node.x" [attr.y]="node.y + 28" text-anchor="middle">
+            <text class="graph-label" [attr.x]="node.x" [attr.y]="node.y + 28" text-anchor="middle" [style.animation-delay.ms]="index * 55 + 120">
               {{ node.displayName }}
             </text>
           }
-          <circle cx="160" cy="160" r="18" fill="#22e0ff" />
+          <circle class="graph-center-node" cx="160" cy="160" r="18" fill="#22e0ff" />
           <text
             class="graph-center"
             x="160"
@@ -629,11 +634,11 @@
         <div class="link-warning-actions">
           @if (warning.verdict !== 'malicious') {
             <button type="button" (click)="continueLink()" appearance="primary" tuiButton>
-              Перейти
+              {{ 'gameDetails.go' | translate }}
             </button>
           }
           <button type="button" (click)="linkWarningOpen.set(false)" appearance="flat" tuiButton>
-            Закрыть
+            {{ 'chatProfile.close' | translate }}
           </button>
         </div>
       </div>
@@ -646,7 +651,7 @@
   >
     @if (securityNotice(); as notice) {
       <div class="security-notice-report">
-        <h3 class="jk-h4 link-warning-danger">Вложение заблокировано</h3>
+        <h3 class="jk-h4 link-warning-danger">{{ 'messagesPage.3' | translate }}</h3>
         <p>{{ notice.reason }}</p>
         <dl class="security-notice-meta">
           <dt>Файл</dt>
@@ -659,11 +664,11 @@
           <dd>@{{ notice.sender }}</dd>
         </dl>
         <details>
-          <summary>Полный отчёт</summary>
+          <summary>{{ 'messagesPage.13' | translate }}</summary>
           <pre>{{ notice.report | json }}</pre>
         </details>
         <button type="button" (click)="securityNoticeOpen.set(false)" appearance="flat" tuiButton>
-          Закрыть
+          {{ 'chatProfile.close' | translate }}
         </button>
       </div>
     }

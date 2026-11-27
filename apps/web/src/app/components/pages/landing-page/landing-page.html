@@ -6,17 +6,17 @@
       </a>
 
       <nav class="nav-links">
-        <a href="#features">Возможности</a>
-        <a href="#widgets">Виджеты</a>
-        <a routerLink="/blog" routerLinkActive="nav-link-active">Блог</a>
-        <a routerLink="/games" routerLinkActive="nav-link-active">Игры</a>
-        <a routerLink="/faq" routerLinkActive="nav-link-active">FAQ</a>
-        <a routerLink="/suggest-game" routerLinkActive="nav-link-active">Предложить игру</a>
-        <a routerLink="/about" routerLinkActive="nav-link-active">О стримере</a>
+        <a href="#features">{{ 'landing.features' | translate }}</a>
+        <a href="#widgets">{{ 'settings.widgetsTitle' | translate }}</a>
+        <a href="https://streamhata.rdpctd.dev/blog" target="_blank" rel="noopener noreferrer">{{ 'blog.title' | translate }}</a>
+        <a routerLink="/games" routerLinkActive="nav-link-active">{{ 'search.games' | translate }}</a>
+        <a routerLink="/faq" routerLinkActive="nav-link-active">{{ 'common.faq' | translate }}</a>
+        <a routerLink="/suggest-game" routerLinkActive="nav-link-active">{{ 'landing.32' | translate }}</a>
+        <a routerLink="/about" routerLinkActive="nav-link-active">{{ 'landing.26' | translate }}</a>
       </nav>
 
-      <a class="nav-link" routerLink="/events" tuiLink>События</a>
-      <a class="nav-cta" [href]="downloadUrl" appearance="primary" tuiButton>Скачать приложение</a>
+      <a class="nav-link" routerLink="/events" tuiLink>{{ 'nav.events' | translate }}</a>
+      <a class="nav-cta" [href]="downloadUrl" appearance="primary" tuiButton>{{ 'landing.34' | translate }}</a>
     </div>
   </header>
 
@@ -24,18 +24,16 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <span class="eyebrow">Для стримеров Twitch</span>
-          <h1 class="hero-title">Чат решает.<br />Стрим живёт.</h1>
+          <span class="eyebrow">{{ 'landing.20' | translate }}</span>
+          <h1 class="hero-title">{{ 'landing.43' | translate }}<br />{{ 'landing.38' | translate }}</h1>
           <p class="hero-sub">
-            Nameless StreamHata превращает советы из чата в голосования. AI оценивает совет, зрители
-            голосуют, виджеты выводят результат в эфир — без ручного туринга. Панель работает как
-            desktop-приложение; лендинг нужен только для установки и справки.
+            {{ 'landing.6' | translate }}
           </p>
 
           <div class="hero-actions">
-            <a appearance="primary" size="l" tuiButton [href]="downloadUrl">Скачать приложение</a>
-            <a appearance="secondary" size="l" tuiButton routerLink="/faq">FAQ и справка</a>
-            <a appearance="flat" size="l" tuiButton routerLink="/suggest-game">Предложить игру</a>
+            <a appearance="primary" size="l" tuiButton [href]="downloadUrl">{{ 'landing.34' | translate }}</a>
+            <a appearance="secondary" size="l" tuiButton routerLink="/faq">{{ 'shell.faqHelp' | translate }}</a>
+            <a appearance="flat" size="l" tuiButton routerLink="/suggest-game">{{ 'landing.32' | translate }}</a>
           </div>
         </div>
 
@@ -52,7 +50,7 @@
 
             <div class="browser-body">
               <app-jury-preview />
-              <p class="browser-caption">Живой превью-виджет прямо на сцене</p>
+              <p class="browser-caption">{{ 'landing.21' | translate }}</p>
             </div>
           </div>
         </div>
@@ -62,9 +60,9 @@
     <section class="section" id="features">
       <div class="container">
         <header class="section-header">
-          <h2 class="jk-h2">Все возможности</h2>
+          <h2 class="jk-h2">{{ 'landing.16' | translate }}</h2>
           <p class="jk-body-sm jk-muted">
-            Чат-жюри, виджеты, игры, модерация и интеграции — всё в одном приложении.
+            {{ 'landing.44' | translate }}
           </p>
         </header>
 
@@ -73,12 +71,12 @@
             <span class="jk-icon-tile">
               <tui-icon icon="@tui.hand" />
             </span>
-            <h3 class="jk-h3">Чат-жюри</h3>
+            <h3 class="jk-h3">{{ 'settings.juryTitle' | translate }}</h3>
             <p class="jk-body-sm jk-muted">
-              Советы из чата превращаются в голосование. AI отсекает шум, зрители решают.
+              {{ 'landing.36' | translate }}
             </p>
             <a class="more-link" [href]="downloadUrl" tuiLink>
-              Подробнее
+              {{ 'common.more' | translate }}
               <tui-icon icon="@tui.chevron-right" />
             </a>
           </article>
@@ -87,12 +85,12 @@
             <span class="jk-icon-tile jk-icon-tile-cyan">
               <tui-icon icon="@tui.blocks" />
             </span>
-            <h3 class="jk-h3">Виджеты OBS</h3>
+            <h3 class="jk-h3">{{ 'landing.12' | translate }}</h3>
             <p class="jk-body-sm jk-muted">
-              Компактные оверлеи с прозрачным фоном: жюри, таймер, алерты.
+              {{ 'landing.23' | translate }}
             </p>
             <a class="more-link" [href]="downloadUrl" tuiLink>
-              Подробнее
+              {{ 'common.more' | translate }}
               <tui-icon icon="@tui.chevron-right" />
             </a>
           </article>
@@ -101,12 +99,12 @@
             <span class="jk-icon-tile jk-icon-tile-yellow">
               <tui-icon icon="@tui.calendar-days" />
             </span>
-            <h3 class="jk-h3">События</h3>
+            <h3 class="jk-h3">{{ 'nav.events' | translate }}</h3>
             <p class="jk-body-sm jk-muted">
-              Планирование, таймлайн и участники. Рекорды, таймеры и достижения.
+              {{ 'landing.28' | translate }}
             </p>
             <a class="more-link" [href]="downloadUrl" tuiLink>
-              Подробнее
+              {{ 'common.more' | translate }}
               <tui-icon icon="@tui.chevron-right" />
             </a>
           </article>
@@ -115,12 +113,12 @@
             <span class="jk-icon-tile jk-icon-tile-green">
               <tui-icon icon="@tui.timer" />
             </span>
-            <h3 class="jk-h3">Таймеры</h3>
+            <h3 class="jk-h3">{{ 'commands.timers' | translate }}</h3>
             <p class="jk-body-sm jk-muted">
-              Countdown и count-up на любой вкус: минимальные, с подписью, компактные.
+              {{ 'landing.4' | translate }}
             </p>
             <a class="more-link" [href]="downloadUrl" tuiLink>
-              Подробнее
+              {{ 'common.more' | translate }}
               <tui-icon icon="@tui.chevron-right" />
             </a>
           </article>
@@ -129,12 +127,12 @@
             <span class="jk-icon-tile">
               <tui-icon icon="@tui.coins" />
             </span>
-            <h3 class="jk-h3">Баллы и магазин</h3>
+            <h3 class="jk-h3">{{ 'landing.10' | translate }}</h3>
             <p class="jk-body-sm jk-muted">
-              Лояльность за сообщения и просмотр, награды за баллы и топы зрителей.
+              {{ 'landing.24' | translate }}
             </p>
             <a class="more-link" [href]="downloadUrl" tuiLink>
-              Подробнее
+              {{ 'common.more' | translate }}
               <tui-icon icon="@tui.chevron-right" />
             </a>
           </article>
@@ -143,12 +141,12 @@
             <span class="jk-icon-tile jk-icon-tile-cyan">
               <tui-icon icon="@tui.disc" />
             </span>
-            <h3 class="jk-h3">Чат-игры</h3>
+            <h3 class="jk-h3">{{ 'landing.45' | translate }}</h3>
             <p class="jk-body-sm jk-muted">
-              Слоты, колесо, викторина и дуэли — настраиваемые команды и ставки.
+              {{ 'landing.35' | translate }}
             </p>
             <a class="more-link" [href]="downloadUrl" tuiLink>
-              Подробнее
+              {{ 'common.more' | translate }}
               <tui-icon icon="@tui.chevron-right" />
             </a>
           </article>
@@ -157,12 +155,12 @@
             <span class="jk-icon-tile jk-icon-tile-yellow">
               <tui-icon icon="@tui.shield" />
             </span>
-            <h3 class="jk-h3">Модерация</h3>
+            <h3 class="jk-h3">{{ 'nav.moderation' | translate }}</h3>
             <p class="jk-body-sm jk-muted">
-              Фильтры слов, ссылок и капса, AI-проверка токсичности и лог действий.
+              {{ 'landing.42' | translate }}
             </p>
             <a class="more-link" [href]="downloadUrl" tuiLink>
-              Подробнее
+              {{ 'common.more' | translate }}
               <tui-icon icon="@tui.chevron-right" />
             </a>
           </article>
@@ -171,12 +169,12 @@
             <span class="jk-icon-tile jk-icon-tile-green">
               <tui-icon icon="@tui.music" />
             </span>
-            <h3 class="jk-h3">Музыка и донаты</h3>
+            <h3 class="jk-h3">{{ 'landing.25' | translate }}</h3>
             <p class="jk-body-sm jk-muted">
-              Трек-лист из чата, 7TV-эмоты, DonationAlerts и выгрузка в Telegram.
+              {{ 'landing.39' | translate }}
             </p>
             <a class="more-link" [href]="downloadUrl" tuiLink>
-              Подробнее
+              {{ 'common.more' | translate }}
               <tui-icon icon="@tui.chevron-right" />
             </a>
           </article>
@@ -188,9 +186,9 @@
       <div class="container how-grid">
         <div class="how-left">
           <header class="section-header">
-            <h2 class="jk-h2">Как это работает</h2>
+            <h2 class="jk-h2">{{ 'landing.22' | translate }}</h2>
             <p class="jk-body-sm jk-muted">
-              AI классифицирует совет → зрители голосуют → виджет показывает итог.
+              {{ 'landing.3' | translate }}
             </p>
           </header>
 
@@ -200,10 +198,9 @@
                 <tui-icon icon="@tui.check" />
               </span>
               <div class="how-text">
-                <h3 class="jk-h4">AI и зрители — два разных сигнала</h3>
+                <h3 class="jk-h4">{{ 'landing.1' | translate }}</h3>
                 <p class="jk-body-sm jk-muted">
-                  Уверенность AI оценивает качество совета. Одобрение — реакцию зрителей. Они
-                  никогда не смешиваются в одном показателе.
+                  {{ 'landing.41' | translate }}
                 </p>
               </div>
             </article>
@@ -213,12 +210,12 @@
                 <tui-icon icon="@tui.blocks" />
               </span>
               <div class="how-text">
-                <h3 class="jk-h4">Виджеты живут отдельно</h3>
+                <h3 class="jk-h4">{{ 'landing.14' | translate }}</h3>
                 <p class="jk-body-sm jk-muted">
-                  OBS-виджеты — не часть панели. Компактные, прозрачные, готовые к эфиру.
+                  {{ 'landing.7' | translate }}
                 </p>
                 <a class="more-link how-link" [href]="downloadUrl" tuiLink>
-                  Открыть виджеты
+                  {{ 'settings.openWidgets' | translate }}
                   <tui-icon icon="@tui.arrow-right" />
                 </a>
               </div>
@@ -227,45 +224,45 @@
         </div>
 
         <aside class="flow-card">
-          <span class="jk-label">Поток решения</span>
+          <span class="jk-label">{{ 'landing.31' | translate }}</span>
 
           <ol class="flow">
             <li class="flow-step">
               <span class="flow-num">1</span>
               <div class="flow-content">
-                <span class="flow-title">Сообщение в чате</span>
-                <span class="flow-desc">зритель: «спрячьтесь за бочкой»</span>
+                <span class="flow-title">{{ 'landing.37' | translate }}</span>
+                <span class="flow-desc">{{ 'landing.49' | translate }}</span>
               </div>
             </li>
             <li class="flow-step">
               <span class="flow-num">2</span>
               <div class="flow-content">
-                <span class="flow-title">AI классифицирует как совет</span>
-                <span class="flow-desc">доверие 88% · кандидат в жюри</span>
+                <span class="flow-title">{{ 'landing.2' | translate }}</span>
+                <span class="flow-desc">{{ 'landing.48' | translate }}</span>
               </div>
             </li>
             <li class="flow-step">
               <span class="flow-num">3</span>
               <div class="flow-content">
-                <span class="flow-title">Голосование открыто</span>
-                <span class="flow-desc">YEA 18 · NEI 7 · до конца 00:12</span>
+                <span class="flow-title">{{ 'landing.18' | translate }}</span>
+                <span class="flow-desc">{{ 'landing.8' | translate }}</span>
               </div>
             </li>
             <li class="flow-step">
               <span class="flow-num">4</span>
               <div class="flow-content">
-                <span class="flow-title">Вердикт в эфире</span>
-                <span class="flow-desc">одобрение 72% · действие применено</span>
+                <span class="flow-title">{{ 'landing.11' | translate }}</span>
+                <span class="flow-desc">{{ 'landing.50' | translate }}</span>
               </div>
             </li>
           </ol>
 
           <div class="flow-widget">
-            <span class="flow-widget-title">«Спрятаться»</span>
+            <span class="flow-widget-title">{{ 'landing.9' | translate }}</span>
             <span class="flow-widget-bar">
               <span class="flow-widget-fill"></span>
             </span>
-            <span class="flow-widget-caption">вердикт · одобрение 72%</span>
+            <span class="flow-widget-caption">{{ 'landing.47' | translate }}</span>
           </div>
         </aside>
       </div>
@@ -274,9 +271,9 @@
     <section class="section" id="widgets">
       <div class="container">
         <header class="section-header">
-          <h2 class="jk-h2">Виджеты для эфира</h2>
+          <h2 class="jk-h2">{{ 'landing.13' | translate }}</h2>
           <p class="jk-body-sm jk-muted">
-            Три пресета из библиотеки — копируйте URL и добавьте источник в OBS.
+            {{ 'landing.40' | translate }}
           </p>
         </header>
 
@@ -291,8 +288,8 @@
               </span>
             </div>
             <div class="widget-meta">
-              <h3 class="jk-h4">Чат-жюри</h3>
-              <p class="jk-caption">Вопрос, голоса и таймер — читается за секунду.</p>
+              <h3 class="jk-h4">{{ 'settings.juryTitle' | translate }}</h3>
+              <p class="jk-caption">{{ 'landing.15' | translate }}</p>
             </div>
           </a>
 
@@ -306,8 +303,8 @@
               </span>
             </div>
             <div class="widget-meta">
-              <h3 class="jk-h4">Таймер</h3>
-              <p class="jk-caption">Countdown и count-up с tabular-цифрами.</p>
+              <h3 class="jk-h4">{{ 'widgets.timer' | translate }}</h3>
+              <p class="jk-caption">{{ 'landing.5' | translate }}</p>
             </div>
           </a>
 
@@ -321,14 +318,14 @@
               </span>
             </div>
             <div class="widget-meta">
-              <h3 class="jk-h4">Алерты</h3>
-              <p class="jk-caption">Подписки и донаты — поверх сцены, без панелей.</p>
+              <h3 class="jk-h4">{{ 'widgets.alerts' | translate }}</h3>
+              <p class="jk-caption">{{ 'landing.30' | translate }}</p>
             </div>
           </a>
         </div>
 
         <a class="more-link widgets-link" [href]="downloadUrl" tuiLink>
-          Открыть библиотеку виджетов
+          {{ 'landing.27' | translate }}
           <tui-icon icon="@tui.arrow-right" />
         </a>
       </div>
@@ -342,23 +339,23 @@
           </span>
 
           <div class="twitch-copy">
-            <h3 class="jk-h4">Подключите Twitch</h3>
+            <h3 class="jk-h4">{{ 'landing.29' | translate }}</h3>
             <p class="jk-body-sm jk-muted">
-              Чтение чата, события канала и управление виджетами в один клик.
+              {{ 'landing.46' | translate }}
             </p>
           </div>
 
-          <a class="twitch-cta" [href]="downloadUrl" appearance="primary" tuiButton>Скачать</a>
+          <a class="twitch-cta" [href]="downloadUrl" appearance="primary" tuiButton>{{ 'landing.download' | translate }}</a>
         </div>
       </div>
     </section>
 
     <section class="cta">
       <div class="container cta-inner">
-        <h2 class="jk-h2">Готовы дать чату власть?</h2>
-        <p class="jk-body-sm jk-muted">Пять минут до первого голосования в эфире.</p>
+        <h2 class="jk-h2">{{ 'landing.19' | translate }}</h2>
+        <p class="jk-body-sm jk-muted">{{ 'landing.33' | translate }}</p>
         <a class="cta-btn" size="l" [href]="downloadUrl" appearance="primary" tuiButton>
-          Скачать приложение
+          {{ 'landing.34' | translate }}
         </a>
       </div>
     </section>
@@ -371,19 +368,19 @@
       </a>
 
       <nav class="footer-links">
-        <a href="#features">Возможности</a>
-        <a href="#widgets">Виджеты</a>
-        <a routerLink="/blog">Блог</a>
-        <a routerLink="/faq">FAQ</a>
-        <a href="https://status.streamhata.rdpctd.dev/">Статус</a>
-        <a routerLink="/suggest-game">Предложить игру</a>
-        <a routerLink="/about">О стримере</a>
+        <a href="#features">{{ 'landing.features' | translate }}</a>
+        <a href="#widgets">{{ 'settings.widgetsTitle' | translate }}</a>
+        <a href="https://streamhata.rdpctd.dev/blog" target="_blank" rel="noopener noreferrer">{{ 'blog.title' | translate }}</a>
+        <a routerLink="/faq">{{ 'common.faq' | translate }}</a>
+        <a href="https://status.streamhata.rdpctd.dev/">{{ 'blog.status' | translate }}</a>
+        <a routerLink="/suggest-game">{{ 'landing.32' | translate }}</a>
+        <a routerLink="/about">{{ 'landing.26' | translate }}</a>
         <a target="_blank" rel="noopener" [href]="twitchUrl">Twitch</a>
       </nav>
 
       <a class="footer-status" href="https://status.streamhata.rdpctd.dev/">
         <span class="jk-dot jk-dot-online"></span>
-        Все системы работают
+        {{ 'landing.17' | translate }}
       </a>
 
       <span class="jk-caption">© 2026 Nameless StreamHata</span>

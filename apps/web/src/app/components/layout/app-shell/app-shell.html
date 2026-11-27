@@ -5,8 +5,8 @@
       role="alert"
       [class.virus-banner-closing]="onboarding.virusClosing()"
     >
-      <strong>Это приложение является вирусом</strong>
-      <span>Вы решили, что это приложение является вирусом, и используете его на свой страх и риск.</span>
+      <strong>{{ i18n.t('shell.virusTitle') }}</strong>
+      <span>{{ i18n.t('shell.virusWarning') }}</span>
     </aside>
   }
 
@@ -85,7 +85,7 @@
         routerLinkActive="nav-item-active"
       >
         <tui-icon icon="@tui.activity" />
-        <span>Мониторинг ПК</span>
+        <span>{{ i18n.t('shell.pcMonitoring') }}</span>
       </a>
 
       <a
@@ -117,7 +117,7 @@
         (click)="menuOpen.set(false)"
       >
         <tui-icon icon="@tui.circle-help" />
-        <span>FAQ и справка</span>
+        <span>{{ i18n.t('shell.faqHelp') }}</span>
       </a>
 
     </nav>
@@ -137,7 +137,7 @@
     <button
       class="backdrop"
       type="button"
-      aria-label="Закрыть меню"
+      [attr.aria-label]="i18n.t('shell.closeMenu')"
       (click)="menuOpen.set(false)"
     ></button>
   }
@@ -148,7 +148,7 @@
         <button
           class="burger"
           type="button"
-          aria-label="Открыть меню"
+          [attr.aria-label]="i18n.t('shell.openMenu')"
           (click)="menuOpen.set(true)"
           appearance="flat"
           iconStart="@tui.menu"
@@ -272,7 +272,7 @@
             <button
               class="dock-toggle"
               type="button"
-              [attr.aria-label]="dockOpen() ? 'Закрыть меню' : 'Открыть меню'"
+              [attr.aria-label]="dockOpen() ? i18n.t('shell.closeMenu') : i18n.t('shell.openMenu')"
               [attr.aria-expanded]="dockOpen()"
               (click)="dockOpen.set(!dockOpen())"
             >
@@ -291,8 +291,8 @@
             <div class="idle-cat-speech">
               <span>{{ catPhrase() }}</span>
               <div class="idle-cat-actions">
-                <a routerLink="/app/stream" tuiLink (click)="hideCat()">Запустить стрим</a>
-                <button type="button" (click)="hideCat()">Позже</button>
+                <a routerLink="/app/stream" tuiLink (click)="hideCat()">{{ i18n.t('shell.startStream') }}</a>
+                <button type="button" (click)="hideCat()">{{ i18n.t('shell.later') }}</button>
               </div>
             </div>
             @if (idleCharacter() === 'cat') {
@@ -340,8 +340,8 @@
                 <div class="app-lock">
                   <section class="app-lock-card">
                     <span class="app-lock-icon"><tui-icon icon="@tui.lock" /></span>
-                    <h2 class="jk-h2">Приложение заблокировано</h2>
-                    <p class="jk-caption">Введите PIN, чтобы продолжить.</p>
+                    <h2 class="jk-h2">{{ i18n.t('shell.locked') }}</h2>
+                    <p class="jk-caption">{{ i18n.t('shell.enterPin') }}</p>
                     <tui-textfield>
                       <input
                         type="password"
@@ -361,7 +361,7 @@
                         (click)="unlock()"
                         appearance="primary"
                         tuiButton
-                      >Разблокировать</button>
+                      >{{ i18n.t('shell.unlock') }}</button>
                     </section>
                   </div>
                 }

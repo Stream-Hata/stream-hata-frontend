@@ -34,6 +34,7 @@ import { decryptRecovery, encryptRecovery } from '@shared/crypto/recovery';
 import { contrastRatio } from '@shared/helpers/color';
 import { signalControl } from '@shared/helpers/form-control';
 import { openOAuthInSystemBrowser } from '@shared/helpers/open-oauth-in-system-browser';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import {
 	TuiButton,
 	TuiDialog,
@@ -129,6 +130,7 @@ const SECTION_DEFS: { id: Section; labelKey: TranslationKey; icon: string }[] = 
 		TuiTabs,
 		TuiTextarea,
 		TuiTextfield,
+		TranslatePipe,
 	],
 	selector: 'app-settings-page',
 	providers: [
@@ -606,7 +608,7 @@ export default class SettingsPage {
 		this.notify.test().subscribe({
 			next: () => this.flash(this.notifySaved),
 			error: (response) =>
-				this.notifyError.set(response.error?.error ?? 'Не удалось отправить сообщение'),
+				this.notifyError.set(response.error?.error ?? this.i18n.t('settings.detail.errorSendMessage')),
 		});
 	}
 
@@ -891,7 +893,7 @@ export default class SettingsPage {
 			)
 			.catch((error) =>
 				this.alertTestStatus.set(
-					`Не удалось отправить: ${error instanceof Error ? error.message : String(error)}`,
+					`${this.i18n.t('settings.detail.errorSendingPrefix')} ${error instanceof Error ? error.message : String(error)}`,
 				),
 			);
 	}

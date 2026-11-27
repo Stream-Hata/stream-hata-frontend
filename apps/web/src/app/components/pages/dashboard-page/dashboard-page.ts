@@ -10,7 +10,7 @@ import { ChatJuryService } from '@api/chat-jury.service';
 import { I18nService } from '@api/i18n.service';
 import { AnalyticsService } from '@api/stream.services';
 import { TwitchService } from '@api/twitch.service';
-import { WebglHelp } from '@shared/components/webgl-help/webgl-help';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import {
 	TuiTable,
 	TuiTableTbody,
@@ -36,8 +36,8 @@ import { ApprovalRing } from '../../ui/approval-ring/approval-ring';
 		TuiTableTd,
 		TuiTableTh,
 		TuiTableThead,
-		WebglHelp,
 		ApprovalRing,
+		TranslatePipe,
 	],
 	selector: 'app-dashboard-page',
 	styleUrl: './dashboard-page.scss',
@@ -152,7 +152,7 @@ export default class DashboardPage {
 	readonly subscribers = computed(() => this.twitch()?.state?.subscribers ?? 0);
 	readonly chatters = computed(() => this.twitch()?.state?.chatters ?? 0);
 
-	readonly question = computed(() => this.jury()?.message.text ?? 'Ждём совет от чата…');
+	readonly question = computed(() => this.jury()?.message.text ?? `${this.i18n.t('chatJuryPage.6')}…`);
 
 	readonly author = computed(() => this.jury()?.message.author.display_name ?? '');
 

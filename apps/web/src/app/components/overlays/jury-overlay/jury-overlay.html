@@ -6,7 +6,7 @@
       [style.--jury-nei]="neiColor()"
     >
       <header class="jury-head">
-        <span class="jury-kicker">ЧАТ-ЖЮРИ</span>
+        <span class="jury-kicker">{{ 'juryOverlay.2' | translate }}</span>
         <span class="jury-meta">
           @if (showTimer() && remainingLabel()) {
             <span class="jury-timer">{{ remainingLabel() }}</span>
@@ -22,7 +22,7 @@
         <div class="jury-votes">
           <div class="vote-row vote-yea">
             <div class="vote-line">
-              <strong aria-label="Голоса за">{{ yea() }}</strong>
+              <strong aria-label="{{ 'attrs.26' | translate }}">{{ yea() }}</strong>
             </div>
             @if (showProgress()) {
               <span class="vote-bar">
@@ -32,7 +32,7 @@
           </div>
           <div class="vote-row vote-nei">
             <div class="vote-line">
-              <strong aria-label="Голоса против">{{ nei() }}</strong>
+              <strong aria-label="{{ 'attrs.27' | translate }}">{{ nei() }}</strong>
             </div>
             @if (showProgress()) {
               <span class="vote-bar">
@@ -50,8 +50,8 @@
     </article>
   } @else {
     <article class="jury-card jury-empty">
-      <span class="jury-kicker">ЧАТ-ЖЮРИ</span>
-      <p class="jury-question">Ждём совет от чата…</p>
+      <span class="jury-kicker">{{ 'juryOverlay.2' | translate }}</span>
+      <p class="jury-question">{{ 'juryOverlay.1' | translate }}</p>
     </article>
   }
 </div>

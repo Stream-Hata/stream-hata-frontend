@@ -11,6 +11,7 @@ import { Component, computed, DestroyRef, effect, inject, input, signal, viewChi
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { imageUrl } from '@shared/helpers/proxy-image';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton } from '@taiga-ui/core';
 import { TuiBadge } from '@taiga-ui/kit';
 import { timer } from 'rxjs';
@@ -19,7 +20,7 @@ const CELL_HEIGHT = 92;
 const SPIN_MS = 6500;
 
 @Component({
-	imports: [RouterLink, TuiBadge, TuiButton],
+	imports: [RouterLink, TuiBadge, TuiButton, TranslatePipe],
 	selector: 'app-roulette-stage',
 	styleUrl: './roulette-stage.scss',
 	templateUrl: './roulette-stage.html',

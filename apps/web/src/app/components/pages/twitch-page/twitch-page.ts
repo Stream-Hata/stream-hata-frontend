@@ -2,12 +2,13 @@ import type { TwitchResponse } from '@api/twitch.service';
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TwitchService } from '@api/twitch.service';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton, TuiCheckbox, TuiIcon } from '@taiga-ui/core';
 import { TuiBadge } from '@taiga-ui/kit';
 import { catchError, of, switchMap, timer } from 'rxjs';
 
 @Component({
-	imports: [TuiBadge, TuiButton, TuiCheckbox, TuiIcon],
+	imports: [TuiBadge, TuiButton, TuiCheckbox, TuiIcon, TranslatePipe],
 	selector: 'app-twitch-page',
 	styleUrl: './twitch-page.scss',
 	templateUrl: './twitch-page.html',

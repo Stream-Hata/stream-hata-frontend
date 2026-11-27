@@ -1,22 +1,23 @@
 import type { ApplicationConfig } from '@angular/core';
 import type { TuiStringHandler } from '@taiga-ui/cdk';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ErrorHandler, inject, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { PreloadAllModules, provideRouter, withPreloading } from '@angular/router';
+import { PreloadAllModules, provideRouter, withPreloading, withViewTransitions } from '@angular/router';
 
 import { AppErrorHandler } from '@api/app-error-handler';
 import { I18nService } from '@api/i18n.service';
 import { provideTaiga, TUI_ICON_RESOLVER } from '@taiga-ui/core';
 import { TUI_LANGUAGE } from '@taiga-ui/i18n';
 import { routes } from './app.routes';
+import { obsWidgetTokenInterceptor } from './interceptors/obs-widget-token.interceptor';
 
 export const appConfig: ApplicationConfig = {
 	providers: [
 		provideBrowserGlobalErrorListeners(),
 		{ provide: ErrorHandler, useClass: AppErrorHandler },
-		provideRouter(routes, withPreloading(PreloadAllModules)),
+		provideRouter(routes, withPreloading(PreloadAllModules), withViewTransitions()),
 		provideTaiga(),
-		provideHttpClient(),
+		provideHttpClient(withInterceptors([obsWidgetTokenInterceptor])),
 		{
 			provide: TUI_LANGUAGE,
 			useFactory: () => inject(I18nService).taigaLanguage,

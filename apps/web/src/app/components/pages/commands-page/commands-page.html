@@ -10,7 +10,7 @@
         ('commands.editor' | translate)
       }}</a>
     <button type="button" appearance="flat" (click)="exportCommands()" tuiButton>
-      Выгрузить команды
+      {{ 'commandsStatic.2' | translate }}
     </button>
     <button
       type="button"
@@ -299,7 +299,7 @@
           <input
             [attr.aria-label]="('commands.rewardAction' | translate)"
             [readonly]="true"
-            [value]="rewardActionLabels[rewardActionValues.indexOf(rewardAction())]"
+            [value]="rewardActionLabels()[rewardActionValues.indexOf(rewardAction())]"
             [style.color]="accent()"
             tuiInput
             tuiSelectLike
@@ -307,7 +307,7 @@
           <tui-data-list-wrapper
             *tuiDropdown
             [itemContent]="accentOption"
-            [items]="rewardActionLabels"
+            [items]="rewardActionLabels()"
             (itemClick)="setRewardActionLabel($event)"
             ></tui-data-list-wrapper>
           </tui-textfield>
@@ -445,7 +445,7 @@
             [attr.aria-label]="('commands.variableAction' | translate)"
             [readonly]="true"
             [value]="
-            variableActionLabels[variableActionValues.indexOf(variableActionControl.value)]
+            variableActionLabels()[variableActionValues.indexOf(variableActionControl.value)]
             "
             [style.color]="accent()"
             tuiInput
@@ -454,7 +454,7 @@
           <tui-data-list-wrapper
             *tuiDropdown
             [itemContent]="accentOption"
-            [items]="variableActionLabels"
+            [items]="variableActionLabels()"
             (itemClick)="setVariableActionLabel($event)"
             ></tui-data-list-wrapper>
           </tui-textfield>
@@ -486,7 +486,7 @@
             <input
               [attr.aria-label]="('commands.triggerAction' | translate)"
               [readonly]="true"
-              [value]="triggerActionLabels[triggerActionValues.indexOf(triggerActionControl.value)]"
+              [value]="triggerActionLabels()[triggerActionValues.indexOf(triggerActionControl.value)]"
               [style.color]="accent()"
               tuiInput
               tuiSelectLike
@@ -494,7 +494,7 @@
             <tui-data-list-wrapper
               *tuiDropdown
               [itemContent]="accentOption"
-              [items]="triggerActionLabels"
+              [items]="triggerActionLabels()"
               (itemClick)="setTriggerActionLabel($event)"
               ></tui-data-list-wrapper>
             </tui-textfield>
@@ -586,14 +586,14 @@
       } @else if (tab() === 'telegram') {
         <div class="automation-grid">
           <section class="automation-main">
-            <h2 class="jk-h4">Команды Telegram-бота</h2>
+            <h2 class="jk-h4">{{ 'commandsStatic.3' | translate }}</h2>
             <div class="table-wrap">
               <table tuiTable>
                 <thead tuiThead>
                   <tr>
-                    <th tuiTh>Команда</th>
-                    <th tuiTh>Ответ</th>
-                    <th tuiTh>Вкл.</th>
+                    <th tuiTh>{{ 'commands.rewardCommand' | translate }}</th>
+                    <th tuiTh>{{ 'commands.tableResponse' | translate }}</th>
+                    <th tuiTh>{{ 'commandsStatic.1' | translate }}</th>
                     <th tuiTh class="col-actions"></th>
                   </tr>
                 </thead>
@@ -611,7 +611,7 @@
                           (click)="editTelegram(command)"
                           tuiButton
                         >
-                          Изменить
+                          {{ 'common.edit' | translate }}
                         </button>
                         <button
                           class="danger-action"
@@ -621,7 +621,7 @@
                           (click)="removeTelegram(command.id)"
                           tuiButton
                         >
-                          Удалить
+                          {{ 'blog.delete' | translate }}
                         </button>
                       </td>
                     </tr>
@@ -632,7 +632,7 @@
           </section>
           <aside class="automation-side">
             <h2 class="jk-h4">{{ telegramEditingId() ? 'Изменить команду' : 'Новая команда' }}</h2>
-            <span class="jk-label">Команда</span>
+            <span class="jk-label">{{ 'commands.rewardCommand' | translate }}</span>
             <tui-textfield>
               <input
                 tuiInput
@@ -641,18 +641,18 @@
                 placeholder="/start"
                 />
               </tui-textfield>
-              <span class="jk-label">Ответ</span>
+              <span class="jk-label">{{ 'commands.tableResponse' | translate }}</span>
               <tui-textfield>
           <textarea
             tuiTextarea
             rows="6"
             [value]="telegramResponse()"
             (input)="telegramResponse.set(value($event))"
-            placeholder="Текст ответа. {user}, {args}, {date}, {time}"
+            placeholder="{{ 'attrs.193' | translate }}"
                 ></textarea>
               </tui-textfield>
               <div class="editor-switch">
-                <span class="jk-label">Включена</span>
+                <span class="jk-label">{{ 'commands.rewardEnabled' | translate }}</span>
                 <div class="switch-hit">
                   <input type="checkbox" class="accent-switch" [checked]="telegramEnabled()" tuiSwitch />
             <span
@@ -667,7 +667,7 @@
                 </button>
                 @if (telegramEditingId()) {
                   <button type="button" appearance="flat" (click)="resetTelegramForm()" tuiButton>
-                    Отмена
+                    {{ 'commands.variableCancel' | translate }}
                   </button>
                 }
               </div>

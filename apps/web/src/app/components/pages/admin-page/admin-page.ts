@@ -7,12 +7,13 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { GamesCatalogService } from '@api/games-catalog.service';
 import { RoleService } from '@api/role.service';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton, TuiInput, TuiTextfield } from '@taiga-ui/core';
 import { TuiBadge } from '@taiga-ui/kit';
 import { catchError, of } from 'rxjs';
 
 @Component({
-	imports: [ReactiveFormsModule, RouterLink, TuiBadge, TuiButton, TuiInput, TuiTextfield],
+	imports: [ReactiveFormsModule, RouterLink, TuiBadge, TuiButton, TuiInput, TuiTextfield, TranslatePipe],
 	selector: 'app-admin-page',
 	styleUrl: './admin-page.scss',
 	templateUrl: './admin-page.html',

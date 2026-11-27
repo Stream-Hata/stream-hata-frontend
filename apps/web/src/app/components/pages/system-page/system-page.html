@@ -1,16 +1,16 @@
 <div class="jk-page system-monitor">
   <header class="jk-page-header">
     <div class="jk-page-header-text">
-      <h1 class="jk-h1">Мониторинг системы</h1>
-      <p class="jk-caption">Полная локальная диагностика ПК. Данные не уходят на сервер.</p>
+      <h1 class="jk-h1">{{ 'systemPage.15' | translate }}</h1>
+      <p class="jk-caption">{{ 'systemPage.17' | translate }}</p>
     </div>
     <div class="jk-page-actions system-actions">
-      <span class="jk-chip">{{ streamOnline() ? 'Стрим идёт' : 'Стрим офлайн' }}</span>
+      <span class="jk-chip">{{ streamOnline() ? ('systemPage.26' | translate) : ('systemPage.27' | translate) }}</span>
       <tui-textfield tuiChevron class="system-mode">
         <input [readonly]="true" tuiInput tuiSelectLike [value]="recordModeLabel()" />
         <tui-data-list-wrapper
           *tuiDropdown
-          [items]="recordModeOptions"
+          [items]="recordModeOptions()"
           (itemClick)="setRecordMode($event)"
         ></tui-data-list-wrapper>
       </tui-textfield>
@@ -20,18 +20,18 @@
         [appearance]="peaksOnly() ? 'primary' : 'secondary'"
         (click)="peaksOnly.set(!peaksOnly())"
       >
-        {{ peaksOnly() ? 'Только пики' : 'Все точки' }}
+        {{ peaksOnly() ? ('systemPage.28' | translate) : ('systemPage.29' | translate) }}
       </button>
 
       <button type="button" tuiButton appearance="secondary" (click)="resetComparison()">
-        Сброс сравнения
+        {{ 'systemPage.18' | translate }}
       </button>
       @if (updatedAt(); as updated) {
         <span class="jk-caption">{{ updated | date: 'HH:mm:ss' }}</span>
       }
       <button type="button" appearance="secondary" tuiButton (click)="refresh()">
         <tui-icon icon="@tui.refresh-cw" />
-        Обновить
+        {{ 'common.refreshPage' | translate }}
       </button>
     </div>
   </header>
@@ -42,10 +42,10 @@
     <div class="system-chips">
       <span class="jk-chip">{{ data.host }}</span>
       <span class="jk-chip">{{ data.os }} · {{ data.arch }} · {{ data.bitness }}-bit</span>
-      <span class="jk-chip">ядро {{ data.kernel }}</span>
+      <span class="jk-chip">{{ 'systemPage.30' | translate }} {{ data.kernel }}</span>
       <span class="jk-chip">{{ data.cpu_brand }}</span>
       <span class="jk-chip"
-      >{{ data.physical_cores }} физ. / {{ data.logical_cores }} лог. ядер</span
+      >{{ data.physical_cores }} {{ 'systemPage.31' | translate }} {{ data.logical_cores }}</span
     >
     @if (data.cpu_frequency) {
       <span class="jk-chip">{{ data.cpu_frequency }} MHz</span>
@@ -103,48 +103,48 @@
 >
 </article>
 <article class="jk-card system-stat">
-  <span class="jk-label">CPU temp</span>
+  <span class="jk-label">{{ 'systemPage.69' | translate }}</span>
   <strong class="system-value">{{
     data.cpu_temperature == null ? '—' : data.cpu_temperature.toFixed(0) + '°C'
   }}</strong>
-<span class="jk-caption">сенсоры</span>
+<span class="jk-caption">{{ 'systemPage.32' | translate }}</span>
 </article>
 <article class="jk-card system-stat">
-  <span class="jk-label">GPU temp</span>
+  <span class="jk-label">{{ 'systemPage.70' | translate }}</span>
   <strong class="system-value">{{
     data.gpu_temperature == null ? '—' : data.gpu_temperature + '°C'
   }}</strong>
 <span class="jk-caption">NVML</span>
 </article>
 <article class="jk-card system-stat">
-  <span class="jk-label">Процессы</span>
+  <span class="jk-label">{{ 'system.processes' | translate }}</span>
   <strong class="system-value">{{ data.processes }}</strong>
-  <span class="jk-caption">аптайм {{ data.uptime | formatUptime }}</span>
+  <span class="jk-caption">{{ 'systemPage.33' | translate }} {{ data.uptime | formatUptime }}</span>
 </article>
 <article class="jk-card system-stat">
-  <span class="jk-label">Load average</span>
+  <span class="jk-label">{{ 'systemPage.71' | translate }}</span>
         <strong class="system-value system-value-small"
   >{{ data.load_one.toFixed(2) }} / {{ data.load_five.toFixed(2) }} /
     {{ data.load_fifteen.toFixed(2) }}</strong
   >
-  <span class="jk-caption">1 / 5 / 15 мин</span>
+  <span class="jk-caption">{{ 'systemPage.1' | translate }}</span>
 </article>
 </section>
 
 <section class="jk-card system-compare">
   <div class="system-section-head">
     <div>
-      <h2 class="jk-h4">Сравнение: до / во время / после стрима</h2>
-      <span class="jk-caption">Среднее / пик. Режим записи: {{ recordModeLabel() }}</span>
+      <h2 class="jk-h4">{{ 'systemPage.20' | translate }}</h2>
+      <span class="jk-caption">{{ 'systemPage.34' | translate }} {{ recordModeLabel() }}</span>
     </div>
-    <span class="jk-caption">Авторежим ориентируется на статус Twitch</span>
+    <span class="jk-caption">{{ 'systemPage.5' | translate }}</span>
   </div>
   <div class="system-compare-cards">
-    @for (period of comparePeriods; track period.key) {
+    @for (period of comparePeriods(); track period.key) {
       <article class="system-period-card">
         <span class="jk-label">{{ period.label }}</span>
         <strong>{{ periods()[period.key].samples }}</strong>
-        <span class="jk-caption">замеров</span>
+        <span class="jk-caption">{{ 'systemPage.35' | translate }}</span>
       </article>
     }
   </div>
@@ -152,10 +152,10 @@
     <table tuiTable>
       <thead tuiThead>
         <tr>
-          <th tuiTh>Метрика</th>
-          <th tuiTh>До</th>
-          <th tuiTh>Во время</th>
-          <th tuiTh>После</th>
+          <th tuiTh>{{ 'systemPage.36' | translate }}</th>
+          <th tuiTh>{{ 'settings.detail.to' | translate }}</th>
+          <th tuiTh>{{ 'systemPage.8' | translate }}</th>
+          <th tuiTh>{{ 'systemPage.75' | translate }}</th>
         </tr>
       </thead>
       <tbody tuiTbody>
@@ -177,7 +177,7 @@
     <header class="system-chart-head">
       <h2 class="jk-h4">CPU / GPU / RAM / VRAM</h2>
       <span class="jk-caption">{{ chartZooms().load }}×</span>
-      <span class="jk-caption">{{ peaksOnly() ? 'пики' : '60 точек' }}</span>
+      <span class="jk-caption">{{ peaksOnly() ? ('systemPage.37' | translate) : ('systemPage.38' | translate) }}</span>
     </header>
     <tui-axes [axisYLabels]="axisYLabels" [horizontalLines]="4" [tuiLineChartHint]="chartHintLoad">
       <tui-line-chart class="system-chart-line line-cpu"
@@ -221,7 +221,7 @@
 
           <article class="jk-card system-chart" (wheel)="onChartWheel($event, 'network')">
             <header class="system-chart-head">
-              <h2 class="jk-h4">Сеть</h2>
+              <h2 class="jk-h4">{{ 'system.showNetwork' | translate }}</h2>
               <span class="jk-caption">{{ chartZooms().network }}×</span>
               <span class="jk-caption">↓ / ↑, MB/s</span>
             </header>
@@ -248,9 +248,9 @@
 
               <article class="jk-card system-chart" (wheel)="onChartWheel($event, 'disk')">
                 <header class="system-chart-head">
-                  <h2 class="jk-h4">Диски</h2>
+                  <h2 class="jk-h4">{{ 'system.showDisks' | translate }}</h2>
                   <span class="jk-caption">{{ chartZooms().disk }}×</span>
-                  <span class="jk-caption">чтение / запись, MB/s</span>
+                  <span class="jk-caption">{{ 'systemPage.25' | translate }}</span>
                 </header>
                 <tui-axes [axisYLabels]="axisYLabels" [horizontalLines]="4" [tuiLineChartHint]="chartHintDisk">
                   <tui-line-chart class="system-chart-line line-disk-read"
@@ -275,9 +275,9 @@
 
                   <article class="jk-card system-chart" (wheel)="onChartWheel($event, 'loadproc')">
                     <header class="system-chart-head">
-                      <h2 class="jk-h4">Load / процессы</h2>
+                      <h2 class="jk-h4">{{ 'systemPage.2' | translate }}</h2>
                       <span class="jk-caption">{{ chartZooms().loadproc }}×</span>
-                      <span class="jk-caption">нормализовано</span>
+                      <span class="jk-caption">{{ 'systemPage.39' | translate }}</span>
                     </header>
                     <tui-axes [axisYLabels]="axisYLabels" [horizontalLines]="4" [tuiLineChartHint]="chartHintLoadProc">
                       <tui-line-chart class="system-chart-line line-load"
@@ -302,9 +302,9 @@
 
                       <article class="jk-card system-chart" (wheel)="onChartWheel($event, 'cores')">
                         <header class="system-chart-head">
-                          <h2 class="jk-h4">Загрузка ядер CPU</h2>
+                          <h2 class="jk-h4">{{ 'systemPage.13' | translate }}</h2>
                           <span class="jk-caption">{{ chartZooms().cores }}×</span>
-                          <span class="jk-caption">{{ peaksOnly() ? 'пики' : '60 точек' }}</span>
+                          <span class="jk-caption">{{ peaksOnly() ? ('systemPage.37' | translate) : ('systemPage.38' | translate) }}</span>
                         </header>
                         <tui-axes
                           [axisYLabels]="axisYLabels"
@@ -333,7 +333,7 @@
 
                         <article class="jk-card system-chart system-bar-chart-card">
                           <header class="system-chart-head">
-                            <h2 class="jk-h4">Топ процессов по CPU</h2>
+                            <h2 class="jk-h4">{{ 'systemPage.23' | translate }}</h2>
                             <span class="jk-caption">%</span>
                           </header>
                           <tui-bar-chart [value]="processCpuBars()" size="m" />
@@ -394,10 +394,10 @@
                   <section class="jk-card">
                     <div class="system-section-head">
                       <div>
-                        <h2 class="jk-h4">Датчики и охлаждение</h2>
-                        <span class="jk-caption">Температуры, вентиляторы, напряжения и питание</span>
+                        <h2 class="jk-h4">{{ 'systemPage.9' | translate }}</h2>
+                        <span class="jk-caption">{{ 'systemPage.21' | translate }}</span>
                       </div>
-                      <span class="jk-caption">{{ data.sensors.length }} датчиков</span>
+                      <span class="jk-caption">{{ data.sensors.length }} {{ 'systemPage.85' | translate }}</span>
                     </div>
                     @if (data.sensors.length) {
                       <div class="system-sensors">
@@ -411,13 +411,13 @@
                       </div>
                     } @else {
         <span class="jk-caption"
-                      >Датчики не найдены. Нужны hwmon/lm-sensors или права доступа.</span
+                      >{{ 'systemPage.10' | translate }}</span
                     >
                   }
                 </section>
 
                 <section class="jk-card">
-                  <h2 class="jk-h4">Ядра CPU</h2>
+                  <h2 class="jk-h4">{{ 'systemPage.24' | translate }}</h2>
                   <div class="system-cores">
                     @for (core of data.cpu_cores; track $index) {
                       <div class="system-core">
@@ -432,19 +432,19 @@
 
                 <section class="system-grid">
                   <article class="jk-card">
-                    <h2 class="jk-h4">Память · SPD</h2>
+                    <h2 class="jk-h4">{{ 'systemPage.16' | translate }}</h2>
                     @if (detailsLoading()) {
-                      <span class="jk-caption">Загружаем SPD…</span>
+                      <span class="jk-caption">{{ 'systemPage.11' | translate }}</span>
                     } @else if (details()?.memory?.length) {
                       <div class="system-table-wrap">
                         <table tuiTable>
                           <thead tuiThead>
                             <tr>
-                              <th tuiTh>Слот</th>
-                              <th tuiTh>Тип</th>
-                              <th tuiTh>Объём</th>
-                              <th tuiTh>Частота</th>
-                              <th tuiTh>Производитель</th>
+                              <th tuiTh>{{ 'systemPage.40' | translate }}</th>
+                              <th tuiTh>{{ 'events.type' | translate }}</th>
+                              <th tuiTh>{{ 'systemPage.41' | translate }}</th>
+                              <th tuiTh>{{ 'systemPage.42' | translate }}</th>
+                              <th tuiTh>{{ 'systemPage.43' | translate }}</th>
                               <th tuiTh>Part</th>
                             </tr>
                           </thead>
@@ -463,12 +463,12 @@
                         </table>
                       </div>
                     } @else {
-                      <span class="jk-caption">SPD недоступен: нужен dmidecode/root.</span>
+                      <span class="jk-caption">{{ 'systemPage.4' | translate }}</span>
                     }
                   </article>
 
                   <article class="jk-card">
-                    <h2 class="jk-h4">Батареи, периферия и Bluetooth</h2>
+                    <h2 class="jk-h4">{{ 'systemPage.6' | translate }}</h2>
                     <div class="system-list">
                       @for (battery of data.batteries; track battery.name) {
                         <div class="system-list-item">
@@ -479,7 +479,7 @@
                           >
                         </div>
                       } @empty {
-                      <span class="jk-caption">Батарей не найдено.</span>
+                      <span class="jk-caption">{{ 'systemPage.7' | translate }}</span>
                     }
                     @for (item of data.peripherals; track item.name + item.detail) {
                       <div class="system-list-item">
@@ -492,18 +492,18 @@
               </section>
 
               <section class="jk-card">
-                <h2 class="jk-h4">Тома и накопители</h2>
+                <h2 class="jk-h4">{{ 'systemPage.22' | translate }}</h2>
                 <div class="system-table-wrap">
                   <table tuiTable>
                     <thead tuiThead>
                       <tr>
-                        <th tuiTh>Устройство</th>
-                        <th tuiTh>Тип</th>
-                        <th tuiTh>Объём</th>
-                        <th tuiTh>ФС</th>
-                        <th tuiTh>Точка</th>
-                        <th tuiTh>Модель</th>
-                        <th tuiTh>Здоровье</th>
+                        <th tuiTh>{{ 'systemPage.44' | translate }}</th>
+                        <th tuiTh>{{ 'events.type' | translate }}</th>
+                        <th tuiTh>{{ 'systemPage.41' | translate }}</th>
+                        <th tuiTh>{{ 'systemPage.45' | translate }}</th>
+                        <th tuiTh>{{ 'systemPage.46' | translate }}</th>
+                        <th tuiTh>{{ 'systemPage.83' | translate }}</th>
+                        <th tuiTh>{{ 'systemPage.47' | translate }}</th>
                       </tr>
                     </thead>
                     <tbody tuiTbody>
@@ -536,7 +536,7 @@
           </section>
 
           <section class="jk-card">
-            <h2 class="jk-h4">Здоровье накопителей · SMART</h2>
+            <h2 class="jk-h4">{{ 'systemPage.14' | translate }}</h2>
             @if (details()?.disks?.length) {
               <div class="system-disks">
                 @for (disk of details()?.disks ?? []; track disk.device) {
@@ -559,7 +559,7 @@
                       <span>{{ disk.power_on_hours }} ч</span>
                     }
                     @if (disk.wear_percent != null) {
-                      <span>износ {{ disk.wear_percent }}%</span>
+                      <span>{{ 'systemPage.48' | translate }} {{ disk.wear_percent }}%</span>
                     }
                     @if (disk.reallocated_sectors != null) {
                       <span>realloc {{ disk.reallocated_sectors }}</span>
@@ -571,10 +571,10 @@
                       <span>uncorrectable {{ disk.uncorrectable_sectors }}</span>
                     }
                     @if (disk.data_written_bytes != null) {
-                      <span>записано {{ disk.data_written_bytes | formatBytes }}</span>
+                      <span>{{ 'systemPage.49' | translate }} {{ disk.data_written_bytes | formatBytes }}</span>
                     }
                     @if (disk.data_read_bytes != null) {
-                      <span>прочитано {{ disk.data_read_bytes | formatBytes }}</span>
+                      <span>{{ 'systemPage.50' | translate }} {{ disk.data_read_bytes | formatBytes }}</span>
                     }
                     @if (disk.media_errors != null) {
                       <span>media errors {{ disk.media_errors }}</span>
@@ -582,13 +582,13 @@
                   </div>
                   @if (disk.attributes.length) {
                     <details class="system-smart">
-                      <summary>SMART-атрибуты ({{ disk.attributes.length }})</summary>
+                      <summary>{{ 'systemPage.51' | translate }} ({{ disk.attributes.length }})</summary>
                       <div class="system-table-wrap">
                         <table tuiTable>
                           <thead tuiThead>
                             <tr>
                               <th tuiTh>ID</th>
-                              <th tuiTh>Атрибут</th>
+                              <th tuiTh>{{ 'systemPage.52' | translate }}</th>
                               <th tuiTh>Value</th>
                               <th tuiTh>Worst</th>
                               <th tuiTh>Thresh</th>
@@ -616,7 +616,7 @@
             </div>
           } @else {
         <span class="jk-caption"
-            >SMART недоступен. Установите smartmontools и проверьте права.</span
+            >{{ 'systemPage.3' | translate }}</span
           >
         }
       </section>
@@ -624,98 +624,55 @@
       <section class="jk-card">
         <div class="system-section-head">
           <div>
-            <h2 class="jk-h4">Процессы</h2>
+            <h2 class="jk-h4">{{ 'system.processes' | translate }}</h2>
           <span class="jk-caption"
-            >Показаны топ-{{ data.process_list.length }} из {{ data.processes }}. Двойное нажатие на
-              «Завершить» подтверждает действие.</span
-            >
-          </div>
-          <span class="jk-caption">CPU / RAM</span>
+            >{{ 'systemPage.53' | translate }}{{ data.process_list.length }} {{ 'systemPage.54' | translate }} {{ data.processes }}. {{ 'systemPage.55' | translate }}</span
+          >
         </div>
-        @if (actionError()) {
-          <p class="error-text">{{ actionError() }}</p>
-        }
-        <div class="system-table-wrap system-process-wrap">
-          <table tuiTable class="system-process-table">
-            <thead tuiThead>
-              <tr>
-                <th tuiTh>PID</th>
-                <th tuiTh>Процесс</th>
-                <th tuiTh>Пользователь</th>
-                <th tuiTh>CPU</th>
-                <th tuiTh>RAM</th>
-                <th tuiTh>Статус</th>
-                <th tuiTh></th>
-              </tr>
-            </thead>
-            <tbody tuiTbody>
-              @for (process of data.process_list; track process.pid) {
-                <tr>
-                  <td tuiTd>{{ process.pid }}</td>
-                  <td tuiTd>
-                    <strong>{{ process.name }}</strong>
-                    <span class="system-process-path" [title]="process.exe || process.cmd">{{
-                      process.exe || process.cmd || 'путь неизвестен'
-                    }}</span>
-                </td>
-                <td tuiTd>{{ process.user || '—' }}</td>
-                <td tuiTd>{{ process.cpu.toFixed(1) }}%</td>
-                <td tuiTd>{{ process.memory | formatBytes }}</td>
-                <td tuiTd>{{ process.status }}</td>
-                <td tuiTd>
-                  <button
-                    type="button"
-                    size="xs"
-                    tuiButton
-                    [appearance]="pendingKillPid() === process.pid ? 'primary' : 'flat'"
-                    [disabled]="killingPid() === process.pid"
-                    (click)="killProcess(process)"
-                  >
-                    {{ pendingKillPid() === process.pid ? 'Подтвердить' : 'Завершить' }}
-                  </button>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <span class="jk-caption">CPU / RAM</span>
       </div>
-    </section>
-
-    <section class="jk-card">
-      <h2 class="jk-h4">Сеть и беспроводные интерфейсы</h2>
-      <div class="system-table-wrap">
-        <table tuiTable>
+      @if (actionError()) {
+        <p class="error-text">{{ actionError() }}</p>
+      }
+      <div class="system-table-wrap system-process-wrap">
+        <table tuiTable class="system-process-table">
           <thead tuiThead>
             <tr>
-              <th tuiTh>Интерфейс</th>
-              <th tuiTh>Тип</th>
-              <th tuiTh>SSID</th>
-              <th tuiTh>Сигнал</th>
-              <th tuiTh>Скорость</th>
-              <th tuiTh>Получено</th>
-              <th tuiTh>Отправлено</th>
-              <th tuiTh>Ошибки</th>
+              <th tuiTh>PID</th>
+              <th tuiTh>{{ 'systemPage.56' | translate }}</th>
+              <th tuiTh>{{ 'systemPage.57' | translate }}</th>
+              <th tuiTh>CPU</th>
+              <th tuiTh>RAM</th>
+              <th tuiTh>{{ 'blog.status' | translate }}</th>
+              <th tuiTh></th>
             </tr>
           </thead>
           <tbody tuiTbody>
-            @for (network of data.networks; track network.name) {
+            @for (process of data.process_list; track process.pid) {
               <tr>
-                <td tuiTd>{{ network.name }}</td>
-                <td tuiTd>{{ networkKind(network.kind) }}</td>
-                <td tuiTd>{{ network.ssid || '—' }}</td>
-                <td tuiTd>{{ network.signal == null ? '—' : network.signal + ' dBm' }}</td>
+                <td tuiTd>{{ process.pid }}</td>
                 <td tuiTd>
-                  {{
-                  network.link_speed
-                  ? network.link_speed + ' Mbps'
-                  : network.bitrate
-                  ? network.bitrate + ' Mbps'
-                  : '—'
-                }}
+                  <strong>{{ process.name }}</strong>
+                  <span class="system-process-path" [title]="process.exe || process.cmd">{{
+                    process.exe || process.cmd || ('systemPage.58' | translate)
+                  }}</span>
               </td>
-              <td tuiTd>{{ network.received | formatBytes }}</td>
-              <td tuiTd>{{ network.transmitted | formatBytes }}</td>
-              <td tuiTd>{{ network.errors_received }} / {{ network.errors_transmitted }}</td>
+              <td tuiTd>{{ process.user || '—' }}</td>
+              <td tuiTd>{{ process.cpu.toFixed(1) }}%</td>
+              <td tuiTd>{{ process.memory | formatBytes }}</td>
+              <td tuiTd>{{ process.status }}</td>
+              <td tuiTd>
+                <button
+                  type="button"
+                  size="xs"
+                  tuiButton
+                  [appearance]="pendingKillPid() === process.pid ? 'primary' : 'flat'"
+                  [disabled]="killingPid() === process.pid"
+                  (click)="killProcess(process)"
+                >
+                  {{ pendingKillPid() === process.pid ? ('systemPage.59' | translate) : ('systemPage.60' | translate) }}
+                </button>
+              </td>
             </tr>
           }
         </tbody>
@@ -724,53 +681,95 @@
   </section>
 
   <section class="jk-card">
-    <h2 class="jk-h4">Железо</h2>
-    <div class="system-chips">
-      @for (item of hardware(); track item.label) {
-        <span class="jk-chip">{{ item.label }}: {{ item.value || '—' }}</span>
-      }
-    </div>
-  </section>
+    <h2 class="jk-h4">{{ 'systemPage.19' | translate }}</h2>
+    <div class="system-table-wrap">
+      <table tuiTable>
+        <thead tuiThead>
+          <tr>
+            <th tuiTh>{{ 'systemPage.61' | translate }}</th>
+            <th tuiTh>{{ 'events.type' | translate }}</th>
+            <th tuiTh>SSID</th>
+            <th tuiTh>{{ 'systemPage.62' | translate }}</th>
+            <th tuiTh>{{ 'systemPage.63' | translate }}</th>
+            <th tuiTh>{{ 'systemPage.64' | translate }}</th>
+            <th tuiTh>{{ 'settings.sent' | translate }}</th>
+            <th tuiTh>{{ 'systemPage.65' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody tuiTbody>
+          @for (network of data.networks; track network.name) {
+            <tr>
+              <td tuiTd>{{ network.name }}</td>
+              <td tuiTd>{{ networkKind(network.kind) }}</td>
+              <td tuiTd>{{ network.ssid || '—' }}</td>
+              <td tuiTd>{{ network.signal == null ? '—' : network.signal + ' dBm' }}</td>
+              <td tuiTd>
+                {{
+                network.link_speed
+                ? network.link_speed + ' Mbps'
+                : network.bitrate
+                ? network.bitrate + ' Mbps'
+                : '—'
+              }}
+            </td>
+            <td tuiTd>{{ network.received | formatBytes }}</td>
+            <td tuiTd>{{ network.transmitted | formatBytes }}</td>
+            <td tuiTd>{{ network.errors_received }} / {{ network.errors_transmitted }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
 
-  <ng-template #chartHintLoad let-points>
-    <div class="system-chart-hint">
-      <span>CPU {{ points[0]?.[1] ?? 0 | formatPercent }}</span>
-      <span>GPU {{ points[1]?.[1] ?? 0 | formatPercent }}</span>
-      <span>RAM {{ points[2]?.[1] ?? 0 | formatPercent }}</span>
-      <span>VRAM {{ points[3]?.[1] ?? 0 | formatPercent }}</span>
-    </div>
-  </ng-template>
+<section class="jk-card">
+  <h2 class="jk-h4">{{ 'systemPage.66' | translate }}</h2>
+  <div class="system-chips">
+    @for (item of hardware(); track item.label) {
+      <span class="jk-chip">{{ item.label }}: {{ item.value || '—' }}</span>
+    }
+  </div>
+</section>
 
-  <ng-template #chartHintNetwork let-points>
-    <div class="system-chart-hint">
-      <span>↓ {{ points[0]?.[1] ?? 0 | formatPercent }}</span>
-      <span>↑ {{ points[1]?.[1] ?? 0 | formatPercent }}</span>
-    </div>
-  </ng-template>
+<ng-template #chartHintLoad let-points>
+  <div class="system-chart-hint">
+    <span>CPU {{ points[0]?.[1] ?? 0 | formatPercent }}</span>
+    <span>GPU {{ points[1]?.[1] ?? 0 | formatPercent }}</span>
+    <span>RAM {{ points[2]?.[1] ?? 0 | formatPercent }}</span>
+    <span>VRAM {{ points[3]?.[1] ?? 0 | formatPercent }}</span>
+  </div>
+</ng-template>
 
-  <ng-template #chartHintDisk let-points>
-    <div class="system-chart-hint">
-      <span>чтение {{ points[0]?.[1] ?? 0 | formatPercent }}</span>
-      <span>запись {{ points[1]?.[1] ?? 0 | formatPercent }}</span>
-    </div>
-  </ng-template>
+<ng-template #chartHintNetwork let-points>
+  <div class="system-chart-hint">
+    <span>↓ {{ points[0]?.[1] ?? 0 | formatPercent }}</span>
+    <span>↑ {{ points[1]?.[1] ?? 0 | formatPercent }}</span>
+  </div>
+</ng-template>
 
-  <ng-template #chartHintLoadProc let-points>
-    <div class="system-chart-hint">
-      <span>load {{ points[0]?.[1] ?? 0 | formatPercent }}</span>
-      <span>процессы {{ points[1]?.[1] ?? 0 | formatPercent }}</span>
-    </div>
-  </ng-template>
+<ng-template #chartHintDisk let-points>
+  <div class="system-chart-hint">
+    <span>{{ 'systemPage.67' | translate }} {{ points[0]?.[1] ?? 0 | formatPercent }}</span>
+    <span>{{ 'systemPage.68' | translate }} {{ points[1]?.[1] ?? 0 | formatPercent }}</span>
+  </div>
+</ng-template>
 
-  <ng-template #coreHint let-points let-index="index">
-    <div class="system-chart-hint system-chart-hint-cores">
-      <span class="system-chart-hint-title">Core {{ index + 1 }}</span>
-      @for (point of points; track $index) {
-        <span [style.color]="coreColor($index)">Core {{ $index + 1 }}: {{ point[1] | formatPercent }}</span>
-      }
-    </div>
-  </ng-template>
+<ng-template #chartHintLoadProc let-points>
+  <div class="system-chart-hint">
+    <span>load {{ points[0]?.[1] ?? 0 | formatPercent }}</span>
+    <span>{{ 'system.processes' | translate }} {{ points[1]?.[1] ?? 0 | formatPercent }}</span>
+  </div>
+</ng-template>
+
+<ng-template #coreHint let-points let-index="index">
+  <div class="system-chart-hint system-chart-hint-cores">
+    <span class="system-chart-hint-title">Core {{ index + 1 }}</span>
+    @for (point of points; track $index) {
+      <span [style.color]="coreColor($index)">Core {{ $index + 1 }}: {{ point[1] | formatPercent }}</span>
+    }
+  </div>
+</ng-template>
 } @else {
-  <div class="jk-card system-loading">Загружаем метрики…</div>
+  <div class="jk-card system-loading">{{ 'systemPage.12' | translate }}</div>
 }
 </div>

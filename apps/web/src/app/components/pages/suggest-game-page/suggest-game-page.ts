@@ -6,6 +6,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { RouterLink } from '@angular/router';
 import { SuggestionsService } from '@api/suggestions.service';
 import { TwitchService } from '@api/twitch.service';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import {
 	TuiButton,
 	TuiDropdown,
@@ -38,6 +39,7 @@ const PLATFORMS = ['PC', 'PlayStation', 'Xbox', 'Nintendo', 'Ретро-конс
 		TuiSwitch,
 		TuiTextfield,
 		Logo,
+		TranslatePipe,
 	],
 	selector: 'app-suggest-game-page',
 	styleUrl: './suggest-game-page.scss',

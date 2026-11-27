@@ -2,9 +2,11 @@ import type { Quote } from '@shared/types/automation';
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { QuotesService } from '@api/engagement.services';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { catchError, of, switchMap, timer } from 'rxjs';
 
 @Component({
+	imports: [TranslatePipe],
 	selector: 'app-quotes-overlay',
 	styleUrl: './quotes-overlay.scss',
 	templateUrl: './quotes-overlay.html',

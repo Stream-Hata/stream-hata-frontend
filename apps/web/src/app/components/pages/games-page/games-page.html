@@ -2,12 +2,12 @@
   <header class="games-public-header">
     <div class="games-public-header-inner">
       <a class="games-public-brand" routerLink="/">Nameless StreamHata</a>
-      <nav class="games-public-nav" aria-label="Основная навигация">
-        <a routerLink="/games" aria-current="page">Игры</a>
-        <a routerLink="/events">События</a>
-        <a routerLink="/faq">FAQ</a>
+      <nav class="games-public-nav" aria-label="{{ 'attrs.80' | translate }}">
+        <a routerLink="/games" aria-current="page">{{ 'search.games' | translate }}</a>
+        <a routerLink="/events">{{ 'nav.events' | translate }}</a>
+        <a routerLink="/faq">{{ 'common.faq' | translate }}</a>
       </nav>
-      <a class="games-public-app-link" [href]="downloadUrl" (click)="openDesktopApp($event)">Открыть приложение</a>
+      <a class="games-public-app-link" [href]="downloadUrl" (click)="openDesktopApp($event)">{{ 'gamesPage.2' | translate }}</a>
     </div>
   </header>
 }
@@ -15,8 +15,8 @@
   <div class="games-sticky">
     <header class="jk-page-header">
       <div class="jk-page-header-text">
-        <h1 class="jk-h1">Игры</h1>
-        <p class="jk-caption">Каталог игр по платформам, тирам и эмуляторам.</p>
+        <h1 class="jk-h1">{{ 'search.games' | translate }}</h1>
+        <p class="jk-caption">{{ 'games.subtitle' | translate }}</p>
       </div>
       <div class="jk-page-actions">
         @if (canImport()) {
@@ -37,10 +37,10 @@
 
       <ng-template #importPanel>
         <div class="import-panel">
-          <span class="jk-label">Источник</span>
+          <span class="jk-label">{{ 'games.source' | translate }}</span>
           <tui-textfield tuiChevron>
             <input
-              aria-label="Источник импорта"
+              aria-label="{{ 'attrs.47' | translate }}"
               [readonly]="true"
               [formControl]="importSourceControl"
               tuiInput
@@ -53,10 +53,10 @@
               ></tui-data-list-wrapper>
             </tui-textfield>
 
-            <span class="jk-label">Сортировка</span>
+            <span class="jk-label">{{ 'games.sort' | translate }}</span>
             <tui-textfield tuiChevron>
               <input
-                aria-label="Сортировка импорта"
+                aria-label="{{ 'attrs.104' | translate }}"
                 [readonly]="true"
                 [formControl]="importOrderControl"
                 tuiInput
@@ -70,10 +70,10 @@
               </tui-textfield>
 
               <div class="import-field">
-                <span class="jk-caption">Лимит</span>
+                <span class="jk-caption">{{ 'games.limit' | translate }}</span>
                 <tui-textfield>
                   <input tuiInputNumber
-                    aria-label="Лимит импорта" [min]="10" [max]="5000"
+                    aria-label="{{ 'attrs.55' | translate }}" [min]="10" [max]="5000"
 
                     [formControl]="importLimitControl"
                     />
@@ -81,10 +81,10 @@
                 </div>
 
                 <div class="import-field">
-                  <span class="jk-caption">Мин. рейтинг</span>
+                  <span class="jk-caption">{{ 'games.minRating' | translate }}</span>
                   <tui-textfield>
                     <input tuiInputNumber
-                      aria-label="Минимальный рейтинг" [min]="0" [max]="100"
+                      aria-label="{{ 'attrs.61' | translate }}" [min]="0" [max]="100"
 
                       [formControl]="importMinRatingControl"
                       />
@@ -92,7 +92,7 @@
                   </div>
 
                   <div class="import-field">
-                    <span class="jk-caption">Год от</span>
+                    <span class="jk-caption">{{ 'games.yearFrom' | translate }}</span>
                     <tui-textfield>
                       <input tuiInputNumber
                         aria-label="Год от" [min]="1950" [max]="2030"
@@ -103,7 +103,7 @@
                     </div>
 
                     <div class="import-field">
-                      <span class="jk-caption">Год до</span>
+                      <span class="jk-caption">{{ 'games.yearTo' | translate }}</span>
                       <tui-textfield>
                         <input tuiInputNumber
                           aria-label="Год до" [min]="1950" [max]="2030"
@@ -120,7 +120,7 @@
                           [formControl]="importOnlyMissingControl"
                           tuiSwitch
                           />
-                          <span class="jk-caption">Только игры, которых нет в RGG</span>
+                          <span class="jk-caption">{{ 'games.onlyMissing' | translate }}</span>
                         </label>
 
                         <button
@@ -130,7 +130,7 @@
                           appearance="primary"
                           tuiButton
                         >
-                          Импортировать
+                          {{ 'games.importButton' | translate }}
                         </button>
 
                         @if (importResult()) {
@@ -141,7 +141,7 @@
                           class="import-search"
                           (submit)="$event.preventDefault(); importByQuery()"
                         >
-                          <span class="jk-label">Найти и добавить по названию</span>
+                          <span class="jk-label">{{ 'games.importQuery' | translate }}</span>
                           <div class="import-search-row">
                             <tui-textfield class="import-search-input">
                               <input
@@ -247,7 +247,7 @@
                                     formControlName="verified"
                                     tuiSwitch
                                     />
-                                    <span class="jk-caption">Только из сервисов</span>
+                                    <span class="jk-caption">{{ 'games.verified' | translate }}</span>
                                   </label>
                                 </section>
                               </div>
@@ -259,7 +259,7 @@
                                   </div>
                                   <div class="games-state jk-card">
                                     <tui-icon icon="@tui.loader" />
-                                    <span>Загружаем игры…</span>
+                                    <span>{{ 'games.loading' | translate }}</span>
                                   </div>
                                 </div>
                               } @else if (response().items.length) {
@@ -307,7 +307,7 @@
                                     appearance="flat"
                                     tuiButton
                                   >
-                                    Назад
+                                    {{ 'common.back' | translate }}
                                   </button>
                                   <button
                                     appearance="flat"
@@ -319,7 +319,7 @@
                                     [tuiDropdown]="pagesDropdown"
                                     tuiDropdownHover
                                   >
-                                    <span class="games-page-label">Страница {{ page() }} из {{ totalPages() }}</span>
+                                    <span class="games-page-label">{{ 'gamesPage.pageOf' | translate }} {{ page() }} / {{ totalPages() }}</span>
                                   </button>
                                   <button
                                     size="s"
@@ -329,7 +329,7 @@
                                     appearance="flat"
                                     tuiButton
                                   >
-                                    Вперёд
+                                    {{ 'common.forward' | translate }}
                                   </button>
 
                                 </footer>
@@ -341,12 +341,12 @@
                                       [activeItemIndex]="pageMode() === 'buttons' ? 0 : 1"
                                       (activeItemIndexChange)="setPageMode($event)"
                                     >
-                                      <button type="button">Кнопки</button>
-                                      <button type="button">Поле ввода</button>
+                                      <button type="button">{{ 'gamesPage.buttons' | translate }}</button>
+                                      <button type="button">{{ 'gamesPage.4' | translate }}</button>
                                     </tui-segmented>
 
                                     @if (pageMode() === 'buttons') {
-                                      <span class="pages-dropdown-label">Страницы</span>
+                                      <span class="pages-dropdown-label">{{ 'search.pages' | translate }}</span>
 
                                       <div class="pages-grid">
                                         @for (item of pageList(); track item) {
@@ -361,20 +361,20 @@
                                         }
                                       </div>
                                     } @else {
-                                      <span class="pages-dropdown-label">Перейти к странице</span>
+                                      <span class="pages-dropdown-label">{{ 'gamesPage.3' | translate }}</span>
 
                                       <form class="pages-dropdown-jump" (submit)="$event.preventDefault(); goToPage()">
                                         <tui-textfield class="pages-dropdown-input" tuiTextfieldSize="s">
                                           <input
-                                            aria-label="Номер страницы"
-                                            placeholder="Номер страницы"
+                                            aria-label="{{ 'attrs.78' | translate }}"
+                                            placeholder="{{ 'attrs.78' | translate }}"
                                             tuiInputNumber
                                             [min]="1"
                                             [max]="totalPages()"
                                             [formControl]="pageControl"
                                             />
                                           </tui-textfield>
-                                          <button class="pages-dropdown-go" type="submit">Перейти</button>
+                                          <button class="pages-dropdown-go" type="submit">{{ 'gameDetails.go' | translate }}</button>
                                         </form>
                                       }
                                     </div>
@@ -382,7 +382,7 @@
                                 } @else {
                                   <div class="games-state jk-card">
                                     <tui-icon icon="@tui.search-x" />
-                                    <span>Игры не найдены. Попробуйте другой запрос или фильтры.</span>
+                                    <span>{{ 'gamesPage.1' | translate }}</span>
                                   </div>
                                 }
                               </div>

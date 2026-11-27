@@ -7,6 +7,7 @@ import { StreamEventsService } from '@api/events.service';
 import { I18nService } from '@api/i18n.service';
 import { StreamScheduleService } from '@api/stream-schedule.service';
 import { signalControl } from '@shared/helpers/form-control';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import {
 	TuiTable,
 	TuiTableTbody,
@@ -22,7 +23,7 @@ import {
 	TuiSelectLike,
 	TuiTextfield,
 } from '@taiga-ui/core';
-import { TuiBadge, TuiChevron, TuiDataListWrapper, TuiInputDateTime } from '@taiga-ui/kit';
+import { TuiBadge, TuiChevron, TuiDataListWrapper, TuiInputDateTime, TuiSwitch } from '@taiga-ui/kit';
 import { catchError, of, switchMap, timer } from 'rxjs';
 
 const DATE_FORMAT: Intl.DateTimeFormatOptions = {
@@ -71,12 +72,14 @@ const STATUS_BADGES: Record<string, string> = {
 		TuiInput,
 		TuiInputDateTime,
 		TuiSelectLike,
+		TuiSwitch,
 		TuiTable,
 		TuiTableTbody,
 		TuiTableTd,
 		TuiTableTh,
 		TuiTableThead,
 		TuiTextfield,
+		TranslatePipe,
 	],
 	providers: [
 		tuiItemsHandlersProvider({
@@ -107,6 +110,12 @@ export default class EventsPage {
 
 	readonly typeValues = ['custom', 'jury', 'achievement', 'timer', 'donation'];
 	readonly typeLabels = ['Событие', 'Жюри', 'Достижение', 'Таймер', 'Донат'];
+	readonly scheduleReminderValues = [10, 30, 60];
+	readonly scheduleReminderOptions = ['10 минут', '30 минут', '1 час'];
+	readonly scheduleReminderLabel = computed(() =>
+		this.scheduleReminderOptions[this.scheduleReminderValues.indexOf(this.schedule.schedule().reminderMinutes)] ?? '1 час',
+	);
+
 	readonly filter = signal('all');
 	readonly search = signal('');
 	readonly filters = [

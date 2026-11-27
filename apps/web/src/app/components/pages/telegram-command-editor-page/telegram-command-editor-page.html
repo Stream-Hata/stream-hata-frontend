@@ -1,17 +1,17 @@
 <div class="jk-page">
   <header class="jk-page-header">
     <div class="jk-page-header-text">
-      <h1 class="jk-h1">Редактор команды Telegram</h1>
-      <p class="jk-caption">Команда, алиасы, разметка, кнопки и поведение ответа.</p>
+      <h1 class="jk-h1">{{ 'telegramEditor.7' | translate }}</h1>
+      <p class="jk-caption">{{ 'telegramEditor.3' | translate }}</p>
     </div>
     <div class="jk-page-actions">
-      <a routerLink="/app/telegram" appearance="flat" tuiButton>Назад</a>
-      <button type="button" appearance="primary" tuiButton (click)="save()">Сохранить</button>
+      <a routerLink="/app/telegram" appearance="flat" tuiButton>{{ 'common.back' | translate }}</a>
+      <button type="button" appearance="primary" tuiButton (click)="save()">{{ 'commands.triggerSave' | translate }}</button>
     </div>
   </header>
 
   <section class="jk-card telegram-editor">
-    <span class="jk-label">Команда</span>
+    <span class="jk-label">{{ 'commands.rewardCommand' | translate }}</span>
     <tui-textfield>
       <input
         tuiInput
@@ -21,17 +21,17 @@
         />
       </tui-textfield>
 
-      <span class="jk-label">Название</span>
+      <span class="jk-label">{{ 'siteBuilder.name' | translate }}</span>
       <tui-textfield>
         <input
           tuiInput
           [value]="name()"
           (input)="name.set($any($event.target).value)"
-          placeholder="Название для меню"
+          placeholder="{{ 'attrs.167' | translate }}"
           />
         </tui-textfield>
 
-        <span class="jk-label">Алиасы</span>
+        <span class="jk-label">{{ 'commands.triggerAliases' | translate }}</span>
         <tui-textfield>
           <input
             tuiInput
@@ -41,17 +41,17 @@
             />
           </tui-textfield>
 
-          <span class="jk-label">Описание</span>
+          <span class="jk-label">{{ 'wheel.lot.description' | translate }}</span>
           <tui-textfield>
             <input
               tuiInput
               [value]="description()"
               (input)="description.set($any($event.target).value)"
-              placeholder="Для меню команд Telegram"
+              placeholder="{{ 'attrs.153' | translate }}"
               />
             </tui-textfield>
 
-            <span class="jk-label">Действие</span>
+            <span class="jk-label">{{ 'commands.action' | translate }}</span>
             <tui-textfield tuiChevron>
               <input [readonly]="true" tuiInput tuiSelectLike [value]="actionLabel()" />
       <tui-data-list-wrapper
@@ -61,7 +61,7 @@
               ></tui-data-list-wrapper>
             </tui-textfield>
 
-            <span class="jk-label">Удалять команду</span>
+            <span class="jk-label">{{ 'telegramEditor.8' | translate }}</span>
             <div class="switch">
               <span class="switch-hit">
                 <input type="checkbox" class="accent-switch" tuiSwitch [checked]="deleteCommand()" />
@@ -69,51 +69,51 @@
               </span>
             </div>
 
-            <span class="jk-label">Ответ</span>
+            <span class="jk-label">{{ 'commands.tableResponse' | translate }}</span>
             <tui-textfield>
       <textarea
         rows="8"
         tuiTextarea
         [value]="response()"
         (input)="response.set($any($event.target).value)"
-        placeholder="Текст. {user}, {args}, {date}, {time}"
+        placeholder="{{ 'attrs.194' | translate }}"
               ></textarea>
             </tui-textfield>
 
-            <span class="jk-label">Ответ в личке</span>
+            <span class="jk-label">{{ 'telegramEditor.6' | translate }}</span>
             <tui-textfield>
       <textarea
         rows="3"
         tuiTextarea
         [value]="responsePrivate()"
         (input)="responsePrivate.set($any($event.target).value)"
-        placeholder="Если пусто — используется общий ответ"
+        placeholder="{{ 'attrs.155' | translate }}"
               ></textarea>
             </tui-textfield>
 
-            <span class="jk-label">Ответ в канале</span>
+            <span class="jk-label">{{ 'telegramEditor.5' | translate }}</span>
             <tui-textfield>
       <textarea
         rows="3"
         tuiTextarea
         [value]="responseChannel()"
         (input)="responseChannel.set($any($event.target).value)"
-        placeholder="Если пусто — используется общий ответ"
+        placeholder="{{ 'attrs.155' | translate }}"
               ></textarea>
             </tui-textfield>
 
-            <span class="jk-label">Ответ в группе</span>
+            <span class="jk-label">{{ 'telegramEditor.4' | translate }}</span>
             <tui-textfield>
       <textarea
         rows="3"
         tuiTextarea
         [value]="responseGroup()"
         (input)="responseGroup.set($any($event.target).value)"
-        placeholder="Если пусто — используется общий ответ"
+        placeholder="{{ 'attrs.155' | translate }}"
               ></textarea>
             </tui-textfield>
 
-            <span class="jk-label">Цепочка команд</span>
+            <span class="jk-label">{{ 'telegramEditor.9' | translate }}</span>
             <tui-textfield>
               <input
                 tuiInput
@@ -129,11 +129,11 @@
                   tuiInput
                   [value]="parseMode()"
                   (input)="parseMode.set($any($event.target).value)"
-                  placeholder="HTML, MarkdownV2 или пусто"
+                  placeholder="{{ 'attrs.144' | translate }}"
                   />
                 </tui-textfield>
 
-                <span class="jk-label">Без превью ссылок</span>
+                <span class="jk-label">{{ 'telegramEditor.1' | translate }}</span>
                 <div class="switch">
                   <span class="switch-hit">
                     <input type="checkbox" class="accent-switch" tuiSwitch [checked]="disablePreview()" />
@@ -141,7 +141,7 @@
                   </span>
                 </div>
 
-                <span class="jk-label">Включена</span>
+                <span class="jk-label">{{ 'commands.rewardEnabled' | translate }}</span>
                 <div class="switch">
                   <span class="switch-hit">
                     <input type="checkbox" class="accent-switch" tuiSwitch [checked]="enabled()" />
@@ -158,7 +158,7 @@
                           tuiInput
                           [value]="button.text"
                           (input)="updateButton(index, 'text', $event)"
-                          placeholder="Текст"
+                          placeholder="{{ 'attrs.113' | translate }}"
                           />
                         </tui-textfield>
                         <tui-textfield>
@@ -182,14 +182,14 @@
                                 tuiInput
                                 [value]="button.callbackResponse ?? ''"
                                 (input)="updateButton(index, 'callbackResponse', $event)"
-                                placeholder="Ответ на callback"
+                                placeholder="{{ 'attrs.177' | translate }}"
                                 />
                               </tui-textfield>
                               <input
                                 type="color"
                                 [value]="button.color ?? '#2ea6ff'"
                                 (input)="updateButton(index, 'color', $event)"
-                                aria-label="Цвет кнопки"
+                                aria-label="{{ 'attrs.130' | translate }}"
                                 />
                                 <button type="button" appearance="flat" size="s" tuiButton (click)="removeButton(index)">
                                   ×
@@ -197,7 +197,7 @@
                               </div>
                             }
                             <button type="button" appearance="flat" tuiButton (click)="addButton()">
-                              Добавить кнопку
+                              {{ 'telegramEditor.2' | translate }}
                             </button>
                           </div>
 

@@ -1,42 +1,42 @@
 <div class="jk-page">
   <header class="jk-page-header">
     <div class="jk-page-header-text">
-      <h1 class="jk-h1">Донаты</h1>
+      <h1 class="jk-h1">{{ 'settings.detail.clipDonations' | translate }}</h1>
       <p class="jk-caption">
-        DonationAlerts, Ko-fi, DonationTo, Donate.stream, DonatePay и вебхуки.
+        {{ 'donationsPage.1' | translate }}
       </p>
     </div>
 
     <div class="jk-page-actions">
-      <a appearance="jkit-tint" routerLink="/app/settings" tuiButton>Настройки интеграций</a>
+      <a appearance="jkit-tint" routerLink="/app/settings" tuiButton>{{ 'donationsPage.4' | translate }}</a>
       <a appearance="primary" routerLink="/app/settings" tuiButton>
         <tui-icon icon="@tui.plus" />
-        Подключить сервис
+        {{ 'donationsPage.6' | translate }}
       </a>
     </div>
   </header>
 
   <section class="metrics">
     <article class="jk-card metric-card">
-      <span class="jk-label">Всего собрано</span>
+      <span class="jk-label">{{ 'donationsPage.2' | translate }}</span>
       <span class="jk-metric metric-value">{{ totalsLine() }}</span>
-      <span class="jk-caption">за всё время</span>
+      <span class="jk-caption">{{ 'donationsPage.12' | translate }}</span>
     </article>
 
     <article class="jk-card metric-card">
       <span class="jk-label">Сегодня</span>
       <span class="jk-metric metric-value">{{ todayLine() }}</span>
-      <span class="jk-caption">с начала суток</span>
+      <span class="jk-caption">{{ 'donationsPage.14' | translate }}</span>
     </article>
 
     <article class="jk-card metric-card">
-      <span class="jk-label">Донатов</span>
+      <span class="jk-label">{{ 'settings.detail.donations' | translate }}</span>
       <span class="jk-metric metric-value">{{ snapshot().stats.totalCount }}</span>
-      <span class="jk-caption">событий в списке</span>
+      <span class="jk-caption">{{ 'donationsPage.15' | translate }}</span>
     </article>
 
     <article class="jk-card metric-card">
-      <span class="jk-label">Топ донатер</span>
+      <span class="jk-label">{{ 'donationsPage.10' | translate }}</span>
       @if (topDonator(); as top) {
         <span class="jk-metric metric-value">{{ top.username }}</span>
         <span
@@ -45,14 +45,14 @@
       >
     } @else {
       <span class="jk-metric metric-value">—</span>
-      <span class="jk-caption">пока нет донатов</span>
+      <span class="jk-caption">{{ 'donationsPage.13' | translate }}</span>
     }
   </article>
 </section>
 
 <div class="donations-grid">
   <section class="donations-main">
-    <h2 class="jk-h4">Последние донаты</h2>
+    <h2 class="jk-h4">{{ 'donationsPage.7' | translate }}</h2>
 
     @if (snapshot().recent.length) {
       <div class="table-wrap">
@@ -62,7 +62,7 @@
               <th tuiTh>Донатер</th>
               <th tuiTh>Сумма</th>
               <th tuiTh>Сообщение</th>
-              <th tuiTh>Источник</th>
+              <th tuiTh>{{ 'games.source' | translate }}</th>
               <th tuiTh>Время</th>
             </tr>
           </thead>
@@ -89,9 +89,9 @@
         <span class="jk-empty-icon">
           <tui-icon icon="@tui.heart" />
         </span>
-        <span class="jk-h4">Донатов пока нет</span>
+        <span class="jk-h4">{{ 'donationsPage.3' | translate }}</span>
         <span class="jk-body-sm jk-muted">
-          Подключите сервис в настройках — события начнут появляться здесь автоматически.
+          {{ 'donationsPage.5' | translate }}
         </span>
       </div>
     }
@@ -99,7 +99,7 @@
 
   <aside class="donations-side">
     <section class="jk-card side-card">
-      <h2 class="jk-h4">Топ донатеров</h2>
+      <h2 class="jk-h4">{{ 'donationsPage.11' | translate }}</h2>
 
       @if (snapshot().stats.top.length) {
         <ol class="top-list">
@@ -120,12 +120,12 @@
         }
       </ol>
     } @else {
-      <p class="jk-body-sm jk-muted">Список появится после первых донатов.</p>
+      <p class="jk-body-sm jk-muted">{{ 'donationsPage.9' | translate }}</p>
     }
   </section>
 
   <section class="jk-card side-card">
-    <h2 class="jk-h4">Состояние сервисов</h2>
+    <h2 class="jk-h4">{{ 'donationsPage.8' | translate }}</h2>
 
     @for (provider of snapshot().providers; track provider.name) {
       <div class="provider-row">
@@ -138,10 +138,10 @@
         </div>
         @if (provider.name === 'donationalerts') {
           @if (provider.state !== 'connected') {
-            <button appearance="flat" size="s" type="button" (click)="connectDonationAlerts()" tuiButton>Войти</button>
+            <button appearance="flat" size="s" type="button" (click)="connectDonationAlerts()" tuiButton>{{ 'common.login' | translate }}</button>
           }
         } @else {
-          <a appearance="flat" size="s" routerLink="/app/settings" tuiButton>Настроить</a>
+          <a appearance="flat" size="s" routerLink="/app/settings" tuiButton>{{ 'commands.configure' | translate }}</a>
         }
       </div>
     }
