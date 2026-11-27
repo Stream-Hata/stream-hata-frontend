@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import { openOAuthInSystemBrowser } from '@shared/helpers/open-oauth-in-system-browser';
 
 export interface SteamPlayer {
 	steamId: string;
@@ -76,7 +77,7 @@ export class SteamService {
 	}
 
 	link(): void {
-		location.assign('/rgg-sync/steam/authorize');
+		openOAuthInSystemBrowser('/rgg-sync/steam/authorize');
 	}
 
 	unlink() {

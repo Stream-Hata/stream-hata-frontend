@@ -8,6 +8,7 @@ import { FeedbackService } from '@api/feedback.service';
 import { I18nService } from '@api/i18n.service';
 import { TwitchService } from '@api/twitch.service';
 import { FEEDBACK_REASONS } from '@shared/config/feedback-reasons';
+import { openOAuthInSystemBrowser } from '@shared/helpers/open-oauth-in-system-browser';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton, TuiCheckbox, TuiDropdown, TuiInput, TuiSelectLike, TuiTextfield } from '@taiga-ui/core';
 import { provideTuiEditor, TuiEditor } from '@taiga-ui/editor';
@@ -308,7 +309,7 @@ export default class FeedbackPage {
 		this.feedback.telegramLink().subscribe({
 			next: ({ url }) => {
 				this.telegramMessage.set(this.i18n.t('feedbackStatus.telegramStarted'));
-				window.open(url, '_blank', 'noopener');
+				openOAuthInSystemBrowser(url);
 			},
 			error: () => {
 				this.telegramMessage.set(this.i18n.t('feedbackStatus.telegramLinkError'));
