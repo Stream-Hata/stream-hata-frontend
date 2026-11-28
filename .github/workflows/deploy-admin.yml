@@ -59,10 +59,11 @@ jobs:
         run: |
           set -euo pipefail
           port="${SSH_PORT:-22}"
+          stage=streamhata-admin-$GITHUB_SHA
           rsync -az --delete -e "ssh -p $port -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" \
-            dist/streamhata-admin/browser/ "$SSH_USER@$ADMIN_HOST:/var/www/streamhata-admin/"
+            dist/streamhata-admin/browser/ "$SSH_USER@$ADMIN_HOST:$stage/"
           ssh -p "$port" -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$SSH_USER@$ADMIN_HOST" \
-            'sudo -n nginx -t && sudo -n systemctl reload nginx'
+            "cd && sudo -n rsync -az --delete '$stage/' /var/www/streamhata-admin/ && sudo -n nginx -t && sudo -n systemctl reload nginx && rm -rf '$stage'"
 
           expected_build="$(jq -r .build dist/streamhata-admin/browser/version.json)"
           public_url="https://admin.streamhata.rdpctd.dev/version.json"

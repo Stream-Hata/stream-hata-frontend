@@ -86,11 +86,13 @@ jobs:
         run: |
           set -euo pipefail
           port="${SSH_PORT:-22}"
+          stage=streamhata-web-$GITHUB_SHA
           deploy() {
+            host="$1"
             rsync -az --delete -e "ssh -p $port -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" \
-              dist/nameless-streamhata/browser/ "$SSH_USER@$1:/var/www/streamhata/browser/"
-            ssh -p "$port" -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$SSH_USER@$1" \
-              'sudo -n nginx -t && sudo -n systemctl reload nginx'
+              dist/nameless-streamhata/browser/ "$SSH_USER@$host:$stage/"
+            ssh -p "$port" -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$SSH_USER@$host" \
+              "cd && sudo -n rsync -az --delete '$stage/' /var/www/streamhata/browser/ && sudo -n nginx -t && sudo -n systemctl reload nginx && rm -rf '$stage'"
           }
 
           if ! deploy "$PRIMARY_HOST"; then
@@ -131,7 +133,8 @@ jobs:
           set -euo pipefail
           port="${SSH_PORT:-22}"
           proxy="ssh -p $port -i ~/.ssh/deploy -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -W %h:%p $SSH_USER@$PRIMARY_HOST"
+          stage=streamhata-web-$GITHUB_SHA
           rsync -az --delete -e "ssh -p $port -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ProxyCommand=\"$proxy\"" \
-            dist/nameless-streamhata/browser/ "$SSH_USER@$SECONDARY_HOST:/var/www/streamhata/browser/"
+            dist/nameless-streamhata/browser/ "$SSH_USER@$SECONDARY_HOST:$stage/"
           ssh -p "$port" -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ProxyCommand="$proxy" "$SSH_USER@$SECONDARY_HOST" \
-            'sudo -n nginx -t && sudo -n systemctl reload nginx'
+            "cd && sudo -n rsync -az --delete '$stage/' /var/www/streamhata/browser/ && sudo -n nginx -t && sudo -n systemctl reload nginx && rm -rf '$stage'"
