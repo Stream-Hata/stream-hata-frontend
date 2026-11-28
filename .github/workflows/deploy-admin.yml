@@ -28,7 +28,7 @@ jobs:
     env:
       ADMIN_HOST: ${{ secrets.STREAMHATA_PRIMARY_HOST || secrets.STREAMHATA_SSH_HOST }}
       SSH_PORT: ${{ secrets.STREAMHATA_SSH_PORT }}
-      SSH_USER: deploy
+      SSH_USER: root
     steps:
       - uses: actions/checkout@v4
 
@@ -46,7 +46,7 @@ jobs:
 
       - name: Install SSH key
         env:
-          SSH_KEY: ${{ secrets.STREAMHATA_SSH_KEY }}
+          SSH_KEY: ${{ secrets.SSH_STREAMHATA_GITHUB_ACTIONS_KEY }}
         run: |
           set -euo pipefail
           test -n "${ADMIN_HOST:-}"
@@ -54,17 +54,12 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy
           chmod 600 ~/.ssh/deploy
+          ssh-keyscan -p "${SSH_PORT:-22}" "$ADMIN_HOST" >> ~/.ssh/known_hosts
 
       - name: Deploy admin
-        env:
-          SUDO_PASSWORD: ${{ secrets.STREAMHATA_SUDO_PASSWORD || secrets.SSH_ROOT_PASSWORD }}
         run: |
           set -euo pipefail
           port="${SSH_PORT:-22}"
-          if [ -z "${SUDO_PASSWORD:-}" ]; then
-            echo "::error::Add STREAMHATA_SUDO_PASSWORD or SSH_ROOT_PASSWORD to GitHub Actions secrets."
-            exit 1
-          fi
           stage=streamhata-admin-$GITHUB_SHA
           ssh -p "$port" -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$SSH_USER@$ADMIN_HOST" "mkdir -p '/tmp/$stage'"
           rsync -az --delete -e "ssh -p $port -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" \
@@ -76,10 +71,7 @@ jobs:
           systemctl reload nginx
           rm -rf "/tmp/$stage"
           EOF
-          {
-            printf '%s\n' "$SUDO_PASSWORD"
-            cat "$RUNNER_TEMP/deploy-root.sh"
-          } | ssh -p "$port" -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$SSH_USER@$ADMIN_HOST" "sudo -S -p '' bash -s"
+          ssh -p "$port" -i ~/.ssh/deploy -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts "$SSH_USER@$ADMIN_HOST" "bash -s" < "$RUNNER_TEMP/deploy-root.sh"
 
           expected_build="$(jq -r .build dist/streamhata-admin/browser/version.json)"
           public_url="https://admin.streamhata.rdpctd.dev/version.json"
