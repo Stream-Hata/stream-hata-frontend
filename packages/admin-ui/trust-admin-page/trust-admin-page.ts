@@ -1,3 +1,4 @@
+import type { TranslationKey } from '@api/i18n.service';
 import type {
 	TrustAdminData,
 	TrustProduct,
@@ -8,6 +9,7 @@ import type {
 import type { Observable } from 'rxjs';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { I18nService } from '@api/i18n.service';
 import { TrustService } from '@api/trust.service';
 import { TuiButton } from '@taiga-ui/core';
 
@@ -54,6 +56,7 @@ export default class TrustAdminPage {
 	readonly publishers = computed(() => this.data().publishers);
 	readonly sources = computed(() => this.data().sources);
 	readonly releases = computed(() => this.data().releases);
+	readonly i18n = inject(I18nService);
 
 	private readonly trust = inject(TrustService);
 	private readonly destroyRef = inject(DestroyRef);
@@ -86,7 +89,7 @@ export default class TrustAdminPage {
 				},
 				error: () => {
 					this.loading.set(false);
-					this.error.set('Не удалось загрузить trust-реестр.');
+					this.error.set(this.i18n.t('security.trustLoadError'));
 				},
 			});
 	}
@@ -110,7 +113,7 @@ export default class TrustAdminPage {
 		const value = this.release();
 		const [productSlug, platform] = value.product.split('|');
 		if (!productSlug || !platform) {
-			this.error.set('Выберите продукт.');
+			this.error.set(this.i18n.t('security.trustChooseProduct'));
 			return;
 		}
 		this.run(
@@ -160,12 +163,12 @@ export default class TrustAdminPage {
 				next: () => {
 					reset();
 					this.saving.set('');
-					this.message.set('Сохранено.');
+					this.message.set(this.i18n.t('security.trustSaved'));
 					this.load();
 				},
 				error: () => {
 					this.saving.set('');
-					this.error.set('Не удалось сохранить запись.');
+					this.error.set(this.i18n.t('security.trustSaveError'));
 				},
 			});
 	}
@@ -180,12 +183,12 @@ export default class TrustAdminPage {
 			.subscribe({
 				next: () => {
 					this.saving.set('');
-					this.message.set('Удалено.');
+					this.message.set(this.i18n.t('security.trustDeleted'));
 					this.load();
 				},
 				error: () => {
 					this.saving.set('');
-					this.error.set('Не удалось удалить запись.');
+					this.error.set(this.i18n.t('security.trustDeleteError'));
 				},
 			});
 	}
@@ -233,5 +236,17 @@ export default class TrustAdminPage {
 			...item,
 			[field]: field === 'versionCode' || field === 'fileSize' ? Number(value) : value,
 		}));
+	}
+
+	trustLevelLabel(value: string): string {
+		return this.i18n.t(`security.trust.level.${value}` as TranslationKey);
+	}
+
+	platformLabel(value: string): string {
+		return this.i18n.t(`security.trust.platform.${value}` as TranslationKey);
+	}
+
+	sourceKindLabel(value: string): string {
+		return this.i18n.t(`security.trust.source.${value}` as TranslationKey);
 	}
 }

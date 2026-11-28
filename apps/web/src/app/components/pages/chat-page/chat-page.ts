@@ -12,8 +12,10 @@ import { TwitchService } from '@api/twitch.service';
 import { buildChatSegments } from '@shared/helpers/chat-emotes';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton, TuiDialogService, TuiIcon, TuiInput, TuiTextfield } from '@taiga-ui/core';
+import { TuiSwitch } from '@taiga-ui/kit';
 import { catchError, firstValueFrom, map, of, scan, switchMap, timer } from 'rxjs';
 import { UserProfileDialog } from '../../chat/user-profile-dialog/user-profile-dialog';
+import { UnstableBadge } from '../../ui/unstable-badge/unstable-badge';
 
 const BADGE_IMAGES: Record<string, string> = {
 	broadcaster: '5527c58c-fb7d-422d-b71b-f309dcb85cc1',
@@ -36,7 +38,7 @@ const BADGE_LABELS: Record<string, string> = {
 };
 
 @Component({
-	imports: [TuiButton, TuiIcon, TuiInput, TuiTextfield, TranslatePipe],
+	imports: [TuiButton, TuiIcon, TuiInput, TuiSwitch, TuiTextfield, TranslatePipe, UnstableBadge],
 	selector: 'app-chat-page',
 	styleUrl: './chat-page.scss',
 	templateUrl: './chat-page.html',
@@ -54,6 +56,8 @@ export default class ChatPage {
 	readonly target = signal(this.route.snapshot.queryParamMap.get('target') ?? '');
 	readonly sending = signal(false);
 	readonly sendError = signal('');
+	readonly autoTranslation = signal(true);
+	readonly translationSaving = signal(false);
 
 	readonly messages = toSignal(
 		timer(0, 2000).pipe(
@@ -87,6 +91,7 @@ export default class ChatPage {
 	private readonly scroller = viewChild<ElementRef<HTMLDivElement>>('scroller');
 
 	constructor() {
+		this.service.translationSetting().subscribe({ next: ({ enabled }) => this.autoTranslation.set(enabled) });
 		effect(() => {
 			this.messages();
 
@@ -99,6 +104,23 @@ export default class ChatPage {
 			queueMicrotask(() => {
 				element.scrollTop = element.scrollHeight;
 			});
+		});
+	}
+
+	setAutoTranslation(event: Event): void {
+		const enabled = (event.target as HTMLInputElement).checked;
+		const previous = this.autoTranslation();
+		this.autoTranslation.set(enabled);
+		this.translationSaving.set(true);
+		this.service.setTranslationEnabled(enabled).subscribe({
+			next: ({ enabled: saved }) => {
+				this.autoTranslation.set(saved);
+				this.translationSaving.set(false);
+			},
+			error: () => {
+				this.autoTranslation.set(previous);
+				this.translationSaving.set(false);
+			},
 		});
 	}
 
@@ -195,6 +217,26 @@ export default class ChatPage {
 
 	badgeLabel(setId: string): string {
 		return BADGE_LABELS[setId] ?? setId;
+	}
+
+	badgeClass(setId: string): string {
+		if (setId.startsWith('subscriber')) return 'badge-subscriber';
+		if (setId in BADGE_LABELS) return `badge-${setId}`;
+		return 'badge-other';
+	}
+
+	badgeColor(setId: string): string {
+		const colors: Record<string, string> = {
+			broadcaster: '#ff5577',
+			moderator: '#35c981',
+			vip: '#d45bff',
+			subscriber: '#b899ff',
+			premium: '#a875ff',
+			partner: '#54b8ff',
+			staff: '#ffc34d',
+		};
+
+		return colors[setId] ?? (setId.startsWith('subscriber') ? colors['subscriber'] : '#a8b2c7');
 	}
 
 	time(value: string): string {

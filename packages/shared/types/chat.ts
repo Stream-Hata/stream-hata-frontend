@@ -20,6 +20,11 @@ export interface ChatBadge {
 
 export interface LiveChatMessage {
 	message_id: string;
+	event_type?: 'timeout' | 'ban' | 'clear-chat' | 'delete';
+	target_id?: string;
+	target_login?: string;
+	duration_seconds?: number;
+	reason?: string;
 	broadcaster: ChatUser;
 	author: ChatUser;
 	text: string;

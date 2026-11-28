@@ -117,4 +117,24 @@ export class ChatOverlay {
 	badgeLabel(setId: string): string {
 		return BADGE_LABELS[setId] ?? setId;
 	}
+
+	badgeClass(setId: string): string {
+		if (setId.startsWith('subscriber')) return 'badge-subscriber';
+		if (setId in BADGE_LABELS) return `badge-${setId}`;
+		return 'badge-other';
+	}
+
+	badgeColor(setId: string): string {
+		const colors: Record<string, string> = {
+			broadcaster: '#ff5577',
+			moderator: '#35c981',
+			vip: '#d45bff',
+			subscriber: '#b899ff',
+			premium: '#a875ff',
+			partner: '#54b8ff',
+			staff: '#ffc34d',
+		};
+
+		return colors[setId] ?? (setId.startsWith('subscriber') ? colors['subscriber'] : '#a8b2c7');
+	}
 }

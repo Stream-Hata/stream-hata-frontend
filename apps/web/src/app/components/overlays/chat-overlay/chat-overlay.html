@@ -5,10 +5,12 @@
         <span class="chat-badges">
           @for (badge of row.badges; track badge.set_id + badge.version) {
             @if (badgeUrl(badge.set_id, badge.version); as url) {
-              <img alt="" class="chat-badge" [attr.title]="badgeLabel(badge.set_id)" [src]="url" />
+              <img alt="" class="chat-badge" [class]="badgeClass(badge.set_id)" [style.--chat-badge-color]="badgeColor(badge.set_id)" [attr.title]="badgeLabel(badge.set_id)" [src]="url" />
             } @else {
               <tui-icon
                 class="chat-badge-icon"
+                [class]="badgeClass(badge.set_id)"
+                [style.--chat-badge-color]="badgeColor(badge.set_id)"
                 [attr.title]="badgeLabel(badge.set_id)"
                 [icon]="badgeIcon(badge.set_id)"
                 />

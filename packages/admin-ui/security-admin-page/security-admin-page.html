@@ -1,12 +1,12 @@
 <div class="jk-page security-admin-page">
   <header class="jk-page-header">
     <div class="jk-page-header-text">
-      <h1 class="jk-h1">Безопасность</h1>
-      <p class="jk-caption">Опасные файлы, код, моды и попытки мошенничества.</p>
+      <h1 class="jk-h1">{{ i18n.t('security.title') }}</h1>
+      <p class="jk-caption">{{ i18n.t('security.subtitle') }}</p>
     </div>
     <div class="security-head-actions">
       @if (alerts() > 0) {
-        <span class="security-alert-count">{{ alerts() }} новых</span>
+        <span class="security-alert-count">{{ i18n.t('security.newAlerts', { count: alerts() }) }}</span>
       }
       <button
         type="button"
@@ -14,10 +14,10 @@
         appearance="flat"
         tuiButton
       >
-        Системные уведомления
+        {{ i18n.t('security.notifications') }}
       </button>
-      <a href="/app/security/trust" appearance="secondary" tuiButton>Trust-реестр</a>
-      <button appearance="flat" type="button" tuiButton (click)="load()">Обновить</button>
+      <a href="/app/security/trust" appearance="secondary" tuiButton>{{ i18n.t('security.trustRegistry') }}</a>
+      <button appearance="flat" type="button" tuiButton (click)="load()">{{ i18n.t('common.retry') }}</button>
     </div>
   </header>
 
@@ -25,28 +25,28 @@
     <p class="security-error" role="alert">{{ error() }}</p>
   }
 
-  <section class="security-stats" aria-label="Сводка инцидентов">
+  <section class="security-stats" [attr.aria-label]="i18n.t('security.incidentSummary')">
     <article class="jk-card security-stat">
-      <span class="security-stat-label">Всего</span>
+      <span class="security-stat-label">{{ i18n.t('security.total') }}</span>
       <strong>{{ stats().total }}</strong>
     </article>
     <article class="jk-card security-stat security-stat-warning">
-      <span class="security-stat-label">Ждут проверки</span>
+      <span class="security-stat-label">{{ i18n.t('security.pending') }}</span>
       <strong>{{ stats().pending }}</strong>
     </article>
     <article class="jk-card security-stat security-stat-critical">
-      <span class="security-stat-label">Критические</span>
+      <span class="security-stat-label">{{ i18n.t('security.critical') }}</span>
       <strong>{{ stats().critical }}</strong>
     </article>
     <article class="jk-card security-stat security-stat-banned">
-      <span class="security-stat-label">Баны</span>
+      <span class="security-stat-label">{{ i18n.t('security.bans') }}</span>
       <strong>{{ stats().banned }}</strong>
     </article>
   </section>
 
   <section class="jk-card security-panel">
     <div class="security-toolbar">
-      <div class="security-filters" role="group" aria-label="Фильтр инцидентов">
+      <div class="security-filters" role="group" [attr.aria-label]="i18n.t('security.filterLabel')">
         @for (item of filters; track item.value) {
           <button
             type="button"
@@ -59,13 +59,13 @@
           </button>
         }
       </div>
-      <span class="jk-caption">Автобан через 24 часа без решения админа</span>
+      <span class="jk-caption">{{ i18n.t('security.autoBanHint') }}</span>
     </div>
 
     @if (loading()) {
-      <div class="jk-empty">Загружаем инциденты…</div>
+      <div class="jk-empty">{{ i18n.t('security.loading') }}</div>
     } @else if (filtered().length === 0) {
-      <div class="jk-empty">Инцидентов нет.</div>
+      <div class="jk-empty">{{ i18n.t('security.empty') }}</div>
     } @else {
       <div class="security-list">
         @for (incident of filtered(); track incident.id) {
@@ -97,17 +97,17 @@
 
             <dl class="security-meta">
               <div>
-                <dt>Отправитель</dt>
+                <dt>{{ i18n.t('security.sender') }}</dt>
                 <dd>{{ incident.senderLogin || '—' }}</dd>
               </div>
               <div>
-                <dt>Чат</dt>
+                <dt>{{ i18n.t('security.chat') }}</dt>
                 <dd>
                   {{ incident.chatType || '—' }}{{ incident.chatId ? ' · ' + incident.chatId : '' }}
                 </dd>
               </div>
               <div>
-                <dt>Причина</dt>
+                <dt>{{ i18n.t('security.reason') }}</dt>
                 <dd>{{ incident.reason || '—' }}</dd>
               </div>
               <div>
@@ -115,7 +115,7 @@
                 <dd class="security-hash">{{ incident.fileHash || '—' }}</dd>
               </div>
               <div>
-                <dt>Дедлайн</dt>
+                <dt>{{ i18n.t('security.deadline') }}</dt>
                 @if (deadline(incident); as due) {
                   <dd>{{ due | date: 'dd.MM.yyyy HH:mm' }}</dd>
                 } @else {
@@ -123,14 +123,14 @@
                 }
               </div>
               <div>
-                <dt>Бан</dt>
-                <dd>{{ incident.banApplied ? 'Применён' : 'Нет' }}</dd>
+                <dt>{{ i18n.t('security.ban') }}</dt>
+                <dd>{{ incident.banApplied ? i18n.t('security.applied') : i18n.t('common.no') }}</dd>
               </div>
             </dl>
 
             @if (incident.reviewedBy) {
               <p class="jk-caption">
-                Решение: {{ incident.action || '—' }} · {{ incident.reviewedBy }}
+                {{ i18n.t('security.reviewDecision') }}: {{ incident.action ? actionLabel(incident.action) : '—' }} · {{ incident.reviewedBy }}
                 @if (incident.reviewedAt) {
                   · {{ incident.reviewedAt | date: 'dd.MM.yyyy HH:mm' }}
                 }
@@ -139,10 +139,10 @@
 
             @if (!isResolved(incident)) {
               <label class="security-note">
-                <span class="jk-label">Комментарий к решению</span>
+                <span class="jk-label">{{ i18n.t('security.decisionComment') }}</span>
                 <textarea
                   rows="2"
-                  placeholder="Причина решения, ссылка на оригинал, evidence…"
+                  [placeholder]="i18n.t('security.decisionPlaceholder')"
                   [value]="notes()[incident.id] ?? ''"
                   (input)="setNote(incident.id, $event)"
                 ></textarea>
@@ -158,7 +158,7 @@
                   appearance="secondary"
                   tuiButton
                 >
-                  Взять в работу
+                  {{ i18n.t('security.takeAction') }}
                 </button>
               }
               @if (!isResolved(incident)) {
@@ -169,7 +169,7 @@
                   appearance="primary"
                   tuiButton
                 >
-                  Подтвердить мошенничество
+                  {{ i18n.t('security.confirmFraud') }}
                 </button>
                 <button
                   type="button"
@@ -178,7 +178,7 @@
                   appearance="flat"
                   tuiButton
                 >
-                  Ложное срабатывание
+                  {{ i18n.t('security.falsePositive') }}
                 </button>
                 <button
                   type="button"
@@ -187,13 +187,13 @@
                   appearance="flat"
                   tuiButton
                 >
-                  Закрыть
+                  {{ i18n.t('common.close') }}
                 </button>
               }
             </div>
 
             <details class="security-report">
-              <summary>Отчёт проверки</summary>
+              <summary>{{ i18n.t('security.scanReport') }}</summary>
               <pre>{{ incident.report | json }}</pre>
             </details>
           </article>
@@ -203,9 +203,9 @@
   </section>
 
   <section class="jk-card security-panel security-hashes">
-    <h2 class="jk-h2">Свои проверки хэшей</h2>
+    <h2 class="jk-h2">{{ i18n.t('security.hashRules') }}</h2>
     <p class="jk-caption">
-      Хэш из этого списка проверяется до ClamAV и внешних движков. Правило администратора имеет приоритет.
+      {{ i18n.t('security.hashRulesHint') }}
     </p>
     @if (hashError()) {
       <p class="security-error" role="alert">{{ hashError() }}</p>
@@ -214,37 +214,37 @@
       <input
         class="security-hash-input"
         type="text"
-        placeholder="SHA-256, 64 hex-символа"
-        aria-label="SHA-256"
+        [placeholder]="i18n.t('security.shaPlaceholder')"
+        [attr.aria-label]="i18n.t('security.shaLabel')"
         [value]="hashValue()"
         (input)="hashValue.set($any($event.target).value)"
         />
-        <div class="security-verdict-toggle" role="group" aria-label="Вердикт">
+        <div class="security-verdict-toggle" role="group" [attr.aria-label]="i18n.t('security.verdict')">
           <button
             type="button"
             [class.security-verdict-active]="hashVerdict() === 'malicious'"
             (click)="setHashVerdict('malicious')"
           >
-            Блокировать
+            {{ i18n.t('security.block') }}
           </button>
           <button
             type="button"
             [class.security-verdict-active]="hashVerdict() === 'trusted'"
             (click)="setHashVerdict('trusted')"
           >
-            Доверенный
+            {{ i18n.t('security.trusted') }}
           </button>
         </div>
         <input
           class="security-hash-input"
           type="text"
-          placeholder="Причина"
-          aria-label="Причина"
+          [placeholder]="i18n.t('security.reason')"
+          [attr.aria-label]="i18n.t('security.reason')"
           [value]="hashReason()"
           (input)="hashReason.set($any($event.target).value)"
           />
           <button appearance="primary" type="button" tuiButton [disabled]="hashBusy()" (click)="addHashRule()">
-            {{ hashBusy() ? 'Сохраняем…' : 'Добавить' }}
+            {{ hashBusy() ? i18n.t('security.saving') : i18n.t('security.add') }}
           </button>
         </form>
         <div class="security-bulk">
@@ -262,9 +262,9 @@
               [disabled]="bulkHashBusy()"
               (click)="bulkHashInput.click()"
             >
-              {{ bulkHashBusy() ? 'Загружаем…' : 'Загрузить списком' }}
+              {{ bulkHashBusy() ? i18n.t('security.uploading') : i18n.t('security.uploadList') }}
             </button>
-            <span class="jk-caption">TXT/CSV: hash, verdict, reason</span>
+            <span class="jk-caption">{{ i18n.t('security.bulkFormat') }}</span>
             @if (bulkHashMessage()) {
               <span class="jk-caption">{{ bulkHashMessage() }}</span>
             }
@@ -277,16 +277,16 @@
               class="security-badge"
               [class.security-badge-critical]="rule.verdict === 'malicious'"
               [class.security-badge-info]="rule.verdict === 'trusted'"
-                  >{{ rule.verdict === 'malicious' ? 'Блок' : 'Доверенный' }}</span>
+                  >{{ rule.verdict === 'malicious' ? i18n.t('security.block') : i18n.t('security.trusted') }}</span>
                   <code>{{ rule.sha256 }}</code>
                   <span class="jk-caption">{{ rule.reason || '—' }}</span>
                   <span class="jk-caption">{{ rule.createdBy || 'admin' }}</span>
-                  <button appearance="flat" type="button" tuiButton (click)="deleteHashRule(rule.id)">Удалить</button>
+                  <button appearance="flat" type="button" tuiButton (click)="deleteHashRule(rule.id)">{{ i18n.t('common.delete') }}</button>
                 </div>
               }
             </div>
           } @else {
-            <p class="jk-caption">Правил пока нет.</p>
+            <p class="jk-caption">{{ i18n.t('security.noHashRules') }}</p>
           }
         </section>
       </div>

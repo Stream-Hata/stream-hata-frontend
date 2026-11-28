@@ -16,6 +16,60 @@
     </div>
   </header>
 
+  <app-feature-status-notice [featureIds]="['viewer-playlists', 'streamer-playlists', 'yandex-music']" />
+
+  <section class="jk-card streamer-playlist-card">
+    <header class="streamer-playlist-header">
+      <div><h2 class="jk-h3">{{ 'musicPage.streamerPlaylist' | translate }}</h2><app-unstable-badge featureId="streamer-playlists" /><p class="jk-caption">{{ 'musicPage.streamerPlaylistHint' | translate }}</p></div>
+    </header>
+    <div class="add-row">
+      <tui-textfield class="add-input">
+        <tui-icon icon="@tui.music-2" />
+        <input aria-label="{{ 'musicPage.streamerTrackUrl' | translate }}" placeholder="{{ 'musicPage.streamerTrackUrl' | translate }}" type="url" [value]="streamerTrackLink()" (input)="streamerTrackLink.set($any($event.target).value)" (keydown.enter)="addStreamerTrack()" tuiInput />
+      </tui-textfield>
+      <button type="button" [disabled]="adding() || !streamerTrackLink()" (click)="addStreamerTrack()" appearance="secondary" tuiButton>
+        <tui-icon icon="@tui.list-plus" /> {{ 'musicPage.addStreamerTrack' | translate }}
+      </button>
+    </div>
+    <div class="add-row">
+      <tui-textfield class="add-input">
+        <tui-icon icon="@tui.link" />
+        <app-unstable-badge featureId="yandex-music" />
+        <input aria-label="{{ 'musicPage.playlistUrl' | translate }}" placeholder="{{ 'musicPage.playlistUrl' | translate }}" type="url" [value]="playlistLink()" (input)="playlistLink.set($any($event.target).value)" (keydown.enter)="importPlaylist()" tuiInput />
+      </tui-textfield>
+      <button type="button" [disabled]="adding() || !playlistLink()" (click)="importPlaylist()" appearance="secondary" tuiButton>
+        <tui-icon icon="@tui.list-plus" /> {{ adding() ? ('musicPage.adding' | translate) : ('musicPage.importPlaylist' | translate) }}
+      </button>
+    </div>
+    @if (streamerTracks().length) {
+      <div class="streamer-track-list">
+        @for (track of streamerTracks(); track track.videoId; let index = $index) {
+          <article class="streamer-track-row">
+            <span class="streamer-track-index jk-caption">{{ index + 1 }}</span>
+            @if (track.thumbnail) { <img alt="" [src]="track.thumbnail" loading="lazy" /> }
+            <div class="streamer-track-meta"><strong>{{ track.title }}</strong><span class="jk-caption">{{ track.author }}@if (track.album) { · {{ track.album }} }</span></div>
+            @if (track.links[0]; as sourceLink) { <a class="jk-link" [href]="sourceLink" target="_blank" rel="noopener">{{ 'musicPage.openSource' | translate }}</a> }
+            <button type="button" appearance="flat" size="s" tuiButton (click)="toggleFavorite(track.videoId)"><tui-icon [icon]="isFavorite(track.videoId) ? '@tui.heart' : '@tui.heart-plus'" /> {{ isFavorite(track.videoId) ? ('musicPage.unfavorite' | translate) : ('musicPage.favorite' | translate) }}</button>
+            <button type="button" appearance="flat" size="s" tuiButton (click)="removeStreamerTrack(track.videoId)" [attr.aria-label]="'attrs.125' | translate"><tui-icon icon="@tui.trash-2" /></button>
+          </article>
+        }
+      </div>
+    } @else {
+      <p class="jk-caption">{{ 'musicPage.streamerPlaylistEmpty' | translate }}</p>
+    }
+  </section>
+
+  @if (favoriteTracks().length) {
+    <section class="jk-card music-favorites-card">
+      <h2 class="jk-h3">{{ 'musicPage.favorites' | translate }}</h2>
+      <div class="music-favorite-list">
+        @for (track of favoriteTracks(); track track.videoId) {
+          <div class="music-favorite-row"><span>{{ track.author }} — {{ track.title }}</span><button type="button" appearance="flat" size="s" tuiButton (click)="toggleFavorite(track.videoId)">{{ 'musicPage.unfavorite' | translate }}</button></div>
+        }
+      </div>
+    </section>
+  }
+
   <section class="add-row">
     <tui-textfield class="add-input">
       <tui-icon icon="@tui.music" />

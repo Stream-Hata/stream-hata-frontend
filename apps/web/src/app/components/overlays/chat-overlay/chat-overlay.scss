@@ -52,12 +52,13 @@
 	object-fit: contain;
 	width: 16px;
 	height: 16px;
+	filter: drop-shadow(0 0 2px var(--chat-badge-color));
 }
 
 .chat-badge-icon {
 	width: 14px;
 	height: 14px;
-	color: var(--text-secondary);
+	color: var(--chat-badge-color, var(--text-secondary));
 	font-size: 14px;
 }
 

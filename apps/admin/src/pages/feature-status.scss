@@ -1,0 +1,10 @@
+.feature-toggle {
+	display: flex;
+	gap: var(--space-sm);
+	align-items: center;
+	margin-top: var(--space-md);
+}
+
+.feature-toggle input {
+	accent-color: var(--accent-primary);
+}

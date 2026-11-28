@@ -98,6 +98,10 @@ export default class GamesPage {
 
 	readonly canImport = computed(() => !this.publicCatalog && this.roles.isAdmin());
 
+	gameLink(slug: string): string[] {
+		return this.publicCatalog ? ['/games', slug] : ['/app/games', slug];
+	}
+
 	openDesktopApp(event: MouseEvent): void {
 		event.preventDefault();
 		openDesktopAppOrDownload(DOWNLOAD_URL);

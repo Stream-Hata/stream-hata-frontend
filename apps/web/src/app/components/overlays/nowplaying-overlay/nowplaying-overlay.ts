@@ -42,6 +42,8 @@ export class NowPlayingOverlay {
 	private advancing = false;
 	private queue: string[] = [];
 	private completedTracks = this.loadCompletedTracks();
+	private readonly playbackRevision = signal(0);
+	private streamerPlaylistIndex = this.loadStreamerPlaylistIndex();
 
 	@ViewChild('player')
 	private player?: ElementRef<HTMLIFrameElement>;
@@ -65,7 +67,7 @@ export class NowPlayingOverlay {
 		{ initialValue: { config: {} as WidgetConfig } },
 	);
 
-	readonly playlist = computed(() => {
+	private readonly requestPlaylist = computed(() => {
 		const today = new Date().toLocaleDateString('en-CA');
 
 		return [...(this.state()?.tracks ?? [])]
@@ -73,9 +75,19 @@ export class NowPlayingOverlay {
 			.sort((left, right) => Date.parse(left.lastAddedAt) - Date.parse(right.lastAddedAt));
 	});
 
+	readonly streamerPlaylist = computed(() => this.state()?.streamerPlaylist?.tracks ?? []);
+	readonly playlist = computed(() => {
+		this.playbackRevision();
+		const requested = this.requestPlaylist().filter(
+			(track) => !this.completedTracks.has(this.completedTrackKey(track)),
+		);
+		return requested.length ? requested : this.streamerPlaylist();
+	});
+
 	private readonly restoredPlayback = this.storedPlayback();
 	private restoredPositionApplied = false;
 	private videoSeekApplied = false;
+	private serverPlaylistIndexApplied = false;
 	readonly currentId = signal<string | null>(this.restoredPlayback.id);
 	readonly serverCurrent = signal<Track | null>(null);
 	private serverCurrentApplied = false;
@@ -97,6 +109,7 @@ export class NowPlayingOverlay {
 	readonly searchingAudio = signal(false);
 	private audioFallbacks: string[] = [];
 	private audioFallbackIndex = -1;
+	private resolvingYandexId = '';
 	readonly thumbnailUrl = computed(() => {
 		const videoId = this.currentId();
 
@@ -160,6 +173,16 @@ export class NowPlayingOverlay {
 
 		effect(() => {
 			const state = this.state();
+			if (!state || this.serverPlaylistIndexApplied) return;
+			this.serverPlaylistIndexApplied = true;
+			const index = state.streamerPlaylist?.currentIndex;
+			if (Number.isInteger(index) && index !== undefined && index >= 0) {
+				this.streamerPlaylistIndex = index;
+			}
+		});
+
+		effect(() => {
+			const state = this.state();
 			const track = this.serverCurrent();
 			if (!state || this.serverCurrentApplied) return;
 
@@ -176,8 +199,12 @@ export class NowPlayingOverlay {
 			if (!state) return;
 
 			const playlist = this.playlist();
+			const currentId = this.currentId();
+			if (currentId) {
+				const interruptedAt = this.streamerPlaylist().findIndex((track) => track.videoId === currentId);
+				if (interruptedAt >= 0) this.setStreamerPlaylistIndex(interruptedAt);
+			}
 			const ids = playlist
-				.filter((track) => !this.completedTracks.has(this.completedTrackKey(track)))
 				.map((track) => track.videoId);
 
 			if (!playlist.length) {
@@ -196,7 +223,7 @@ export class NowPlayingOverlay {
 				}
 				if (this.finished()) {
 					this.finished.set(false);
-					this.currentId.set(ids[0]);
+					this.currentId.set(ids[this.streamerPlaylistIndex % ids.length] ?? ids[0]);
 					return;
 				}
 			} else {
@@ -215,13 +242,19 @@ export class NowPlayingOverlay {
 			if (this.finished()) {
 				if (added.length) {
 					this.finished.set(false);
-					this.currentId.set(added[added.length - 1]);
+					const isStreamerPlaylist = !this.requestPlaylist().some(
+						(item) => !this.completedTracks.has(this.completedTrackKey(item)),
+					);
+					const nextId = isStreamerPlaylist
+						? ids[this.streamerPlaylistIndex % ids.length]
+						: added[0];
+					this.currentId.set(nextId ?? added[0]);
 				}
 				return;
 			}
 
 			if (!this.currentId() || !this.queue.includes(this.currentId() ?? '')) {
-				const nextId = added.length ? added[added.length - 1] : this.queue[0];
+				const nextId = added.length ? added[0] : this.queue[0];
 				if (nextId) this.currentId.set(nextId);
 			}
 		});
@@ -252,6 +285,8 @@ export class NowPlayingOverlay {
 
 			const duration = untracked(() => this.current()?.durationSeconds ?? 0);
 			this.scheduleEnd(duration);
+			const track = untracked(() => this.current());
+			if (track?.kind === 'yandex') this.resolveYandexTrack(track);
 		});
 
 		const heartbeat = setInterval(() => {
@@ -485,6 +520,30 @@ export class NowPlayingOverlay {
 		});
 	}
 
+	private resolveYandexTrack(track: Track): void {
+		if (this.resolvingYandexId === track.videoId) return;
+		this.resolvingYandexId = track.videoId;
+		this.searchingAudio.set(true);
+		this.music.searchAudio(track.title, track.author, track.url).subscribe({
+			next: ({ sources }) => {
+				if (this.currentId() !== track.videoId) return;
+				this.searchingAudio.set(false);
+				this.audioFallbacks = sources.map((source) => source.url);
+				this.audioFallbackIndex = 0;
+				if (this.audioFallbacks.length) {
+					this.activeAudioUrl.set(this.mediaService.playUrl(this.audioFallbacks[0]));
+				}
+				else { this.nextTrack();
+				}
+			},
+			error: () => {
+				if (this.currentId() !== track.videoId) return;
+				this.searchingAudio.set(false);
+				this.nextTrack();
+			},
+		});
+	}
+
 	skipTrack(): void {
 		this.clearEndTimer();
 		this.nextTrack(true);
@@ -496,13 +555,36 @@ export class NowPlayingOverlay {
 		}
 
 		this.advancing = true;
-		this.rememberCompletedTrack(this.currentId() ?? '');
-		const index = this.queue.indexOf(this.currentId() ?? '');
+		const currentId = this.currentId() ?? '';
+		const streamerTracks = this.streamerPlaylist();
+		const wasStreamerTrack =
+			streamerTracks.some((track) => track.videoId === currentId) &&
+			!this.requestPlaylist().some(
+				(track) => track.videoId === currentId && !this.completedTracks.has(this.completedTrackKey(track)),
+			);
+		if (wasStreamerTrack && this.queue.includes(currentId)) {
+			this.setStreamerPlaylistIndex(
+				(this.queue.indexOf(currentId) + 1) % Math.max(1, streamerTracks.length),
+			);
+		}
+		this.rememberCompletedTrack(currentId);
+		const index = this.queue.indexOf(currentId);
 		const next = index >= 0 ? this.queue[index + 1] : undefined;
 
 		if (!next) {
+			if (wasStreamerTrack && streamerTracks.length) {
+				const nextIndex = this.streamerPlaylistIndex % streamerTracks.length;
+				this.finished.set(false);
+				this.currentId.set(streamerTracks[nextIndex].videoId);
+				this.reloadKey.update((value) => value + 1);
+				setTimeout(() => {
+					this.advancing = false;
+				}, 1000);
+				return;
+			}
 			this.finished.set(true);
 			this.currentId.set(null);
+			this.playbackRevision.update((value) => value + 1);
 			this.clearEndTimer();
 			setTimeout(() => {
 				this.advancing = false;
@@ -514,6 +596,7 @@ export class NowPlayingOverlay {
 		this.finished.set(false);
 		this.reloadKey.update((value) => value + 1);
 		this.currentId.set(next);
+		if (wasStreamerTrack) this.setStreamerPlaylistIndex(this.streamerPlaylistIndex);
 		setTimeout(() => {
 			this.advancing = false;
 		}, 1000);
@@ -637,15 +720,31 @@ export class NowPlayingOverlay {
 	}
 
 	private rememberCompletedTrack(videoId: string): void {
-		const track = this.playlist().find((item) => item.videoId === videoId);
+		const track = this.requestPlaylist().find((item) => item.videoId === videoId);
 		if (!track) return;
 
 		this.completedTracks.add(this.completedTrackKey(track));
+		this.playbackRevision.update((value) => value + 1);
 		try {
 			localStorage.setItem('nsh.nowplaying.completed', JSON.stringify([...this.completedTracks].slice(-1000)));
 		} catch {
 			// storage may be unavailable
 		}
+	}
+
+	private loadStreamerPlaylistIndex(): number {
+		try {
+			const value = Number(localStorage.getItem('nsh.nowplaying.streamer-index') ?? 0);
+			return Number.isInteger(value) && value >= 0 ? value : 0;
+		} catch { return 0; }
+	}
+
+	private setStreamerPlaylistIndex(index: number): void {
+		const tracks = this.streamerPlaylist();
+		const normalized = tracks.length ? ((Math.trunc(index) % tracks.length) + tracks.length) % tracks.length : 0;
+		if (normalized === this.streamerPlaylistIndex) return;
+		this.streamerPlaylistIndex = normalized;
+		this.music.setStreamerPlaylistIndex(normalized).subscribe({ error: () => undefined });
 	}
 
 	private storedPlayback(): { id: string | null; time: number } {

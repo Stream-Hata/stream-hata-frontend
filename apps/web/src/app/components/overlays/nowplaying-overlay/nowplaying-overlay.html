@@ -2,7 +2,7 @@
   <span class="nowplaying-kicker">NOW PLAYING</span>
   <article class="nowplaying-card">
     @if (current(); as track) {
-      @if (track.kind === 'audio') {
+      @if (track.kind === 'audio' || track.kind === 'yandex') {
         <audio
           class="nowplaying-media nowplaying-media-audio"
           autoplay
@@ -46,11 +46,11 @@
           allow="autoplay; encrypted-media"
         ></iframe>
       }
-      @if ((track.kind === 'audio' || !showVideo() || videoError()) && thumbnailUrl() && !thumbnailFailed()) {
+      @if ((track.kind === 'audio' || track.kind === 'yandex' || !showVideo() || videoError()) && (track.thumbnail || thumbnailUrl()) && !thumbnailFailed()) {
         <img alt=""
           class="nowplaying-cover"
           [alt]="track.title"
-          [src]="thumbnailUrl()"
+          [src]="track.thumbnail || thumbnailUrl()"
           (error)="thumbnailFailed.set(true)"
           />
         } @else if (!showVideo() || videoError()) {

@@ -5,6 +5,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { provideTaiga, TUI_ICON_RESOLVER } from '@taiga-ui/core';
 import { DashboardPage } from './pages/dashboard';
+import { FeatureStatusAdminPage } from './pages/feature-status';
 import { GameEditPage } from './pages/game-edit';
 import { GamesAdminPage } from './pages/games';
 import { ImportsPage } from './pages/imports';
@@ -33,6 +34,7 @@ export const appConfig: ApplicationConfig = {
 			{ path: 'users', component: UsersPage },
 			{ path: 'users/:id', component: UserDetailPage },
 			{ path: 'plugins', component: PluginsAdminPage },
+			{ path: 'feature-status', component: FeatureStatusAdminPage },
 			{ path: 'suggestions', component: SuggestionsAdminPage },
 			{ path: 'imports', component: ImportsPage },
 			{ path: 'security', component: SecurityAdminPage },

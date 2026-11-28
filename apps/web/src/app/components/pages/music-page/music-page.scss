@@ -89,6 +89,67 @@
 	color: var(--tui-text-negative);
 }
 
+.streamer-playlist-card,
+.music-favorites-card {
+	display: grid;
+	gap: var(--space-md);
+	margin-bottom: var(--space-lg);
+	padding: var(--space-lg);
+}
+
+.streamer-playlist-header h2,
+.streamer-playlist-header p,
+.music-favorites-card h2 {
+	margin: 0;
+}
+
+.streamer-track-list,
+.music-favorite-list {
+	display: grid;
+	gap: var(--space-xs);
+}
+
+.streamer-track-row,
+.music-favorite-row {
+	display: flex;
+	gap: var(--space-md);
+	align-items: center;
+	min-width: 0;
+	padding: var(--space-sm);
+	border: 1px solid var(--border-divider);
+	border-radius: var(--radius-md);
+}
+
+.streamer-track-index {
+	width: 2rem;
+	text-align: center;
+}
+
+.streamer-track-row img {
+	object-fit: cover;
+	width: 42px;
+	height: 42px;
+	border-radius: var(--radius-sm);
+}
+
+.streamer-track-meta {
+	display: grid;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.streamer-track-meta strong,
+.streamer-track-meta span,
+.music-favorite-row > span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.music-favorite-row {
+	justify-content: space-between;
+}
+
 /* ── Responsive ─────────────────────────────────────────────── */
 @media (width <= 1024px) {
 	.col-plays,
@@ -105,5 +166,9 @@
 
 	.add-input {
 		width: 100%;
+	}
+
+	.streamer-track-row {
+		flex-wrap: wrap;
 	}
 }

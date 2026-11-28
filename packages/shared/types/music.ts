@@ -1,6 +1,6 @@
 export interface Track {
 	videoId: string;
-	kind?: 'youtube' | 'audio' | 'video';
+	kind?: 'youtube' | 'audio' | 'video' | 'yandex';
 	url: string;
 	title: string;
 	author: string;
@@ -15,6 +15,13 @@ export interface Track {
 	timesAdded: number;
 }
 
+export interface StreamerPlaylist {
+	sourceUrl: string;
+	title: string;
+	tracks: Track[];
+	currentIndex?: number;
+}
+
 export interface MusicStats {
 	totalTracks: number;
 	totalDurationSeconds: number;
@@ -25,4 +32,6 @@ export interface MusicListResponse {
 	tracks: Track[];
 	stats: MusicStats;
 	enabled: boolean;
+	streamerPlaylist?: StreamerPlaylist;
+	favorites?: Track[];
 }

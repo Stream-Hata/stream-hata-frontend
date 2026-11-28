@@ -1,4 +1,5 @@
 import type { Routes } from '@angular/router';
+import { gameResolver } from './components/pages/game-details-page/game-resolver';
 import { profileResolver } from './components/pages/profile-page/profile-resolver';
 import { rouletteResolver } from './components/pages/roulette-page/roulette-resolver';
 import { streamerSiteHostMatcher } from './components/pages/streamer-site-page/streamer-site-host.matcher';
@@ -36,6 +37,12 @@ export const routes: Routes = [
 		path: 'games',
 		loadComponent: () => import('./components/pages/games-page/games-page'),
 		title: 'Каталог игр · Nameless StreamHata',
+	},
+	{
+		path: 'games/:slug',
+		resolve: { game: gameResolver },
+		loadComponent: () => import('./components/pages/game-details-page/game-details-page'),
+		title: 'Игра · Nameless StreamHata',
 	},
 	{
 		matcher: streamerSiteHostMatcher,
@@ -101,6 +108,7 @@ export const routes: Routes = [
 			},
 			{
 				path: 'games/:slug',
+				resolve: { game: gameResolver },
 				loadComponent: () => import('./components/pages/game-details-page/game-details-page'),
 				title: 'Игра · Nameless StreamHata',
 			},

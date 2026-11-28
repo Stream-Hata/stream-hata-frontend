@@ -1,7 +1,7 @@
 <div class="jk-page game-details-page">
   @if (game(); as item) {
     <div class="game-top-actions">
-      <a appearance="flat" routerLink="/app/games" tuiButton>
+      <a appearance="flat" [routerLink]="publicCatalog ? '/games' : '/app/games'" tuiButton>
         <tui-icon icon="@tui.arrow-left" />
         {{ i18n.t('gameDetails.back') }}
       </a>
@@ -343,142 +343,155 @@
       </section>
     }
 
-    <section
-      id="game-discussion"
-      class="jk-card game-section game-discussion"
-      [class.game-section-active]="activeSection() === 'game-discussion'"
-    >
-      <div class="game-section-head">
-        <div>
-          <h2 class="jk-h4">{{ i18n.t('discussion.title') }}</h2>
-          @if (discussion().length > 1) {
+    @if (!authChecked()) {
+      <section id="game-discussion-auth-check" class="jk-card game-section game-discussion">
+        <h2 class="jk-h4">{{ i18n.t('discussion.title') }}</h2>
+        <div class="discussion-loading"><tui-icon icon="@tui.loader" /><span>{{ i18n.t('discussion.authChecking') }}</span></div>
+      </section>
+    } @else if (!authenticated()) {
+      <section id="game-discussion-login" class="jk-card game-section game-discussion">
+        <h2 class="jk-h4">{{ i18n.t('discussion.title') }}</h2>
+        <p class="jk-body-sm jk-muted">{{ i18n.t('discussion.loginToView') }}</p>
+        <button type="button" appearance="primary" tuiButton (click)="loginForDiscussion()">{{ i18n.t('discussion.loginButton') }}</button>
+      </section>
+    } @else {
+      <section
+        id="game-discussion"
+        class="jk-card game-section game-discussion"
+        [class.game-section-active]="activeSection() === 'game-discussion'"
+      >
+        <div class="game-section-head">
+          <div>
+            <h2 class="jk-h4">{{ i18n.t('discussion.title') }}</h2>
+            @if (discussion().length > 1) {
             <span
               class="jk-caption"
-            >{{ i18n.t('discussion.viewed') }} {{ discussionViewed() }} {{ i18n.t('discussion.of') }} {{ discussion().length }}</span>
-          }
-        </div>
-        <div class="discussion-tools">
+              >{{ i18n.t('discussion.viewed') }} {{ discussionViewed() }} {{ i18n.t('discussion.of') }} {{ discussion().length }}</span>
+            }
+          </div>
+          <div class="discussion-tools">
           <span
             class="jk-caption"
-          >{{ discussion().length }} {{ i18n.t('discussion.messages') }}</span>
-          <select
-            aria-label="{{ 'attrs.105' | translate }}"
-            [value]="discussionSort()"
-            (change)="setDiscussionSort($any($event.target).value)"
-          >
-            <option value="threads">{{ i18n.t('discussion.sortThreads') }}</option>
-            <option value="new">{{ i18n.t('discussion.sortNew') }}</option>
-            <option value="old">{{ i18n.t('discussion.sortOld') }}</option>
-          </select>
-          <select
-            aria-label="{{ 'attrs.72' | translate }}"
-            [value]="editorMode()"
-            (change)="setEditorMode($any($event.target).value)"
-          >
+            >{{ discussion().length }} {{ i18n.t('discussion.messages') }}</span>
+            <select
+              aria-label="{{ 'attrs.105' | translate }}"
+              [value]="discussionSort()"
+              (change)="setDiscussionSort($any($event.target).value)"
+            >
+              <option value="threads">{{ i18n.t('discussion.sortThreads') }}</option>
+              <option value="new">{{ i18n.t('discussion.sortNew') }}</option>
+              <option value="old">{{ i18n.t('discussion.sortOld') }}</option>
+            </select>
+            <select
+              aria-label="{{ 'attrs.72' | translate }}"
+              [value]="editorMode()"
+              (change)="setEditorMode($any($event.target).value)"
+            >
             <option
               value="max"
-            >{{ i18n.t('discussion.editor') }}: {{ i18n.t('discussion.editorMax') }}</option>
+              >{{ i18n.t('discussion.editor') }}: {{ i18n.t('discussion.editorMax') }}</option>
             <option
               value="standard"
-            >{{ i18n.t('discussion.editor') }}: {{ i18n.t('discussion.editorStandard') }}</option>
+              >{{ i18n.t('discussion.editor') }}: {{ i18n.t('discussion.editorStandard') }}</option>
             <option
               value="minimal"
-            >{{ i18n.t('discussion.editor') }}: {{ i18n.t('discussion.editorMinimal') }}</option>
-          </select>
+              >{{ i18n.t('discussion.editor') }}: {{ i18n.t('discussion.editorMinimal') }}</option>
+            </select>
+          </div>
         </div>
-      </div>
 
-      @if (discussion().length > 1) {
-        <div
-          class="discussion-progress"
-          role="progressbar"
-          aria-label="{{ 'attrs.93' | translate }}"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          [attr.aria-valuenow]="discussionProgress()"
-        >
-          <span [style.width.%]="discussionProgress()"></span>
-        </div>
-      }
+        @if (discussion().length > 1) {
+          <div
+            class="discussion-progress"
+            role="progressbar"
+            aria-label="{{ 'attrs.93' | translate }}"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-valuenow]="discussionProgress()"
+          >
+            <span [style.width.%]="discussionProgress()"></span>
+          </div>
+        }
 
-      @if (discussionLoading()) {
-        <div class="discussion-loading">
-          <tui-icon icon="@tui.loader" />
-          <span>{{ i18n.t('discussion.loading') }}</span>
-        </div>
-      } @else if (discussion().length) {
-        <div
-          class="discussion-list"
-          role="feed"
-          aria-busy="false"
-          (scroll)="onDiscussionScroll($event)"
-        >
-          @for (message of threadedDiscussion(); track message.id) {
-            <article
-              class="discussion-message"
-              role="article"
-              [attr.aria-label]="message.displayName || message.username"
-              [style.margin-left.px]="message.depth * 18"
-            >
-              <div class="discussion-message-head">
-                <strong>{{ message.displayName || message.username }}</strong>
-                <span class="jk-caption">{{ message.createdAt | date: 'dd.MM.yyyy HH:mm' }}</span>
-              </div>
-              <p class="discussion-body" [innerHTML]="message.message"></p>
-              <div class="discussion-message-actions">
+        @if (discussionLoading()) {
+          <div class="discussion-loading">
+            <tui-icon icon="@tui.loader" />
+            <span>{{ i18n.t('discussion.loading') }}</span>
+          </div>
+        } @else if (discussion().length) {
+          <div
+            class="discussion-list"
+            role="feed"
+            aria-busy="false"
+            (scroll)="onDiscussionScroll($event)"
+          >
+            @for (message of threadedDiscussion(); track message.id) {
+              <article
+                class="discussion-message"
+                role="article"
+                [attr.aria-label]="message.displayName || message.username"
+                [style.margin-left.px]="message.depth * 18"
+              >
+                <div class="discussion-message-head">
+                  <strong>{{ message.displayName || message.username }}</strong>
+                  <span class="jk-caption">{{ message.createdAt | date: 'dd.MM.yyyy HH:mm' }}</span>
+                </div>
+                <p class="discussion-body" [innerHTML]="message.message"></p>
+                <div class="discussion-message-actions">
                 <button
                   class="discussion-reply"
                   type="button"
                   (click)="likeMessage(message)"
                   [attr.aria-pressed]="message.liked"
                   [attr.aria-label]="'Лайк: ' + message.likes"
-                >♥ {{ message.likes }}</button>
+                  >♥ {{ message.likes }}</button>
                 <button
                   class="discussion-reply"
                   type="button"
                   (click)="replyTo(message)"
-                >{{ i18n.t('discussion.reply') }}</button>
+                  >{{ i18n.t('discussion.reply') }}</button>
                 <button
                   class="discussion-reply discussion-delete"
                   type="button"
                   (click)="deleteMessage(message)"
-                >{{ i18n.t('discussion.delete') }}</button>
-              </div>
-            </article>
-          }
-        </div>
-      } @else {
-        <p class="jk-body-sm jk-muted">{{ i18n.t('discussion.empty') }}</p>
-      }
-
-      <form class="discussion-form" (submit)="submitDiscussion($event)">
-        @if (replyingTo(); as parent) {
-          <div class="discussion-replying">
-            <span>Ответ на {{ parent.displayName || parent.username }}</span>
-            <button type="button" (click)="cancelReply()">{{ i18n.t('discussion.cancel') }}</button>
+                  >{{ i18n.t('discussion.delete') }}</button>
+                </div>
+              </article>
+            }
           </div>
+        } @else {
+          <p class="jk-body-sm jk-muted">{{ i18n.t('discussion.empty') }}</p>
         }
-        <tui-editor
-          id="game-discussion-input"
-          class="discussion-editor"
-          [formControl]="discussionControl"
-          [placeholder]="i18n.t('discussion.placeholder')"
-          [tools]="editorTools()"
-          />
-          <div class="discussion-form-foot">
-            <span class="jk-caption">{{ discussionText().length }} / 4000</span>
-            <button
-              type="submit"
-              [disabled]="discussionSending() || !discussionText().trim()"
-              appearance="primary"
-              tuiButton
-            >
-              {{ discussionSending() ? i18n.t('discussion.sending') : i18n.t('discussion.send') }}
-            </button>
-          </div>
-          @if (discussionError()) { <p class="discussion-error" role="alert" aria-live="polite">{{ discussionError() }}</p> }
-        </form>
-      </section>
+
+        <form class="discussion-form" (submit)="submitDiscussion($event)">
+          @if (replyingTo(); as parent) {
+            <div class="discussion-replying">
+              <span>Ответ на {{ parent.displayName || parent.username }}</span>
+              <button type="button" (click)="cancelReply()">{{ i18n.t('discussion.cancel') }}</button>
+            </div>
+          }
+          <tui-editor
+            id="game-discussion-input"
+            class="discussion-editor"
+            [formControl]="discussionControl"
+            [placeholder]="i18n.t('discussion.placeholder')"
+            [tools]="editorTools()"
+            />
+            <div class="discussion-form-foot">
+              <span class="jk-caption">{{ discussionText().length }} / 4000</span>
+              <button
+                type="submit"
+                [disabled]="discussionSending() || !discussionText().trim()"
+                appearance="primary"
+                tuiButton
+              >
+                {{ discussionSending() ? i18n.t('discussion.sending') : i18n.t('discussion.send') }}
+              </button>
+            </div>
+            @if (discussionError()) { <p class="discussion-error" role="alert" aria-live="polite">{{ discussionError() }}</p> }
+          </form>
+        </section>
+      }
 
     } @else if (loading()) {
       <div class="game-loaders">

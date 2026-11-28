@@ -1,9 +1,11 @@
 import { Component, signal } from '@angular/core';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton, TuiIcon } from '@taiga-ui/core';
+import { FeatureStatusNotice } from '../../ui/feature-status-notice';
+import { UnstableBadge } from '../../ui/unstable-badge/unstable-badge';
 
 @Component({
-	imports: [TuiButton, TuiIcon, TranslatePipe],
+	imports: [TuiButton, TuiIcon, TranslatePipe, UnstableBadge, FeatureStatusNotice],
 	selector: 'app-webgl-check-page',
 	styleUrl: './webgl-check-page.scss',
 	templateUrl: './webgl-check-page.html',

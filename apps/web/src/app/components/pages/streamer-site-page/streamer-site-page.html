@@ -1,6 +1,6 @@
 <main class="streamer-site-page" [attr.data-theme]="activePreset()" [style.--site-accent]="activeAccent()" [style.--site-background]="activeBackground()" [style.--site-foreground]="activeForeground()" [style.--site-background-image]="backgroundImage()">
   <header class="streamer-site-nav">
-    <a class="streamer-site-brand" routerLink="/">StreamHata</a>
+    <a class="streamer-site-brand" href="https://streamhata.rdpctd.dev/">StreamHata</a>
     <div class="streamer-site-nav-actions">
       @if (preview) { <span class="streamer-site-preview-badge">{{ i18n.t('siteBuilder.publicPreview') }} · {{ i18n.t('status.unstable') }}</span> }
       @if (site()?.design?.themeSwitcher) {
@@ -21,6 +21,6 @@
       <footer class="streamer-site-footer">{{ i18n.t('siteBuilder.footer') }}</footer>
     </article>
   } @else if (missing()) {
-    <section class="streamer-site-state" animate.enter="site-block-enter"><tui-icon icon="@tui.file-question" /><h1>{{ i18n.t('siteBuilder.notFound') }}</h1><p>{{ i18n.t('siteBuilder.notFoundHint') }}</p><a routerLink="/" appearance="primary" tuiButton>{{ i18n.t('siteBuilder.home') }}</a></section>
+    <section class="streamer-site-state" animate.enter="site-block-enter"><tui-icon icon="@tui.file-question" /><h1>{{ i18n.t('siteBuilder.notFound') }}</h1><p>{{ i18n.t('siteBuilder.notFoundHint') }}</p><a href="https://streamhata.rdpctd.dev/" appearance="primary" tuiButton>{{ i18n.t('siteBuilder.home') }}</a></section>
   }
 </main>

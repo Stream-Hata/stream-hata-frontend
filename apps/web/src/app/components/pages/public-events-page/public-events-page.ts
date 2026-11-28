@@ -24,7 +24,7 @@ const TYPE_LABELS: Record<string, string> = {
 		<div class="public-page">
 			<header class="games-public-header">
 				<div class="games-public-header-inner">
-					<a class="games-public-brand" routerLink="/">Nameless StreamHata</a>
+					<a class="games-public-brand" href="https://streamhata.rdpctd.dev/">Nameless StreamHata</a>
 					<nav class="games-public-nav" aria-label="Основная навигация">
 						<a routerLink="/games">Игры</a>
 						<a routerLink="/events" aria-current="page">События</a>

@@ -15,6 +15,8 @@ import {
 } from '@taiga-ui/addon-table';
 import { TuiButton, TuiIcon, TuiInput, TuiTextfield } from '@taiga-ui/core';
 import { catchError, firstValueFrom, merge, of, switchMap, timer } from 'rxjs';
+import { FeatureStatusNotice } from '../../ui/feature-status-notice';
+import { UnstableBadge } from '../../ui/unstable-badge/unstable-badge';
 
 const EMPTY: MusicListResponse = {
 	tracks: [],
@@ -33,6 +35,8 @@ const EMPTY: MusicListResponse = {
 		TuiTableTh,
 		TuiTableThead,
 		TuiTextfield,
+		FeatureStatusNotice,
+		UnstableBadge,
 		TranslatePipe,
 	],
 	selector: 'app-music-page',
@@ -46,6 +50,8 @@ export default class MusicPage {
 	private readonly refresh = signal(0);
 
 	readonly link = signal('');
+	readonly playlistLink = signal('');
+	readonly streamerTrackLink = signal('');
 	readonly filter = signal('');
 	readonly adding = signal(false);
 	readonly error = signal<string | null>(null);
@@ -62,6 +68,9 @@ export default class MusicPage {
 			return addedToday && matches;
 		});
 	});
+
+	readonly streamerTracks = computed(() => this.data().streamerPlaylist?.tracks ?? []);
+	readonly favoriteTracks = computed(() => this.data().favorites ?? []);
 
 	readonly data = toSignal(
 		merge(timer(0, 7000), toObservable(this.refresh)).pipe(
@@ -113,6 +122,57 @@ export default class MusicPage {
 						: this.i18n.t('musicPage.trackError'),
 				);
 			},
+		});
+	}
+
+	importPlaylist(): void {
+		const url = this.playlistLink().trim();
+		if (!url || this.adding()) return;
+		this.adding.set(true);
+		this.error.set(null);
+		this.service.importStreamerPlaylist(url).subscribe({
+			next: () => {
+				this.playlistLink.set('');
+				this.adding.set(false);
+				this.refresh.update((value) => value + 1);
+			},
+			error: (response: HttpErrorResponse) => {
+				this.adding.set(false);
+				this.error.set(typeof response.error?.error === 'string' ? response.error.error : this.i18n.t('musicPage.playlistImportError'));
+			},
+		});
+	}
+
+	addStreamerTrack(): void {
+		const url = this.streamerTrackLink().trim();
+		if (!url || this.adding()) return;
+		this.adding.set(true);
+		this.error.set(null);
+		this.service.addStreamerTrack(url).subscribe({
+			next: () => {
+				this.streamerTrackLink.set('');
+				this.adding.set(false);
+				this.refresh.update((value) => value + 1);
+			},
+			error: (response: HttpErrorResponse) => {
+				this.adding.set(false);
+				this.error.set(typeof response.error?.error === 'string' ? response.error.error : this.i18n.t('musicPage.streamerTrackError'));
+			},
+		});
+	}
+
+	removeStreamerTrack(videoId: string): void {
+		this.service.removeStreamerTrack(videoId).subscribe({ next: () => this.refresh.update((value) => value + 1) });
+	}
+
+	isFavorite(videoId: string): boolean {
+		return this.favoriteTracks().some((track) => track.videoId === videoId);
+	}
+
+	toggleFavorite(videoId: string): void {
+		this.service.setFavorite(videoId, !this.isFavorite(videoId)).subscribe({
+			next: () => this.refresh.update((value) => value + 1),
+			error: () => this.error.set(this.i18n.t('musicPage.favoriteError')),
 		});
 	}
 

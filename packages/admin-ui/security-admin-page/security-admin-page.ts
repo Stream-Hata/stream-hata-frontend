@@ -9,6 +9,7 @@ import type {
 import { DatePipe, JsonPipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { I18nService } from '@api/i18n.service';
 import { SecurityNotificationsService } from '@api/security-notifications.service';
 import { SecurityService } from '@api/security.service';
 import { TuiButton } from '@taiga-ui/core';
@@ -29,13 +30,15 @@ export default class SecurityAdminPage {
 	readonly error = signal('');
 	readonly busy = signal<number | null>(null);
 	readonly filter = signal<Filter>('all');
-	readonly filters: ReadonlyArray<{ value: Filter; label: string }> = [
-		{ value: 'all', label: 'Все' },
-		{ value: 'pending_review', label: 'Новые' },
-		{ value: 'acknowledged', label: 'В работе' },
-		{ value: 'auto_banned', label: 'Автобан' },
-		{ value: 'resolved', label: 'Решённые' },
-	];
+	get filters(): ReadonlyArray<{ value: Filter; label: string }> {
+		return [
+			{ value: 'all', label: this.i18n.t('security.filterAll') },
+			{ value: 'pending_review', label: this.i18n.t('security.filterNew') },
+			{ value: 'acknowledged', label: this.i18n.t('security.filterActive') },
+			{ value: 'auto_banned', label: this.i18n.t('security.filterAutoBanned') },
+			{ value: 'resolved', label: this.i18n.t('security.filterResolved') },
+		];
+	}
 
 	readonly notes = signal<Record<number, string>>({});
 	readonly hashRules = signal<SecurityHashRule[]>([]);
@@ -48,6 +51,7 @@ export default class SecurityAdminPage {
 	readonly bulkHashMessage = signal('');
 
 	readonly securityNotifications = inject(SecurityNotificationsService);
+	readonly i18n = inject(I18nService);
 	private readonly security = inject(SecurityService);
 	private readonly destroyRef = inject(DestroyRef);
 
@@ -110,7 +114,7 @@ export default class SecurityAdminPage {
 			this.alerts.set(response.alerts.length);
 			this.error.set('');
 		} else {
-			this.error.set('Не удалось загрузить инциденты безопасности.');
+			this.error.set(this.i18n.t('security.loadIncidentsError'));
 		}
 		this.loading.set(false);
 	}
@@ -124,14 +128,14 @@ export default class SecurityAdminPage {
 			.pipe(takeUntilDestroyed(this.destroyRef))
 			.subscribe({
 				next: ({ items }) => this.hashRules.set(items),
-				error: () => this.hashError.set('Не удалось загрузить правила хэшей.'),
+				error: () => this.hashError.set(this.i18n.t('security.loadHashesError')),
 			});
 	}
 
 	addHashRule(): void {
 		const sha256 = this.hashValue().trim().toLowerCase();
 		if (!/^[a-f0-9]{64}$/.test(sha256)) {
-			this.hashError.set('SHA-256 должен состоять из 64 hex-символов.');
+			this.hashError.set(this.i18n.t('security.invalidSha256'));
 			return;
 		}
 		this.hashBusy.set(true);
@@ -147,7 +151,7 @@ export default class SecurityAdminPage {
 				},
 				error: () => {
 					this.hashBusy.set(false);
-					this.hashError.set('Не удалось сохранить правило.');
+					this.hashError.set(this.i18n.t('security.saveRuleError'));
 				},
 			});
 	}
@@ -169,15 +173,17 @@ export default class SecurityAdminPage {
 				next: (result) => {
 					this.bulkHashBusy.set(false);
 					this.bulkHashMessage.set(
-						`Добавлено: ${result.added}, ошибок: ${result.failed}${
-							result.errors.length ? ` · ${result.errors[0]}` : ''
-						}`,
+						this.i18n.t('security.bulkResult', {
+							added: result.added,
+							failed: result.failed,
+							error: result.errors[0] ?? '',
+						}),
 					);
 					this.loadHashRules();
 				},
 				error: () => {
 					this.bulkHashBusy.set(false);
-					this.hashError.set('Не удалось загрузить список хэшей.');
+					this.hashError.set(this.i18n.t('security.bulkError'));
 				},
 			});
 	}
@@ -187,7 +193,7 @@ export default class SecurityAdminPage {
 			.pipe(takeUntilDestroyed(this.destroyRef))
 			.subscribe({
 				next: () => this.loadHashRules(),
-				error: () => this.hashError.set('Не удалось удалить правило.'),
+				error: () => this.hashError.set(this.i18n.t('security.deleteRuleError')),
 			});
 	}
 
@@ -226,7 +232,7 @@ export default class SecurityAdminPage {
 			.subscribe((updated) => {
 				this.busy.set(null);
 				if (!updated) {
-					this.error.set('Действие не выполнено. Проверьте права и повторите.');
+					this.error.set(this.i18n.t('security.actionError'));
 					return;
 				}
 				this.incidents.update((items) =>
@@ -238,59 +244,68 @@ export default class SecurityAdminPage {
 	statusLabel(status: SecurityIncidentStatus): string {
 		switch (status) {
 			case 'pending_review':
-				return 'Ждёт проверки';
+				return this.i18n.t('security.status.pending');
 			case 'acknowledged':
-				return 'В работе';
+				return this.i18n.t('security.status.acknowledged');
 			case 'confirmed_fraud':
-				return 'Мошенничество подтверждено';
+				return this.i18n.t('security.status.confirmed');
 			case 'false_positive':
-				return 'Ложное срабатывание';
+				return this.i18n.t('security.status.falsePositive');
 			case 'auto_banned':
-				return 'Автобан';
+				return this.i18n.t('security.status.autoBanned');
 			case 'closed':
-				return 'Закрыт';
+				return this.i18n.t('security.status.closed');
+		}
+	}
+
+	actionLabel(action: string): string {
+		switch (action) {
+			case 'confirm_fraud': return this.i18n.t('security.action.confirmFraud');
+			case 'false_positive': return this.i18n.t('security.action.falsePositive');
+			case 'close': return this.i18n.t('common.close');
+			default: return action;
 		}
 	}
 
 	verdictLabel(verdict: SecurityVerdict): string {
 		switch (verdict) {
 			case 'infected':
-				return 'Заражён';
+				return this.i18n.t('security.verdict.infected');
 			case 'malware':
-				return 'Вредоносный файл';
+				return this.i18n.t('security.verdict.malware');
 			case 'tampered':
-				return 'Изменён';
+				return this.i18n.t('security.verdict.tampered');
 			case 'fake':
-				return 'Подделка';
+				return this.i18n.t('security.verdict.fake');
 			case 'fraud':
-				return 'Мошенничество';
+				return this.i18n.t('security.verdict.fraud');
 			case 'dangerous_code':
-				return 'Опасный код';
+				return this.i18n.t('security.verdict.dangerousCode');
 			case 'suspicious':
-				return 'Подозрительно';
+				return this.i18n.t('security.verdict.suspicious');
 			case 'blocked':
-				return 'Заблокирован';
+				return this.i18n.t('security.verdict.blocked');
 		}
 	}
 
 	kindLabel(kind: SecurityIncident['kind']): string {
 		switch (kind) {
 			case 'file':
-				return 'Файл';
+				return this.i18n.t('security.kind.file');
 			case 'code':
-				return 'Код';
+				return this.i18n.t('security.kind.code');
 			case 'mod':
-				return 'Мод';
+				return this.i18n.t('security.kind.mod');
 			case 'modpack':
-				return 'Модпак';
+				return this.i18n.t('security.kind.modpack');
 			case 'app':
-				return 'Приложение';
+				return this.i18n.t('security.kind.app');
 			case 'update':
-				return 'Обновление';
+				return this.i18n.t('security.kind.update');
 			case 'archive':
-				return 'Архив';
+				return this.i18n.t('security.kind.archive');
 			case 'link':
-				return 'Ссылка';
+				return this.i18n.t('security.kind.link');
 		}
 	}
 

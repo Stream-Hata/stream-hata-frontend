@@ -37,6 +37,7 @@ import { openOAuthInSystemBrowser } from '@shared/helpers/open-oauth-in-system-b
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import {
 	TuiButton,
+	TuiCheckbox,
 	TuiDialog,
 	TuiDropdown,
 	TuiIcon,
@@ -76,18 +77,18 @@ type Section =
 	| 'integrations'
 	| 'network';
 
-const SELECT_LABELS: Record<string, string> = {
-	ru: 'Русский',
-	en: 'English',
-	msk: 'UTC+3 · Москва',
-	london: 'UTC+0 · Лондон',
-	ny: 'UTC−5 · Нью-Йорк',
-	15: '15 секунд',
-	30: '30 секунд',
-	60: '60 секунд',
-	5: '5 голосов',
-	10: '10 голосов',
-	25: '25 голосов',
+const SELECT_LABELS: Record<string, { ru: string; en: string }> = {
+	ru: { ru: 'Русский', en: 'Russian' },
+	en: { ru: 'Английский', en: 'English' },
+	msk: { ru: 'UTC+3 · Москва', en: 'UTC+3 · Moscow' },
+	london: { ru: 'UTC+0 · Лондон', en: 'UTC+0 · London' },
+	ny: { ru: 'UTC−5 · Нью-Йорк', en: 'UTC−5 · New York' },
+	15: { ru: '15 секунд', en: '15 seconds' },
+	30: { ru: '30 секунд', en: '30 seconds' },
+	60: { ru: '60 секунд', en: '60 seconds' },
+	5: { ru: '5 голосов', en: '5 votes' },
+	10: { ru: '10 голосов', en: '10 votes' },
+	25: { ru: '25 голосов', en: '25 votes' },
 };
 
 const SECTION_DEFS: { id: Section; labelKey: TranslationKey; icon: string }[] = [
@@ -114,6 +115,7 @@ const SECTION_DEFS: { id: Section; labelKey: TranslationKey; icon: string }[] = 
 		RouterLink,
 		TuiBadge,
 		TuiButton,
+		TuiCheckbox,
 		TuiButtonCopy,
 		TuiDataListWrapper,
 		TuiDialog,
@@ -135,7 +137,10 @@ const SECTION_DEFS: { id: Section; labelKey: TranslationKey; icon: string }[] = 
 	selector: 'app-settings-page',
 	providers: [
 		tuiItemsHandlersProvider({
-			stringify: signal((value: string) => SELECT_LABELS[value] ?? value),
+			stringify: signal((value: string) => {
+				const language = typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'en' : 'ru';
+				return SELECT_LABELS[value]?.[language] ?? value;
+			}),
 		}),
 	],
 	styleUrl: './settings-page.scss',
@@ -192,14 +197,26 @@ export default class SettingsPage {
 	/* General */
 	readonly timezone = signal('msk');
 	readonly timezoneControl = signalControl(this.timezone, this.injector);
-	readonly languageValues = ['ru', 'en'];
-	readonly languageLabels = ['Русский', 'English'];
-	readonly timezoneValues = ['msk', 'london', 'ny'];
-	readonly timezoneLabels = ['UTC+3 · Москва', 'UTC+0 · Лондон', 'UTC−5 · Нью-Йорк'];
-	readonly durationValues = ['15', '30', '60'];
-	readonly durationLabels = ['15 секунд', '30 секунд', '60 секунд'];
-	readonly quorumValues = ['5', '10', '25'];
-	readonly quorumLabels = ['5 голосов', '10 голосов', '25 голосов'];
+	readonly languageValues = computed(() => {
+		this.i18n.language();
+		return ['ru', 'en'];
+	});
+
+	readonly timezoneValues = computed(() => {
+		this.i18n.language();
+		return ['msk', 'london', 'ny'];
+	});
+
+	readonly durationValues = computed(() => {
+		this.i18n.language();
+		return ['15', '30', '60'];
+	});
+
+	readonly quorumValues = computed(() => {
+		this.i18n.language();
+		return ['5', '10', '25'];
+	});
+
 	readonly autoOpen = signal(true);
 	readonly autoOpenControl = signalControl(this.autoOpen, this.injector);
 
@@ -363,7 +380,13 @@ export default class SettingsPage {
 	readonly searchHotkey = this.appSettings.searchHotkey;
 	readonly searchHotkeyControl = signalControl(this.searchHotkey, this.injector);
 	readonly searchHotkeyValues = ['both', 'ctrl+f', 'alt+k', 'ctrl+k'];
-	readonly searchHotkeyLabels = ['Ctrl+F и Alt+K', 'Только Ctrl+F', 'Только Alt+K', 'Ctrl+K'];
+	readonly searchHotkeyLabels = computed(() => [
+		this.i18n.t('settings.hotkeyBoth'),
+		this.i18n.t('settings.hotkeyCtrlF'),
+		this.i18n.t('settings.hotkeyAltK'),
+		this.i18n.t('settings.hotkeyCtrlK'),
+	]);
+
 	readonly accentError = signal(false);
 	readonly accentPresets = ['#FF2EA6', '#22E0FF', '#FFE14D', '#2EE6A8', '#7C5CFF', '#FF8A3D'];
 	readonly accentDraftContrast = computed(() =>
@@ -428,7 +451,7 @@ export default class SettingsPage {
 	);
 
 	readonly twitchConnected = computed(() => Boolean(this.twitch()?.valid));
-	readonly twitchName = computed(() => this.twitch()?.user?.displayName ?? 'не подключён');
+	readonly twitchName = computed(() => this.twitch()?.user?.displayName ?? this.i18n.t('settings.notConnectedShort'));
 	readonly twitchFollowers = computed(() => this.twitch()?.state?.followers ?? 0);
 	readonly twitchSubscribers = computed(() => this.twitch()?.state?.subscribers ?? 0);
 	readonly metrics = toSignal(
@@ -621,11 +644,11 @@ export default class SettingsPage {
 				} else if (response.chats.length > 1) {
 					this.telegramChatId.set(String(response.chats[0].id));
 				} else {
-					this.notifyError.set('Бот не видел ни одного чата. Напиши боту /start в Telegram.');
+					this.notifyError.set(this.i18n.t('settings.errorTelegramNoChats'));
 				}
 			},
 			error: (response) =>
-				this.notifyError.set(response.error?.error ?? 'Не удалось получить чаты Telegram'),
+				this.notifyError.set(response.error?.error ?? this.i18n.t('settings.errorTelegramChats')),
 		});
 	}
 
@@ -729,7 +752,7 @@ export default class SettingsPage {
 		this.donationsService.getDonationAlertsAuthUrl().subscribe({
 			next: ({ url }) => openOAuthInSystemBrowser(url),
 			error: (response) =>
-				this.donationError.set(response.error?.error ?? 'DonationAlerts не настроен'),
+				this.donationError.set(response.error?.error ?? this.i18n.t('settings.errorDonationAlerts')),
 		});
 	}
 
@@ -793,21 +816,21 @@ export default class SettingsPage {
 	}
 
 	async switchAccount(login: string): Promise<void> {
-		this.accountStatus.set('Переключаем аккаунт…');
+		this.accountStatus.set(this.i18n.t('settings.statusSwitchingAccount'));
 		await this.accountsService.switch(login);
 	}
 
 	async removeAccount(login: string): Promise<void> {
 		await this.accountsService.remove(login);
 		await this.reloadAccounts();
-		this.accountStatus.set('Аккаунт удалён.');
+		this.accountStatus.set(this.i18n.t('settings.statusAccountRemoved'));
 	}
 
 	async saveRecovery(): Promise<void> {
 		const password = this.recoveryPassword();
 
 		if (password.length < 8) {
-			this.recoveryStatus.set('Пароль должен быть минимум 8 символов.');
+			this.recoveryStatus.set(this.i18n.t('settings.errorPasswordMin8'));
 			return;
 		}
 		this.recoveryBusy.set(true);
@@ -815,15 +838,15 @@ export default class SettingsPage {
 			const identity = await this.messagingIdentity.ensure();
 
 			if (!identity) {
-				this.recoveryStatus.set('Ключи мессенджера доступны только в desktop.');
+				this.recoveryStatus.set(this.i18n.t('settings.errorDesktopOnly'));
 				return;
 			}
 			await firstValueFrom(
 				this.messaging.saveRecovery(await encryptRecovery(identity, password)),
 			);
-			this.recoveryStatus.set('Зашифрованная резервная копия сохранена на сервере.');
+			this.recoveryStatus.set(this.i18n.t('settings.statusBackupSaved'));
 		} catch {
-			this.recoveryStatus.set('Не удалось сохранить резервную копию.');
+			this.recoveryStatus.set(this.i18n.t('settings.errorBackupSave'));
 		} finally {
 			this.recoveryBusy.set(false);
 		}
@@ -833,7 +856,7 @@ export default class SettingsPage {
 		const password = this.recoveryPassword();
 
 		if (!password) {
-			this.recoveryStatus.set('Введите пароль резервной копии.');
+			this.recoveryStatus.set(this.i18n.t('settings.errorBackupPasswordRequired'));
 			return;
 		}
 		this.recoveryBusy.set(true);
@@ -844,9 +867,9 @@ export default class SettingsPage {
 			const identity = await decryptRecovery(blob, password);
 
 			await this.messagingIdentity.save(identity);
-			this.recoveryStatus.set('Ключи восстановлены. Перезапустите приложение.');
+			this.recoveryStatus.set(this.i18n.t('settings.statusKeysRestored'));
 		} catch {
-			this.recoveryStatus.set('Не удалось восстановить: неверный пароль или копия повреждена.');
+			this.recoveryStatus.set(this.i18n.t('settings.errorBackupRestore'));
 		} finally {
 			this.recoveryBusy.set(false);
 		}
@@ -854,7 +877,7 @@ export default class SettingsPage {
 
 	setLockPin(): void {
 		void this.appLock.setPin(this.lockPin()).then((ok) => {
-			this.lockStatus.set(ok ? 'PIN установлен.' : 'PIN должен содержать минимум 4 символа.');
+			this.lockStatus.set(ok ? this.i18n.t('settings.statusPinSet') : this.i18n.t('settings.errorPinMin4'));
 			if (ok) {
 				this.lockPin.set('');
 			}
@@ -863,7 +886,7 @@ export default class SettingsPage {
 
 	disableLock(): void {
 		this.appLock.disable();
-		this.lockStatus.set('PIN отключён.');
+		this.lockStatus.set(this.i18n.t('settings.statusPinDisabled'));
 	}
 
 	lockNow(): void {
@@ -883,12 +906,12 @@ export default class SettingsPage {
 	}
 
 	testSystemNotification(): void {
-		this.alertTestStatus.set('Отправляем…');
+		this.alertTestStatus.set(this.i18n.t('settings.statusSending'));
 		void this.systemAlertsRuntime
 			.testNotification()
 			.then((ok) =>
 				this.alertTestStatus.set(
-					ok ? 'Уведомление отправлено. Проверьте системный центр.' : 'Системные уведомления доступны только в desktop-приложении.',
+					ok ? this.i18n.t('settings.statusNotificationSent') : this.i18n.t('settings.errorDesktopNotificationsOnly'),
 				),
 			)
 			.catch((error) =>

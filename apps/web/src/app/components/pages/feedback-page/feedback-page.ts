@@ -175,13 +175,14 @@ export default class FeedbackPage {
 		() => this.logPeriodLabels()[this.logPeriodValues.indexOf(this.logPeriod())] ?? this.i18n.t('feedbackOptions.period1h'),
 	);
 
-	readonly logSources = signal<string[]>(['backend', 'nginx', 'database', 'postgres', 'openbao', 'metrics']);
+	readonly logSources = signal<string[]>(['backend', 'nginx', 'database', 'postgres', 'openbao', 'chat', 'metrics']);
 	readonly logSourceOptions = computed(() => [
 		{ value: 'backend', label: 'Backend' },
 		{ value: 'nginx', label: 'Nginx' },
 		{ value: 'database', label: this.i18n.t('feedbackOptions.database') },
 		{ value: 'postgres', label: 'PostgreSQL' },
 		{ value: 'openbao', label: 'OpenBao' },
+		{ value: 'chat', label: this.i18n.t('feedbackOptions.chat') },
 		{ value: 'metrics', label: this.i18n.t('feedbackOptions.metrics') },
 	]);
 

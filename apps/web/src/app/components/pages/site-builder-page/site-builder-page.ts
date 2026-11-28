@@ -8,10 +8,13 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { I18nService } from '@api/i18n.service';
 import { StreamScheduleService } from '@api/stream-schedule.service';
 import { StreamerSiteService } from '@api/streamer-site.service';
+import { openOAuthInSystemBrowser } from '@shared/helpers/open-oauth-in-system-browser';
 import { TuiButton, TuiIcon, TuiInput, TuiTextfield } from '@taiga-ui/core';
 import { provideTuiEditor, TuiEditor, TuiEditorTool } from '@taiga-ui/editor';
 import { TuiBadge, TuiInputColor, TuiInputFiles, TuiInputFilesDirective, TuiSwitch, TuiTextarea } from '@taiga-ui/kit';
 import { catchError, finalize, forkJoin, of, timeout } from 'rxjs';
+import { FeatureStatusNotice } from '../../ui/feature-status-notice';
+import { UnstableBadge } from '../../ui/unstable-badge/unstable-badge';
 
 const THEME_PRESETS = [
 	{ id: 'midnight', labelKey: 'siteBuilder.themeMidnight', accentColor: '#9147ff', backgroundColor: '#120d1c' },
@@ -103,6 +106,8 @@ const TOOL_HINTS: Record<string, TranslationKey> = {
 	imports: [
 		ReactiveFormsModule,
 		TuiBadge,
+		UnstableBadge,
+		FeatureStatusNotice,
 		TuiButton,
 		TuiEditor,
 		TuiIcon,
@@ -203,6 +208,15 @@ export default class SiteBuilderPage {
 	previewUrl(): string {
 		const url = this.publicUrl();
 		return url ? `${url}?preview=1` : '';
+	}
+
+	openPreview(event: MouseEvent): void {
+		const url = this.previewUrl();
+		if (!url) return;
+		if ('__TAURI_INTERNALS__' in window) {
+			event.preventDefault();
+			openOAuthInSystemBrowser(url);
+		}
 	}
 
 	save(): void {

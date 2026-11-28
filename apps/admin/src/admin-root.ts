@@ -16,6 +16,7 @@ const NAV = [
 	{ link: '/users', label: 'Пользователи', icon: '@tui.users' },
 	{ link: '/security', label: 'Безопасность', icon: '@tui.shield-check' },
 	{ link: '/plugins', label: 'Плагины', icon: '@tui.package' },
+	{ link: '/feature-status', label: 'Стабильность функций', icon: '@tui.activity' },
 	{ link: '/security/trust', label: 'Trust-реестр', icon: '@tui.badge-check' },
 ];
 
@@ -44,6 +45,7 @@ const TITLES: Record<string, string> = {
 	'users': 'Пользователи',
 	'security': 'Безопасность',
 	'plugins': 'Плагины',
+	'feature-status': 'Стабильность функций',
 };
 
 @Component({

@@ -20,6 +20,14 @@ export class ChatLiveService {
 		return this.http.get<{ badges: Record<string, string> }>('rgg-sync/chat/badges');
 	}
 
+	translationSetting() {
+		return this.http.get<{ enabled: boolean }>('rgg-sync/chat/translation');
+	}
+
+	setTranslationEnabled(enabled: boolean) {
+		return this.http.post<{ enabled: boolean }>('rgg-sync/chat/translation', { enabled });
+	}
+
 	send(text: string, channel = '') {
 		return this.http.post<{ ok: boolean }>('rgg-sync/chat/send', { text, channel });
 	}

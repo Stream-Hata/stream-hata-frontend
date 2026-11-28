@@ -244,44 +244,6 @@ html[data-tauri] .settings-nav {
 	inset: -8px;
 }
 
-.virus-switch-hit {
-	position: relative;
-	display: inline-flex;
-}
-
-.virus-switch-hit input {
-	pointer-events: none;
-}
-
-.virus-switch-hit-area {
-	position: absolute;
-	z-index: 2;
-	cursor: pointer;
-	inset: -8px;
-}
-
-.virus-toggle {
-	position: relative;
-	width: 44px;
-	height: 24px;
-	padding: 0;
-	border: 0;
-	border-radius: 99px;
-	background: var(--accent-primary);
-	cursor: pointer;
-}
-
-.virus-toggle span {
-	position: absolute;
-	top: 3px;
-	left: 23px;
-	width: 18px;
-	height: 18px;
-	border-radius: 50%;
-	background: #fff;
-	box-shadow: 0 1px 4px rgb(0 0 0 / 30%);
-}
-
 .update-progress {
 	overflow: hidden;
 	height: 7px;
@@ -355,10 +317,6 @@ html[data-tauri] .settings-nav {
 	color: var(--text-primary);
 	font: var(--font-caption);
 	cursor: pointer;
-}
-
-.import-button input {
-	display: none;
 }
 
 .cfg-head-inline {

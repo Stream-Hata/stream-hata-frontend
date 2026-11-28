@@ -6,6 +6,10 @@
     </div>
 
     <div class="jk-page-actions">
+      <label class="chat-translation-toggle">
+        <input type="checkbox" tuiSwitch [checked]="autoTranslation()" [disabled]="translationSaving()" (change)="setAutoTranslation($event)" />
+        <span>{{ 'chat.autoTranslation' | translate }}</span>
+      </label>
       <span class="live-chip">
         <span class="jk-dot jk-dot-live"></span>
         {{ i18n.t('chat.live') }}
@@ -25,6 +29,8 @@
                   @if (badgeUrl(badge.set_id); as url) {
                     <img alt=""
                       class="chat-badge"
+                      [class]="badgeClass(badge.set_id)"
+                      [style.--chat-badge-color]="badgeColor(badge.set_id)"
                       [attr.alt]="badgeLabel(badge.set_id)"
                       [attr.title]="badgeLabel(badge.set_id)"
                       [src]="url"
@@ -32,6 +38,8 @@
                     } @else {
                       <tui-icon
                         class="chat-badge-icon"
+                        [class]="badgeClass(badge.set_id)"
+                        [style.--chat-badge-color]="badgeColor(badge.set_id)"
                         [attr.title]="badgeLabel(badge.set_id)"
                         [icon]="badgeIcon(badge.set_id)"
                         />
@@ -57,6 +65,8 @@
                       title="{{ segment.text }}"
                       [style.background-image]="'url(' + segment.url + ')'"
                         ></span>
+                      } @else if (segment.type === 'mention') {
+                        <span class="chat-mention">{{ segment.text }}</span>
                       } @else {
                         <span>{{ segment.text }}</span>
                       }
@@ -75,63 +85,61 @@
             </div>
           }
           <div class="chat-composer">
-            <tui-textfield class="chat-target">
+            <div class="chat-target-wrap">
+              <span class="jk-caption">{{ i18n.t('chat.externalSend') }}</span>
+              <app-unstable-badge featureId="chat-external-send" />
+              <tui-textfield class="chat-target">
+                <input tuiInput type="text" [placeholder]="i18n.t('chat.target')" [value]="target()" (input)="target.set($any($event.target).value)" />
+              </tui-textfield>
+            </div>
+            <tui-textfield class="chat-message">
               <input
                 tuiInput
                 type="text"
-                [placeholder]="i18n.t('chat.target')"
-                [value]="target()"
-                (input)="target.set($any($event.target).value)"
+                maxlength="500"
+                [placeholder]="i18n.t('chat.placeholder')"
+                [value]="draft()"
+                (input)="draft.set($any($event.target).value)"
+                (keydown.enter)="send()"
                 />
               </tui-textfield>
-              <tui-textfield class="chat-message">
-                <input
-                  tuiInput
-                  type="text"
-                  maxlength="500"
-                  [placeholder]="i18n.t('chat.placeholder')"
-                  [value]="draft()"
-                  (input)="draft.set($any($event.target).value)"
-                  (keydown.enter)="send()"
-                  />
-                </tui-textfield>
-                <button type="button" appearance="primary" tuiButton [disabled]="sending()" (click)="send()">
-                  <tui-icon icon="@tui.send" />
-                  {{ i18n.t('chat.send') }}
-                </button>
-              </div>
-              @if (sendError()) {
-                <p class="error-text">{{ sendError() }}</p>
-              }
-            </section>
+              <button type="button" appearance="primary" tuiButton [disabled]="sending()" (click)="send()">
+                <tui-icon icon="@tui.send" />
+                {{ i18n.t('chat.send') }}
+              </button>
+            </div>
+            @if (sendError()) {
+              <p class="error-text">{{ sendError() }}</p>
+            }
+          </section>
 
-            <aside class="jk-card emotes-card">
-              <div class="emotes-head">
-                <h2 class="jk-h4">{{ i18n.t('chat.emotes') }}</h2>
-                <span class="jk-caption">{{ i18n.t('chat.emotesHint') }}</span>
-              </div>
+          <aside class="jk-card emotes-card">
+            <div class="emotes-head">
+              <h2 class="jk-h4">{{ i18n.t('chat.emotes') }}</h2>
+              <span class="jk-caption">{{ i18n.t('chat.emotesHint') }}</span>
+            </div>
 
-              @if (emoteStrip().length) {
-                <div class="emote-grid">
-                  @for (emote of emoteStrip(); track emote.name) {
+            @if (emoteStrip().length) {
+              <div class="emote-grid">
+                @for (emote of emoteStrip(); track emote.name) {
             <span
               aria-label="{{ emote.name }}"
               class="emote-cell"
               role="img"
               title="{{ emote.name }}"
               [style.background-image]="'url(' + emote.url + ')'"
-                    ></span>
-                  }
-                </div>
-              } @else {
-                <p class="jk-body-sm jk-muted">
-                  {{ 'chatPage.1' | translate }}
-                </p>
-              }
-
-              <p class="jk-caption emotes-hint">
-                {{ 'chatPage.2' | translate }}
+                  ></span>
+                }
+              </div>
+            } @else {
+              <p class="jk-body-sm jk-muted">
+                {{ 'chatPage.1' | translate }}
               </p>
-            </aside>
-          </div>
+            }
+
+            <p class="jk-caption emotes-hint">
+              {{ 'chatPage.2' | translate }}
+            </p>
+          </aside>
         </div>
+      </div>

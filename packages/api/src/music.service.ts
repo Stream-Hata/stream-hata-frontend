@@ -1,4 +1,4 @@
-import type { MusicListResponse, Track } from '@shared/types/music';
+import type { MusicListResponse, StreamerPlaylist, Track } from '@shared/types/music';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 
@@ -21,6 +21,25 @@ export class MusicService {
 		return this.http.post<Track>('rgg-sync/music', { url, addedBy });
 	}
 
+	importStreamerPlaylist(url: string) {
+		return this.http.post<StreamerPlaylist>('rgg-sync/music/streamer-playlist', { url });
+	}
+
+	addStreamerTrack(url: string) {
+		return this.http.post<StreamerPlaylist>('rgg-sync/music/streamer-playlist/track', { url });
+	}
+
+	removeStreamerTrack(videoId: string) {
+		return this.http.delete<void>(`rgg-sync/music/streamer-playlist/${encodeURIComponent(videoId)}`);
+	}
+
+	setFavorite(videoId: string, favorite: boolean) {
+		const path = `rgg-sync/music/favorites/${encodeURIComponent(videoId)}`;
+		return favorite
+			? this.http.post<void>('rgg-sync/music/favorites', { videoId })
+			: this.http.delete<void>(path);
+	}
+
 	remove(videoId: string) {
 		return this.http.delete<void>(`rgg-sync/music/${videoId}`);
 	}
@@ -37,6 +56,10 @@ export class MusicService {
 
 	setCurrent(videoId: string | null) {
 		return this.http.post<{ ok: boolean }>('rgg-sync/music/current', { videoId: videoId ?? '' });
+	}
+
+	setStreamerPlaylistIndex(index: number) {
+		return this.http.post<{ ok: boolean; index: number }>('rgg-sync/music/streamer-playlist/index', { index });
 	}
 
 	exportToTelegram() {

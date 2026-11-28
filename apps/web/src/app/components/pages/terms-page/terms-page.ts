@@ -11,10 +11,10 @@ import { catchError, of } from 'rxjs';
 		<div class="public-page">
 			<div class="container">
 				<header class="public-nav">
-					<a class="public-logo" routerLink="/">Nameless StreamHata</a>
+					<a class="public-logo" href="https://streamhata.rdpctd.dev/">Nameless StreamHata</a>
 					<nav class="public-links">
 						<a routerLink="/faq">FAQ</a>
-						<a routerLink="/">На главную</a>
+						<a href="https://streamhata.rdpctd.dev/">На главную</a>
 					</nav>
 				</header>
 				<section class="jk-card terms-card">

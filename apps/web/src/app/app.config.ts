@@ -15,7 +15,13 @@ export const appConfig: ApplicationConfig = {
 	providers: [
 		provideBrowserGlobalErrorListeners(),
 		{ provide: ErrorHandler, useClass: AppErrorHandler },
-		provideRouter(routes, withPreloading(PreloadAllModules), withViewTransitions()),
+		provideRouter(
+			routes,
+			withPreloading(PreloadAllModules),
+			withViewTransitions({
+				skipInitialTransition: true,
+			}),
+		),
 		provideTaiga(),
 		provideHttpClient(withInterceptors([obsWidgetTokenInterceptor])),
 		{

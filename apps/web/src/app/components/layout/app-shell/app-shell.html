@@ -208,7 +208,7 @@
         }
 
         <div class="main-scroll">
-          <main class="page">
+          <main class="page" [class.page-route-enter]="routeTransition() && !supportsViewTransitions">
             <router-outlet />
           </main>
         </div>

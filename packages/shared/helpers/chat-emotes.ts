@@ -50,8 +50,11 @@ export function buildChatSegments(
 				continue;
 			}
 
-			if (/^@[^\s@]+$/.test(part)) {
-				segments.push({ type: 'mention', text: part });
+			const mention = part.match(/^([([{«“'"]*)(@\w+)([.,!?;:)\]}»”'"]*)$/);
+			if (mention) {
+				if (mention[1]) segments.push({ type: 'text', text: mention[1] });
+				segments.push({ type: 'mention', text: mention[2] });
+				if (mention[3]) segments.push({ type: 'text', text: mention[3] });
 
 				continue;
 			}

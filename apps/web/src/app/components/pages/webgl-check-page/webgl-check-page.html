@@ -1,6 +1,8 @@
 <main class="check-page">
   <span class="check-kicker">StreamHata · Browser Source</span>
   <h1>{{ 'webglPage.8' | translate }}</h1>
+  <app-unstable-badge featureId="webgl-3d" />
+  <app-feature-status-notice [featureIds]="['webgl-3d']" />
   <p class="check-caption">
     {{ 'webglPage.12' | translate }}
   </p>

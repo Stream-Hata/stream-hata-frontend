@@ -1,7 +1,7 @@
 @if (publicCatalog) {
   <header class="games-public-header">
     <div class="games-public-header-inner">
-      <a class="games-public-brand" routerLink="/">Nameless StreamHata</a>
+      <a class="games-public-brand" href="https://streamhata.rdpctd.dev/">Nameless StreamHata</a>
       <nav class="games-public-nav" aria-label="{{ 'attrs.80' | translate }}">
         <a routerLink="/games" aria-current="page">{{ 'search.games' | translate }}</a>
         <a routerLink="/events">{{ 'nav.events' | translate }}</a>
@@ -265,7 +265,7 @@
                               } @else if (response().items.length) {
                                 <div class="games-grid">
                                   @for (game of response().items; track game.slug) {
-                                    <a class="game-card" [routerLink]="['/app/games', game.slug]">
+                                    <a class="game-card" [routerLink]="gameLink(game.slug)">
                                       <div class="game-cover">
                                         @if (game.cover) {
                                           <img alt="" [attr.src]="imageUrl(game.cover)" loading="lazy" />

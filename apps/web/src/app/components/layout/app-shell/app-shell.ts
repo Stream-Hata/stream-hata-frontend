@@ -2,7 +2,7 @@ import type { SteamLibraryGame, SteamMe } from '@api/steam.service';
 import type { SearchItem } from '../app-search/app-search';
 import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AccountsService } from '@api/accounts.service';
 import { AlertsService } from '@api/alerts.service';
 import { AppLockService } from '@api/app-lock.service';
@@ -101,6 +101,10 @@ export default class AppShell {
 	protected readonly imageUrl = imageUrl;
 	readonly unlockPin = signal('');
 	readonly unlockError = signal('');
+	readonly routeTransition = signal(false);
+	get supportsViewTransitions(): boolean {
+		return typeof document !== 'undefined' && typeof document.startViewTransition === 'function';
+	}
 
 	private readonly url = toSignal(
 		this.router.events.pipe(
@@ -484,8 +488,41 @@ export default class AppShell {
 	}));
 
 	private readonly discussionNotifications = inject(DiscussionNotificationsService);
+	private routeTransitionFrame = 0;
 
 	constructor() {
+		this.router.events
+			.pipe(
+				filter(
+					(event) =>
+						event instanceof NavigationStart ||
+						event instanceof NavigationEnd ||
+						event instanceof NavigationCancel ||
+						event instanceof NavigationError,
+				),
+				takeUntilDestroyed(this.destroyRef),
+			)
+			.subscribe((event) => {
+				if (event instanceof NavigationStart) {
+					if (this.routeTransitionFrame) cancelAnimationFrame(this.routeTransitionFrame);
+					this.routeTransitionFrame = 0;
+					this.routeTransition.set(false);
+					return;
+				}
+				if (event instanceof NavigationCancel || event instanceof NavigationError) {
+					if (this.routeTransitionFrame) cancelAnimationFrame(this.routeTransitionFrame);
+					this.routeTransitionFrame = 0;
+					this.routeTransition.set(false);
+					return;
+				}
+				this.routeTransitionFrame = requestAnimationFrame(() => {
+					this.routeTransitionFrame = 0;
+					this.routeTransition.set(true);
+				});
+			});
+		this.destroyRef.onDestroy(() => {
+			if (this.routeTransitionFrame) cancelAnimationFrame(this.routeTransitionFrame);
+		});
 		void this.systemAlerts;
 		void this.suggestionNotifications;
 		void this.autoClips;

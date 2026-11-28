@@ -9,6 +9,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { GamesCatalogService } from '@api/games-catalog.service';
 import { I18nService } from '@api/i18n.service';
+import { TwitchService } from '@api/twitch.service';
 import { imageUrl } from '@shared/helpers/proxy-image';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton, TuiIcon } from '@taiga-ui/core';
@@ -44,6 +45,7 @@ export default class GameDetailsPage {
 	private readonly destroyRef = inject(DestroyRef);
 
 	private readonly catalog = inject(GamesCatalogService);
+	private readonly twitch = inject(TwitchService);
 	readonly i18n = inject(I18nService);
 
 	readonly genres = computed(() => {
@@ -66,6 +68,8 @@ export default class GameDetailsPage {
 	readonly loading = signal(true);
 	readonly discussion = signal<GameDiscussionMessage[]>([]);
 	readonly discussionLoading = signal(false);
+	readonly authChecked = signal(false);
+	readonly authenticated = signal(false);
 	readonly discussionSending = signal(false);
 	readonly discussionText = signal('');
 	readonly discussionControl = new FormControl('', { nonNullable: true });
@@ -203,10 +207,23 @@ export default class GameDetailsPage {
 	});
 
 	readonly desktop = navigator.userAgent.includes('NamelessStreamHataDesktop') || '__TAURI_INTERNALS__' in window;
+	readonly publicCatalog = !this.route.snapshot.pathFromRoot.some(
+		(route) => route.routeConfig?.path === 'app',
+	);
+
 	private slug = '';
 	private sectionObserver?: IntersectionObserver;
 
 	constructor() {
+		this.twitch
+			.login()
+			.pipe(catchError(() => of(null)), takeUntilDestroyed(this.destroyRef))
+			.subscribe((profile) => {
+				this.authenticated.set(profile?.valid === true);
+				this.authChecked.set(true);
+				if (profile?.valid && this.slug) this.loadDiscussion(this.slug);
+			});
+
 		try {
 			const stored = localStorage.getItem('nsh.discussion.editor-mode');
 			if (stored === 'standard' || stored === 'minimal') {
@@ -280,6 +297,10 @@ export default class GameDetailsPage {
 		location.href = `streamhata://open?url=${encodeURIComponent(url)}`;
 	}
 
+	loginForDiscussion(): void {
+		this.twitch.connect(location.href);
+	}
+
 	refresh(): void {
 		if (this.loading()) {
 			return;
@@ -299,7 +320,9 @@ export default class GameDetailsPage {
 	}
 
 	private loadDiscussion(slug: string): void {
-		if (!slug) {
+		if (!slug || !this.authenticated()) {
+			this.discussion.set([]);
+			this.discussionLoading.set(false);
 			return;
 		}
 
