@@ -27,7 +27,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PRIMARY_HOST: ${{ secrets.STREAMHATA_PRIMARY_HOST || secrets.STREAMHATA_SSH_HOST }}
-      SECONDARY_HOST: ${{ secrets.STREAMHATA_SECONDARY_HOST || secrets.STREAMHATA_SSH_HOST_SECONDARY }}
       SSH_PORT: ${{ secrets.STREAMHATA_SSH_PORT }}
       SSH_USER: root
     steps:
@@ -135,22 +134,3 @@ jobs:
               exit 1
             fi
           fi
-
-      - name: Deploy secondary
-        if: ${{ env.SECONDARY_HOST != '' }}
-        run: |
-          set -euo pipefail
-          port="${SSH_PORT:-22}"
-          proxy="ssh -p $port -i ~/.ssh/deploy -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -W %h:%p $SSH_USER@$PRIMARY_HOST"
-          stage=streamhata-web-$GITHUB_SHA
-          ssh -p "$port" -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ProxyCommand="$proxy" "$SSH_USER@$SECONDARY_HOST" "mkdir -p '/tmp/$stage'"
-          rsync -az --delete -e "ssh -p $port -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ProxyCommand=\"$proxy\"" \
-            dist/nameless-streamhata/browser/ "$SSH_USER@$SECONDARY_HOST:/tmp/$stage/"
-          cat > "$RUNNER_TEMP/deploy-root.sh" <<EOF
-          set -euo pipefail
-          rsync -az --delete "/tmp/$stage/" /var/www/streamhata/browser/
-          nginx -t
-          systemctl reload nginx
-          rm -rf "/tmp/$stage"
-          EOF
-          ssh -p "$port" -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ProxyCommand="$proxy" "$SSH_USER@$SECONDARY_HOST" "bash -s" < "$RUNNER_TEMP/deploy-root.sh"

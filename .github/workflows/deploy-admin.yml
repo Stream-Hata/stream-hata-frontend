@@ -55,23 +55,34 @@ jobs:
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy
           chmod 600 ~/.ssh/deploy
           ssh-keyscan -p "${SSH_PORT:-22}" "$ADMIN_HOST" >> ~/.ssh/known_hosts
+          ssh-keyscan -p "${SSH_PORT:-22}" streamhata.rdpctd.dev >> ~/.ssh/known_hosts
 
       - name: Deploy admin
         run: |
           set -euo pipefail
           port="${SSH_PORT:-22}"
           stage=streamhata-admin-$GITHUB_SHA
-          ssh -p "$port" -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$SSH_USER@$ADMIN_HOST" "mkdir -p '/tmp/$stage'"
-          rsync -az --delete -e "ssh -p $port -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" \
-            dist/streamhata-admin/browser/ "$SSH_USER@$ADMIN_HOST:/tmp/$stage/"
-          cat > "$RUNNER_TEMP/deploy-root.sh" <<EOF
+          deploy() {
+            host="$1"
+            ssh -p "$port" -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$SSH_USER@$host" "mkdir -p '/tmp/$stage'"
+            rsync -az --delete -e "ssh -p $port -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" \
+              dist/streamhata-admin/browser/ "$SSH_USER@$host:/tmp/$stage/"
+            cat > "$RUNNER_TEMP/deploy-root.sh" <<EOF
           set -euo pipefail
           rsync -az --delete "/tmp/$stage/" /var/www/streamhata-admin/
           nginx -t
           systemctl reload nginx
           rm -rf "/tmp/$stage"
           EOF
-          ssh -p "$port" -i ~/.ssh/deploy -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts "$SSH_USER@$ADMIN_HOST" "bash -s" < "$RUNNER_TEMP/deploy-root.sh"
+            ssh -p "$port" -i ~/.ssh/deploy -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts "$SSH_USER@$host" "bash -s" < "$RUNNER_TEMP/deploy-root.sh"
+          }
+
+          if ! deploy "$ADMIN_HOST"; then
+            echo "::warning title=Admin deploy::configured host failed, falling back to streamhata.rdpctd.dev"
+            ADMIN_HOST=streamhata.rdpctd.dev
+            echo "ADMIN_HOST=$ADMIN_HOST" >> "$GITHUB_ENV"
+            deploy "$ADMIN_HOST"
+          fi
 
           expected_build="$(jq -r .build dist/streamhata-admin/browser/version.json)"
           public_url="https://admin.streamhata.rdpctd.dev/version.json"
