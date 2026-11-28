@@ -16,7 +16,10 @@
       </nav>
 
       <a class="nav-link" routerLink="/events" tuiLink>{{ 'nav.events' | translate }}</a>
-      <a class="nav-cta" [href]="downloadUrl" appearance="primary" tuiButton>{{ 'landing.34' | translate }}</a>
+      <a class="nav-cta" [href]="downloadUrl" appearance="primary" tuiButton>
+        <span class="nav-cta-long">{{ 'landing.34' | translate }}</span>
+        <span class="nav-cta-short">{{ 'landing.downloadShort' | translate }}</span>
+      </a>
     </div>
   </header>
 

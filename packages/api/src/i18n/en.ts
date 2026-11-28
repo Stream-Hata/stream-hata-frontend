@@ -1347,6 +1347,7 @@ export const EN = {
 	'landing.32': 'Suggest a game',
 	'landing.33': 'Five minutes to your first on-stream vote.',
 	'landing.34': 'Download the app',
+	'landing.downloadShort': 'Download',
 	'landing.35': 'Slots, wheel, trivia, and duels with configurable commands and wagers.',
 	'landing.36': 'Chat suggestions become votes. AI filters noise; viewers decide.',
 	'landing.37': 'Chat message',

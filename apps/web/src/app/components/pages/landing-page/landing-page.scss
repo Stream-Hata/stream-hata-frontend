@@ -58,7 +58,12 @@
 }
 
 .nav-cta {
+	flex-shrink: 0;
 	margin-left: auto;
+}
+
+.nav-cta-short {
+	display: none;
 }
 
 /* ── Hero ───────────────────────────────────────────────────── */
@@ -575,6 +580,23 @@
 }
 
 @media (width <= 760px) {
+	.nav-inner {
+		gap: var(--space-sm);
+	}
+
+	.nav-cta {
+		font-size: 13px;
+		padding-inline: var(--space-sm);
+	}
+
+	.nav-cta-long {
+		display: none;
+	}
+
+	.nav-cta-short {
+		display: inline;
+	}
+
 	.hero {
 		padding-block: var(--space-3xl);
 	}
