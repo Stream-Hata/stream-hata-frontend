@@ -57,12 +57,12 @@ jobs:
 
       - name: Deploy admin
         env:
-          SUDO_PASSWORD: ${{ secrets.STREAMHATA_SUDO_PASSWORD }}
+          SUDO_PASSWORD: ${{ secrets.STREAMHATA_SUDO_PASSWORD || secrets.SSH_ROOT_PASSWORD }}
         run: |
           set -euo pipefail
           port="${SSH_PORT:-22}"
           if [ -z "${SUDO_PASSWORD:-}" ]; then
-            echo "::error::Add STREAMHATA_SUDO_PASSWORD to GitHub Actions secrets."
+            echo "::error::Add STREAMHATA_SUDO_PASSWORD or SSH_ROOT_PASSWORD to GitHub Actions secrets."
             exit 1
           fi
           stage=streamhata-admin-$GITHUB_SHA

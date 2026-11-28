@@ -84,12 +84,12 @@ jobs:
 
       - name: Deploy primary
         env:
-          SUDO_PASSWORD: ${{ secrets.STREAMHATA_SUDO_PASSWORD }}
+          SUDO_PASSWORD: ${{ secrets.STREAMHATA_SUDO_PASSWORD || secrets.SSH_ROOT_PASSWORD }}
         run: |
           set -euo pipefail
           port="${SSH_PORT:-22}"
           if [ -z "${SUDO_PASSWORD:-}" ]; then
-            echo "::error::Add STREAMHATA_SUDO_PASSWORD to GitHub Actions secrets."
+            echo "::error::Add STREAMHATA_SUDO_PASSWORD or SSH_ROOT_PASSWORD to GitHub Actions secrets."
             exit 1
           fi
           stage=streamhata-web-$GITHUB_SHA
@@ -146,13 +146,13 @@ jobs:
       - name: Deploy secondary
         if: ${{ env.SECONDARY_HOST != '' }}
         env:
-          SUDO_PASSWORD: ${{ secrets.STREAMHATA_SUDO_PASSWORD }}
+          SUDO_PASSWORD: ${{ secrets.STREAMHATA_SUDO_PASSWORD || secrets.SSH_ROOT_PASSWORD }}
         run: |
           set -euo pipefail
           port="${SSH_PORT:-22}"
           proxy="ssh -p $port -i ~/.ssh/deploy -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -W %h:%p $SSH_USER@$PRIMARY_HOST"
           if [ -z "${SUDO_PASSWORD:-}" ]; then
-            echo "::error::Add STREAMHATA_SUDO_PASSWORD to GitHub Actions secrets."
+            echo "::error::Add STREAMHATA_SUDO_PASSWORD or SSH_ROOT_PASSWORD to GitHub Actions secrets."
             exit 1
           fi
           stage=streamhata-web-$GITHUB_SHA
