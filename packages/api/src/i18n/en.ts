@@ -2508,6 +2508,7 @@ export const EN = {
 	'feedbackOptions.reason': 'Reason',
 	'feedbackOptions.logSources': 'Log sources',
 	'feedbackOptions.chat': 'Twitch chat (my messages)',
+	'feedbackOptions.music': 'Music integration (my actions)',
 	'feedbackOptions.areaGroup': '{area} · {group}',
 	'feedbackForm.hide': 'Hide',
 	'feedbackForm.show': 'Show',

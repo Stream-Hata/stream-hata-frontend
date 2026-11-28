@@ -2511,6 +2511,7 @@ export const RU = {
 	'feedbackOptions.reason': 'Причина',
 	'feedbackOptions.logSources': 'Источники логов',
 	'feedbackOptions.chat': 'Чат Twitch (мои сообщения)',
+	'feedbackOptions.music': 'Музыка (мои действия)',
 	'feedbackOptions.areaGroup': '{area} · {group}',
 	'feedbackForm.hide': 'Скрыть',
 	'feedbackForm.show': 'Показать',
