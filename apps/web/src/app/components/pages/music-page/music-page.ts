@@ -1,5 +1,5 @@
 import type { HttpErrorResponse } from '@angular/common/http';
-import type { MusicListResponse } from '@shared/types/music';
+import type { MusicListResponse, Track } from '@shared/types/music';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { I18nService } from '@api/i18n.service';
@@ -17,6 +17,70 @@ import { TuiButton, TuiIcon, TuiInput, TuiTextfield } from '@taiga-ui/core';
 import { catchError, firstValueFrom, merge, of, switchMap, timer } from 'rxjs';
 import { FeatureStatusNotice } from '../../ui/feature-status-notice';
 import { UnstableBadge } from '../../ui/unstable-badge/unstable-badge';
+
+interface GroupedStreamerTrack {
+	track: Track;
+	playlistIndex: number;
+}
+
+interface StreamerAlbumGroup {
+	key: string;
+	title: string;
+	tracks: GroupedStreamerTrack[];
+}
+
+function normalizeArtistKey(value: string): string {
+	return value
+		.normalize('NFKC')
+		.replace(/\s*[-–—]\s*(?:topic|vevo|official(?:\s+(?:audio|video))?)$/i, '')
+		.replace(/[^\p{L}\p{N}]+/gu, ' ')
+		.trim()
+		.toLocaleLowerCase();
+}
+
+function musicLabelsMatch(left: string, right: string): boolean {
+	const leftWords = left.split(' ').filter(Boolean);
+	const rightWords = right.split(' ').filter(Boolean);
+	if (leftWords.length !== rightWords.length || leftWords.length === 0) return false;
+	const unmatched = new Set(rightWords.map((_, index) => index));
+	for (const word of leftWords) {
+		const exact = Array.from(unmatched).find((index) => rightWords[index] === word);
+		if (exact !== undefined) {
+			unmatched.delete(exact);
+			continue;
+		}
+		const close = Array.from(unmatched).find((index) => musicWordsOneEditApart(word, rightWords[index]));
+		if (close === undefined) return false;
+		unmatched.delete(close);
+	}
+	return unmatched.size === 0;
+}
+
+function musicWordsOneEditApart(left: string, right: string): boolean {
+	const a = Array.from(left);
+	const b = Array.from(right);
+	if (Math.abs(a.length - b.length) > 1 || Math.min(a.length, b.length) < 5) return false;
+	let i = 0;
+	let j = 0;
+	let edits = 0;
+	while (i < a.length && j < b.length) {
+		if (a[i] === b[j]) {
+			i++;
+			j++;
+			continue;
+		}
+		if (++edits > 1) return false;
+		if (a.length > b.length) {
+			i++;
+		} else if (b.length > a.length) {
+			j++;
+		} else {
+			i++;
+			j++;
+		}
+	}
+	return edits + Number(i < a.length || j < b.length) === 1;
+}
 
 const EMPTY: MusicListResponse = {
 	tracks: [],
@@ -52,6 +116,9 @@ export default class MusicPage {
 	readonly link = signal('');
 	readonly playlistLink = signal('');
 	readonly streamerTrackLink = signal('');
+	readonly streamerPlaylistCollapsed = signal(false);
+	readonly queueingTrackId = signal<string | null>(null);
+	readonly queueError = signal('');
 	readonly filter = signal('');
 	readonly adding = signal(false);
 	readonly error = signal<string | null>(null);
@@ -70,6 +137,38 @@ export default class MusicPage {
 	});
 
 	readonly streamerTracks = computed(() => this.data().streamerPlaylist?.tracks ?? []);
+	readonly streamerArtistGroups = computed(() => {
+		const artists = new Map<string, { name: string; albums: Map<string, StreamerAlbumGroup> }>();
+		for (const [playlistIndex, track] of this.streamerTracks().entries()) {
+			const artistName = track.author.trim() || this.i18n.t('musicPage.unknownArtist');
+			const albumTitle = track.album.trim() || this.i18n.t('musicPage.singles');
+			const normalizedArtist = normalizeArtistKey(artistName) || artistName.toLocaleLowerCase();
+			const artistKey =
+				Array.from(artists.keys()).find((key) => musicLabelsMatch(key, normalizedArtist)) ??
+				normalizedArtist;
+			const normalizedAlbum = normalizeArtistKey(albumTitle) || albumTitle.toLocaleLowerCase();
+			let artist = artists.get(artistKey);
+			if (!artist) {
+				artist = { name: artistName, albums: new Map() };
+				artists.set(artistKey, artist);
+			}
+			const albumKey =
+				Array.from(artist.albums.keys()).find((key) => musicLabelsMatch(key, normalizedAlbum)) ??
+				normalizedAlbum;
+			let album = artist.albums.get(albumKey);
+			if (!album) {
+				album = { key: albumKey, title: albumTitle, tracks: [] };
+				artist.albums.set(albumKey, album);
+			}
+			album.tracks.push({ track, playlistIndex });
+		}
+		return Array.from(artists, ([key, artist]) => ({
+			key,
+			name: artist.name,
+			albums: Array.from(artist.albums.values()),
+		}));
+	});
+
 	readonly favoriteTracks = computed(() => this.data().favorites ?? []);
 
 	readonly data = toSignal(
@@ -157,6 +256,29 @@ export default class MusicPage {
 			error: (response: HttpErrorResponse) => {
 				this.adding.set(false);
 				this.error.set(typeof response.error?.error === 'string' ? response.error.error : this.i18n.t('musicPage.streamerTrackError'));
+			},
+		});
+	}
+
+	queueNextStreamerTrack(): void {
+		const tracks = this.streamerTracks();
+		if (!tracks.length) return;
+		const currentIndex = this.data().streamerPlaylist?.currentIndex ?? 0;
+		this.queueStreamerTrack(tracks[(currentIndex + 1) % tracks.length]);
+	}
+
+	queueStreamerTrack(track: Track): void {
+		if (this.queueingTrackId()) return;
+		this.queueingTrackId.set(track.videoId);
+		this.queueError.set('');
+		this.service.add(track.url, 'streamer-next').pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+			next: () => {
+				this.queueingTrackId.set(null);
+				this.refresh.update((value) => value + 1);
+			},
+			error: () => {
+				this.queueingTrackId.set(null);
+				this.queueError.set(this.i18n.t('musicPage.queueError'));
 			},
 		});
 	}

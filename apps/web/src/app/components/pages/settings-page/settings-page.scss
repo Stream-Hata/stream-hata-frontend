@@ -24,6 +24,13 @@ html[data-tauri] .settings-nav {
 	max-height: calc(100dvh - 140px);
 }
 
+@media (width <= 1024px) {
+	html[data-tauri] .settings-nav {
+		position: static;
+		max-height: none;
+	}
+}
+
 .settings-content {
 	max-width: 720px;
 }
@@ -103,6 +110,11 @@ html[data-tauri] .settings-nav {
 
 /* ── Responsive ─────────────────────────────────────────────── */
 @media (width <= 1024px) {
+	.settings-nav {
+		position: static;
+		max-height: none;
+	}
+
 	.settings-grid {
 		grid-template-columns: minmax(0, 1fr);
 		gap: var(--space-lg);

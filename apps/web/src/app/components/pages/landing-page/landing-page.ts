@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DOWNLOAD_URL, TWITCH_CHANNEL_URL } from '@shared/config';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
@@ -15,6 +15,15 @@ import { TimerPreview } from '../../widgets/timer-preview/timer-preview';
 	templateUrl: './landing-page.html',
 })
 export default class LandingPage {
+	readonly mobileMenuOpen = signal(false);
 	readonly downloadUrl = DOWNLOAD_URL;
 	readonly twitchUrl = TWITCH_CHANNEL_URL;
+
+	toggleMobileMenu(): void {
+		this.mobileMenuOpen.update((open) => !open);
+	}
+
+	closeMobileMenu(): void {
+		this.mobileMenuOpen.set(false);
+	}
 }

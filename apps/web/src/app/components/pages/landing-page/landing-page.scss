@@ -31,6 +31,12 @@
 	text-decoration: none;
 }
 
+.landing-mobile-logo,
+.mobile-menu-trigger,
+.mobile-menu {
+	display: none;
+}
+
 .nav-links {
 	display: flex;
 	gap: var(--space-xl);
@@ -62,7 +68,8 @@
 	margin-left: auto;
 }
 
-.nav-cta-short {
+.nav-cta-short,
+.nav-cta-icon {
 	display: none;
 }
 
@@ -533,7 +540,10 @@
 .footer-links {
 	display: flex;
 	gap: var(--space-lg);
+	flex-wrap: wrap;
 	align-items: center;
+	min-width: 0;
+	max-width: 100%;
 }
 
 .footer-status {
@@ -575,11 +585,22 @@
 	}
 
 	.nav-links {
-		display: none;
+		gap: var(--space-md);
+		margin-left: auto;
 	}
 }
 
 @media (width <= 760px) {
+	@keyframes mobile-menu-open {
+		from { opacity: 0; transform: translateY(-8px); }
+		to { opacity: 1; transform: translateY(0); }
+	}
+
+	@keyframes mobile-menu-close {
+		from { opacity: 1; transform: translateY(0); }
+		to { opacity: 0; transform: translateY(-6px); }
+	}
+
 	.nav-inner {
 		gap: var(--space-sm);
 	}
@@ -593,8 +614,86 @@
 		display: none;
 	}
 
-	.nav-cta-short {
-		display: inline;
+	.nav-cta-short,
+	.nav-cta-long {
+		display: none;
+	}
+
+	.nav-cta-icon {
+		display: inline-flex;
+	}
+
+	.nav-links,
+	.nav-cta {
+		display: none;
+	}
+
+	.landing-mobile-logo {
+		display: inline-flex;
+		gap: 2px;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	.landing-desktop-logo {
+		display: none;
+	}
+
+	.landing-logo-mark {
+		position: relative;
+		width: 22px;
+		height: 22px;
+		border-radius: 6px;
+		background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+		box-shadow: 0 0 18px color-mix(in srgb, var(--accent-primary) 35%, transparent);
+		transform: rotate(45deg);
+	}
+
+	.landing-logo-mark:after {
+		content: '';
+		position: absolute;
+		border-radius: 3px;
+		background: var(--surface-base);
+		inset: 6px;
+	}
+
+	.landing-logo-name {
+		color: var(--text-primary);
+		font: 700 9px/11px var(--tui-font-heading);
+		letter-spacing: 0.08em;
+	}
+
+	.mobile-menu-trigger {
+		display: inline-flex;
+		margin-left: auto;
+	}
+
+	.mobile-menu {
+		display: grid;
+		gap: var(--space-2xs);
+		width: min(100%, 1280px);
+		padding: 0 24px var(--space-md);
+		margin-inline: auto;
+	}
+
+	.mobile-menu a {
+		display: flex;
+		gap: var(--space-sm);
+		align-items: center;
+		min-height: 44px;
+		padding: var(--space-xs) var(--space-sm);
+		border: 1px solid var(--border-divider);
+		border-radius: var(--radius-md);
+		color: var(--text-primary);
+		text-decoration: none;
+	}
+
+	.mobile-menu-enter {
+		animation: mobile-menu-open 180ms var(--ease-decelerate) both;
+	}
+
+	.mobile-menu-leave {
+		animation: mobile-menu-close 140ms var(--ease-standard) both;
 	}
 
 	.hero {

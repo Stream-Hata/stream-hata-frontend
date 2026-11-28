@@ -97,16 +97,84 @@
 	padding: var(--space-lg);
 }
 
+.streamer-playlist-header {
+	display: flex;
+	gap: var(--space-md);
+	align-items: center;
+	justify-content: space-between;
+}
+
+.streamer-playlist-actions {
+	display: flex;
+	gap: var(--space-xs);
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+}
+
 .streamer-playlist-header h2,
 .streamer-playlist-header p,
 .music-favorites-card h2 {
 	margin: 0;
 }
 
+.streamer-playlist-content {
+	display: grid;
+	gap: var(--space-md);
+}
+
+.streamer-playlist-enter {
+	animation: playlist-expand 180ms var(--ease-decelerate) both;
+}
+
+.streamer-playlist-leave {
+	animation: playlist-collapse 130ms var(--ease-standard) both;
+}
+
+@keyframes playlist-expand {
+	from { opacity: 0; transform: translateY(-6px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes playlist-collapse {
+	from { opacity: 1; transform: translateY(0); }
+	to { opacity: 0; transform: translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.streamer-playlist-enter,
+	.streamer-playlist-leave {
+		animation: none;
+	}
+}
+
+.streamer-artist-groups,
+.streamer-artist-group,
+.streamer-album-group,
 .streamer-track-list,
 .music-favorite-list {
 	display: grid;
 	gap: var(--space-xs);
+}
+
+.streamer-artist-groups {
+	gap: var(--space-md);
+}
+
+.streamer-artist-group {
+	gap: var(--space-sm);
+	padding: var(--space-sm);
+	border: 1px solid var(--border-divider);
+	border-radius: var(--radius-md);
+}
+
+.streamer-artist-group h3,
+.streamer-album-group h4 {
+	margin: 0;
+}
+
+.streamer-album-group {
+	padding-left: var(--space-sm);
 }
 
 .streamer-track-row,

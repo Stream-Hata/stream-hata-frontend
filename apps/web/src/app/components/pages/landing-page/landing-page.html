@@ -1,26 +1,54 @@
 <div class="landing">
   <header class="nav">
     <div class="container nav-inner">
-      <a class="logo" href="https://streamhata.rdpctd.dev/">
-        <app-logo />
+      <a class="logo" href="https://streamhata.rdpctd.dev/" aria-label="Nameless StreamHata — главная">
+        <app-logo class="landing-desktop-logo" />
+        <span class="landing-mobile-logo" aria-hidden="true">
+          <span class="landing-logo-mark"></span>
+          <span class="landing-logo-name">NSH</span>
+        </span>
       </a>
 
       <nav class="nav-links">
-        <a href="#features">{{ 'landing.features' | translate }}</a>
-        <a href="#widgets">{{ 'settings.widgetsTitle' | translate }}</a>
-        <a href="https://streamhata.rdpctd.dev/blog" target="_blank" rel="noopener noreferrer">{{ 'blog.title' | translate }}</a>
         <a routerLink="/games" routerLinkActive="nav-link-active">{{ 'search.games' | translate }}</a>
         <a routerLink="/faq" routerLinkActive="nav-link-active">{{ 'common.faq' | translate }}</a>
-        <a routerLink="/suggest-game" routerLinkActive="nav-link-active">{{ 'landing.32' | translate }}</a>
-        <a routerLink="/about" routerLinkActive="nav-link-active">{{ 'landing.26' | translate }}</a>
+        <a href="https://streamhata.rdpctd.dev/blog" target="_blank" rel="noopener noreferrer">{{ 'blog.title' | translate }}</a>
       </nav>
 
-      <a class="nav-link" routerLink="/events" tuiLink>{{ 'nav.events' | translate }}</a>
-      <a class="nav-cta" [href]="downloadUrl" appearance="primary" tuiButton>
+      <a class="nav-cta" [href]="downloadUrl" [attr.aria-label]="'landing.34' | translate" appearance="primary" tuiButton>
+        <tui-icon class="nav-cta-icon" icon="@tui.download" />
         <span class="nav-cta-long">{{ 'landing.34' | translate }}</span>
         <span class="nav-cta-short">{{ 'landing.downloadShort' | translate }}</span>
       </a>
+
+      <button
+        class="mobile-menu-trigger"
+        type="button"
+        [attr.aria-label]="'shell.openMenu' | translate"
+        [attr.aria-expanded]="mobileMenuOpen()"
+        aria-controls="landing-mobile-menu"
+        (click)="toggleMobileMenu()"
+        appearance="flat"
+        iconStart="@tui.menu"
+        tuiButton
+        tuiIconButton
+      ></button>
     </div>
+
+    @if (mobileMenuOpen()) {
+      <nav
+        id="landing-mobile-menu"
+        class="mobile-menu"
+        aria-label="{{ 'shell.openMenu' | translate }}"
+        animate.enter="mobile-menu-enter"
+        animate.leave="mobile-menu-leave"
+      >
+        <a [href]="downloadUrl" (click)="closeMobileMenu()"><tui-icon icon="@tui.download" />{{ 'landing.34' | translate }}</a>
+        <a routerLink="/games" (click)="closeMobileMenu()"><tui-icon icon="@tui.gamepad-2" />{{ 'search.games' | translate }}</a>
+        <a routerLink="/faq" (click)="closeMobileMenu()"><tui-icon icon="@tui.circle-help" />{{ 'common.faq' | translate }}</a>
+        <a href="https://streamhata.rdpctd.dev/blog" target="_blank" rel="noopener noreferrer" (click)="closeMobileMenu()"><tui-icon icon="@tui.newspaper" />{{ 'blog.title' | translate }}</a>
+      </nav>
+    }
   </header>
 
   <main>
@@ -366,8 +394,12 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <a class="logo" href="https://streamhata.rdpctd.dev/">
-        <app-logo />
+      <a class="logo" href="https://streamhata.rdpctd.dev/" aria-label="Nameless StreamHata — главная">
+        <app-logo class="landing-desktop-logo" />
+        <span class="landing-mobile-logo" aria-hidden="true">
+          <span class="landing-logo-mark"></span>
+          <span class="landing-logo-name">NSH</span>
+        </span>
       </a>
 
       <nav class="footer-links">
