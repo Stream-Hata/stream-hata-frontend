@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+
+# These routes require an account or are application/API endpoints.
+Disallow: /app/
+Disallow: /login
+Disallow: /rgg-sync/
+Disallow: /twitch/
+
+# Reserved service subdomains are handled by their own Nginx virtual hosts.
