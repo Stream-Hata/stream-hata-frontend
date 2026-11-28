@@ -1,6 +1,7 @@
-import { DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, of, switchMap, timer } from 'rxjs';
+import { I18nService } from './i18n.service';
 import { TwitchService } from './twitch.service';
 
 export interface StreamScheduleSettings {
@@ -18,13 +19,13 @@ const DEFAULT_SCHEDULE: StreamScheduleSettings = {
 };
 
 const WEEKDAYS = [
-	{ value: 1, label: 'Пн' },
-	{ value: 2, label: 'Вт' },
-	{ value: 3, label: 'Ср' },
-	{ value: 4, label: 'Чт' },
-	{ value: 5, label: 'Пт' },
-	{ value: 6, label: 'Сб' },
-	{ value: 0, label: 'Вс' },
+	{ value: 1, key: 'siteBuilder.dayMon' },
+	{ value: 2, key: 'siteBuilder.dayTue' },
+	{ value: 3, key: 'siteBuilder.dayWed' },
+	{ value: 4, key: 'siteBuilder.dayThu' },
+	{ value: 5, key: 'siteBuilder.dayFri' },
+	{ value: 6, key: 'siteBuilder.daySat' },
+	{ value: 0, key: 'siteBuilder.daySun' },
 ] as const;
 
 const STORAGE_PREFIX = 'nsh.stream-schedule.v1';
@@ -35,12 +36,13 @@ type TauriInvoke = (command: string, args?: Record<string, unknown>) => Promise<
 @Injectable({ providedIn: 'root' })
 export class StreamScheduleService {
 	private readonly twitch = inject(TwitchService);
+	private readonly i18n = inject(I18nService);
 	private readonly destroyRef = inject(DestroyRef);
 	private readonly invoke = (window as unknown as {
 		__TAURI_INTERNALS__?: { invoke?: TauriInvoke };
 	}).__TAURI_INTERNALS__?.invoke;
 
-	readonly weekdays = WEEKDAYS;
+	readonly weekdays = computed(() => WEEKDAYS.map(({ value, key }) => ({ value, label: this.i18n.t(key) })));
 	readonly account = signal('');
 	readonly schedule = signal<StreamScheduleSettings>({
 		...DEFAULT_SCHEDULE,

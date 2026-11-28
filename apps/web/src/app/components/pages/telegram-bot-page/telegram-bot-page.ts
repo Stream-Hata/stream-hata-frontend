@@ -3,6 +3,7 @@ import type { NotifySettings } from '@shared/types/stream';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CommandsService } from '@api/commands.service';
+import { I18nService } from '@api/i18n.service';
 import { NotifyService } from '@api/stream.services';
 import { TwitchService } from '@api/twitch.service';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
@@ -35,6 +36,7 @@ import { TuiSwitch } from '@taiga-ui/kit';
 	templateUrl: './telegram-bot-page.html',
 })
 export default class TelegramBotPage {
+	readonly i18n = inject(I18nService);
 	private readonly commandsService = inject(CommandsService);
 	private readonly notify = inject(NotifyService);
 	private readonly twitch = inject(TwitchService);
@@ -103,7 +105,7 @@ export default class TelegramBotPage {
 					this.addChatID(chat.id.toString());
 				}
 			},
-			error: () => this.status.set('Не удалось получить активные чаты'),
+			error: () => this.status.set(this.i18n.t('telegramBotPage.activeChatsError')),
 		});
 	}
 
@@ -129,23 +131,23 @@ export default class TelegramBotPage {
 		this.notify.save(current).subscribe({
 			next: (settings) => {
 				this.settings.set(settings);
-				this.status.set('Настройки бота сохранены');
+				this.status.set(this.i18n.t('telegramBotPage.settingsSaved'));
 			},
-			error: () => this.status.set('Не удалось сохранить настройки'),
+			error: () => this.status.set(this.i18n.t('telegramBotPage.settingsError')),
 		});
 	}
 
 	loadChats(): void {
 		this.notify.chats().subscribe({
 			next: ({ chats }) => this.chats.set(chats),
-			error: () => this.status.set('Не удалось получить чаты'),
+			error: () => this.status.set(this.i18n.t('telegramBotPage.chatsError')),
 		});
 	}
 
 	test(): void {
 		this.notify.test().subscribe({
-			next: () => this.status.set('Тестовое сообщение отправлено'),
-			error: () => this.status.set('Тест не прошёл: проверь токен и chat id'),
+			next: () => this.status.set(this.i18n.t('telegramBotPage.testSent')),
+			error: () => this.status.set(this.i18n.t('telegramBotPage.testError')),
 		});
 	}
 
@@ -183,7 +185,7 @@ export default class TelegramBotPage {
 
 	save(): void {
 		if (!this.command().trim()) {
-			this.status.set('Укажи команду, например /start');
+			this.status.set(this.i18n.t('telegramBotPage.commandRequired'));
 			return;
 		}
 
@@ -197,12 +199,12 @@ export default class TelegramBotPage {
 			})
 			.subscribe({
 				next: () => {
-					this.status.set('Команда сохранена');
+					this.status.set(this.i18n.t('telegramBotPage.commandSaved'));
 					this.reset();
 					this.reloadCommands();
 					this.twitch.login().subscribe((profile) => this.twitchName.set(profile?.user?.username ?? ''));
 				},
-				error: () => this.status.set('Не удалось сохранить команду'),
+				error: () => this.status.set(this.i18n.t('telegramBotPage.commandError')),
 			});
 	}
 

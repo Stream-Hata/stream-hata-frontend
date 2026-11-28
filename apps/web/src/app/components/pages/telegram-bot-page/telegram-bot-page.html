@@ -4,7 +4,7 @@
       <h1 class="jk-h1">{{ 'settings.telegram' | translate }}</h1>
       <p class="jk-caption">
         {{ 'telegramBotPage.2' | translate }}
-        <strong>{{ twitchName() || 'не подключён' }}</strong>
+        <strong>{{ twitchName() || i18n.t('telegramBotPage.notConnected') }}</strong>
         {{ 'telegramBotPage.7' | translate }}
       </p>
     </div>
@@ -19,7 +19,7 @@
 
   @if (settings(); as current) {
     <section class="jk-card telegram-settings">
-      <span class="jk-label">Bot token</span>
+      <span class="jk-label">{{ i18n.t('telegramBotPage.botToken') }}</span>
       <tui-textfield>
         <input
           type="password"
@@ -28,7 +28,7 @@
           (input)="updateSettings('telegramToken', $any($event.target).value)"
           />
         </tui-textfield>
-        <span class="jk-label">Chat ID</span>
+        <span class="jk-label">{{ i18n.t('telegramBotPage.chatId') }}</span>
         <div class="telegram-chat-editor">
           <tui-textfield>
             <input
@@ -101,7 +101,7 @@
                   <tr>
                     <th tuiTh>{{ 'commands.rewardCommand' | translate }}</th>
                     <th tuiTh>{{ 'commands.tableResponse' | translate }}</th>
-                    <th tuiTh>Кнопки</th>
+                    <th tuiTh>{{ i18n.t('telegramBotPage.buttons') }}</th>
                     <th tuiTh></th>
                   </tr>
                 </thead>

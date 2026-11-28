@@ -21,7 +21,7 @@
         </button>
       }
       <button appearance="primary" tuiButton type="button" (click)="save()">
-        {{ saved() ? 'Сохранено' : 'Сохранить' }}
+        {{ saved() ? ('settings.saved' | translate) : ('settings.save' | translate) }}
       </button>
     </div>
   </header>
@@ -51,7 +51,7 @@
           <svg
             class="wheel-svg"
             role="img"
-            aria-label="Колесо"
+            aria-label="{{ 'wheelPage.wheelAria' | translate }}"
             [class.wheel-has-hover]="hovered() !== null"
             viewBox="0 0 400 400"
             [class.wheel-svg-refresh]="refreshingWheel()"
@@ -134,14 +134,14 @@
 
             @if (spinPending()) {
               <div class="page-wheel-popup page-wheel-popup-pending">
-                <span class="page-wheel-popup-kicker">ПОДГОТОВКА</span>
+                <span class="page-wheel-popup-kicker">{{ 'wheelPage.preparing' | translate }}</span>
                 <strong>{{ 'wheelPage.31' | translate }}</strong>
               </div>
             }
 
             @if (isElimination() && !spinActive() && recentEliminated()) {
               <div class="page-wheel-popup page-wheel-popup-eliminated">
-                <span class="page-wheel-popup-kicker">ВЫБЫЛ</span>
+                <span class="page-wheel-popup-kicker">{{ 'wheelPage.eliminated' | translate }}</span>
                 <strong>{{ recentEliminated()?.lot || recentEliminated()?.displayName || eliminatedView()[eliminatedView().length - 1]?.label }}</strong>
               </div>
             }
@@ -162,7 +162,7 @@
                   }
                 </div>
                 <tui-icon class="page-wheel-winner-icon" icon="@tui.crown" />
-                <span class="page-wheel-popup-kicker">ПОБЕДИЛ</span>
+                <span class="page-wheel-popup-kicker">{{ 'wheelPage.winner' | translate }}</span>
                 <strong class="page-wheel-winner-name">{{ champion.label }}</strong>
                 @if (labelMode() === 'lot') {
                   <span class="page-wheel-winner-sub">{{ champion.displayName }}</span>
@@ -178,15 +178,15 @@
 
             <div class="stage-bottom">
               <div class="stage-info">
-                <span class="stage-title">{{ round()?.title || 'Колесо ждёт запуска' }}</span>
+                <span class="stage-title">{{ round()?.title || ('wheelPage.waiting' | translate) }}</span>
                 <span class="jk-caption">
                   @if (round()) {
-                    Банк: {{ round()?.pot }} · участников: {{ participantsCount() }} · победитель: {{ winnerName() }}
+                    {{ i18n.t('wheelPage.bankSummary', { pot: round()?.pot ?? 0, participants: participantsCount(), winner: winnerName() }) }}
                     @if (winnerLuck() > 1) {
                       · 🍀 ×{{ winnerLuck() }}
                     }
                   } @else {
-                    Запустите раунд или ждите команду !wheel в чате.
+                    {{ 'wheelPage.startHint' | translate }}
                   }
                 </span>
               </div>
@@ -210,18 +210,18 @@
           <section class="jk-card rewards-card">
             <h2 class="jk-h4">{{ 'wheelPage.23' | translate }}</h2>
             <p class="jk-body-sm jk-muted">
-              {{ 'wheelPage.6' | translate }} <strong>{{ 'wheelPage.3' | translate }}</strong>. Payload — название раунда,
+              {{ 'wheelPage.6' | translate }} <strong>{{ 'wheelPage.3' | translate }}</strong>. {{ 'wheelPage.payloadIntro' | translate }}
               например <code>TBoI</code>{{ 'wheelPage.50' | translate }}
             </p>
             <p class="jk-body-sm jk-muted">
-              Слово <strong>{{ 'wheelPage.4' | translate }}</strong> {{ 'wheelPage.47' | translate }} <strong>luck</strong>) в названии награды включает рулетку
-              множителей ×2 / ×3 / ×5 для победителя.
+              {{ i18n.t('wheelPage.luckRewardIntro', { word: i18n.t('wheelPage.4') }) }}
+              {{ 'wheelPage.luckRewardEnd' | translate }}
             </p>
           </section>
 
           <aside class="jk-card lots-card">
             <div class="lots-head">
-              <h2 class="jk-h4">Лоты</h2>
+              <h2 class="jk-h4">{{ 'wheelPage.lots' | translate }}</h2>
               <div class="lots-head-actions">
                 <span class="jk-caption">{{ 'wheelPage.45' | translate }}</span>
                 @if (hasAvailableBoost()) {
@@ -287,7 +287,7 @@
               <div class="lots-empty">
                 <tui-icon icon="@tui.users" />
                 <span>{{ 'wheelPage.16' | translate }}</span>
-                <span class="jk-caption">Зрители входят командой !wheel {{ round()?.title || '<игра>' }} &lt;ставка&gt;</span>
+                <span class="jk-caption">{{ i18n.t('wheelPage.joinHint', { title: round()?.title || i18n.t('wheelPage.exampleGame') }) }}</span>
               </div>
             }
           </div>
@@ -316,7 +316,7 @@
 
               <div class="lot-type-row">
                 <tui-segmented [activeItemIndex]="lotTypeIndex()" (activeItemIndexChange)="setLotType($event)">
-                  @for (label of lotTypeLabels; track label) {
+                  @for (label of lotTypeLabels(); track label) {
                     <button type="button">{{ label }}</button>
                   }
                 </tui-segmented>
@@ -336,7 +336,7 @@
               <label class="lot-luck-toggle">
                 <input
                   type="checkbox"
-                  aria-label="Удача"
+                  aria-label="{{ 'wheelPage.luckAria' | translate }}"
                   [checked]="lotLuck()"
                   (change)="lotLuck.set($any($event.target).checked)"
                   tuiSwitch
@@ -348,7 +348,7 @@
               </button>
             </div>
             @if (lotPreview()) {
-              <span class="jk-caption">Предпросмотр: {{ lotPreview() }}</span>
+              <span class="jk-caption">{{ 'wheelPage.preview' | translate }}: {{ lotPreview() }}</span>
             }
 
             @if (lotMetaLoading()) {
@@ -387,11 +387,11 @@
 
       <div class="wheel-config-grid">
         <section class="jk-card wheel-settings">
-          <h2 class="jk-h4">Параметры</h2>
+          <h2 class="jk-h4">{{ 'wheelPage.settings' | translate }}</h2>
 
           <form [formGroup]="settingsForm" class="settings-form">
 
-          <span class="cfg-label">Режим</span>
+          <span class="cfg-label">{{ 'wheelPage.mode' | translate }}</span>
           <tui-segmented [activeItemIndex]="modeIndex()" (activeItemIndexChange)="setMode($event)">
             <button type="button">{{ 'common.ordinary' | translate }}</button>
             <button type="button">{{ 'wheelPage.22' | translate }}</button>
@@ -468,7 +468,7 @@
                     [disabled]="soundResolving() || soundUploading()"
                     (click)="resolveSound()"
                   >
-                    {{ soundResolving() ? 'Ищем…' : 'Подтянуть трек' }}
+                    {{ soundResolving() ? ('common.loading' | translate) : ('wheelPage.fetchTrack' | translate) }}
                   </button>
                   <input #soundFile hidden type="file" accept="audio/*" (change)="uploadSound($event)">
                   <button
@@ -479,7 +479,7 @@
                     [disabled]="soundUploading()"
                     (click)="soundFile.click()"
                   >
-                    {{ soundUploading() ? 'Загрузка…' : 'Файл' }}
+                    {{ soundUploading() ? ('common.loading' | translate) : ('common.file' | translate) }}
                   </button>
                 </div>
                 @if (soundError()) {
@@ -504,7 +504,7 @@
                       [disabled]="centerResolving()"
                       (click)="resolveCenter()"
                     >
-                      {{ centerResolving() ? 'Ищем…' : 'Подтянуть GIF' }}
+                      {{ centerResolving() ? ('common.loading' | translate) : ('wheelPage.fetchGif' | translate) }}
                     </button>
                   </div>
                   <span class="jk-caption">{{ 'wheelPage.11' | translate }}</span>
@@ -512,7 +512,7 @@
                     <span class="cfg-label">{{ 'wheelPage.24' | translate }}</span>
                     <tui-textfield>
                       <input
-                        aria-label="Название раунда"
+                        aria-label="{{ 'wheelPage.roundTitle' | translate }}"
                         placeholder="TBoI"
                         formControlName="title"
                         tuiInput
@@ -521,7 +521,7 @@
                       <span class="cfg-label">{{ 'wheelPage.37' | translate }}</span>
                       <tui-textfield>
                         <input
-                          aria-label="Ставка запуска"
+                          aria-label="{{ 'wheelPage.startBet' | translate }}"
                           [min]="1"
                           formControlName="bet"
                           tuiInputNumber
@@ -540,7 +540,7 @@
                         <form [formGroup]="appearanceForm" class="appearance-form">
                         <div class="appearance-grid">
                           <label class="cfg-field">
-                            <span>Размер</span>
+                            <span>{{ 'wheelPage.size' | translate }}</span>
                             <tui-textfield>
                               <input tuiInputNumber [min]="220" [max]="720" formControlName="size">
                             </tui-textfield>
@@ -552,7 +552,7 @@
                             </tui-textfield>
                           </label>
                           <label class="cfg-field">
-                            <span>Свечение</span>
+                            <span>{{ 'wheelPage.glow' | translate }}</span>
                             <tui-textfield>
                               <input tuiInputNumber [min]="0" [max]="120" formControlName="glowSize">
                             </tui-textfield>
@@ -571,19 +571,19 @@
                             <tui-textfield><input tuiInputColor formControlName="background"></tui-textfield>
                           </label>
                           <label class="cfg-field">
-                            <span>Обод</span>
+                            <span>{{ 'wheelPage.rim' | translate }}</span>
                             <tui-textfield><input tuiInputColor formControlName="borderColor"></tui-textfield>
                           </label>
                           <label class="cfg-field">
-                            <span>Свечение</span>
+                            <span>{{ 'wheelPage.glow' | translate }}</span>
                             <tui-textfield><input tuiInputColor formControlName="glowColor"></tui-textfield>
                           </label>
                           <label class="cfg-field">
-                            <span>Указатель</span>
+                            <span>{{ 'wheelPage.pointer' | translate }}</span>
                             <tui-textfield><input tuiInputColor formControlName="pointerColor"></tui-textfield>
                           </label>
                           <label class="cfg-field">
-                            <span>Центр</span>
+                            <span>{{ 'wheelPage.center' | translate }}</span>
                             <tui-textfield><input tuiInputColor formControlName="centerColor"></tui-textfield>
                           </label>
                           <label class="cfg-field">
@@ -591,7 +591,7 @@
                             <tui-textfield><input tuiInputColor formControlName="centerTextColor"></tui-textfield>
                           </label>
                           <label class="cfg-field">
-                            <span>Подписи</span>
+                            <span>{{ 'wheelPage.labels' | translate }}</span>
                             <tui-textfield><input tuiInputColor formControlName="labelColor"></tui-textfield>
                           </label>
                           <label class="cfg-field">
@@ -610,7 +610,7 @@
                             <tui-textfield><input tuiInput formControlName="centerText"></tui-textfield>
                           </label>
                           <label class="cfg-field">
-                            <span>Шрифт</span>
+                            <span>{{ 'wheelPage.font' | translate }}</span>
                             <tui-textfield><input tuiInput placeholder="inherit" formControlName="fontFamily"></tui-textfield>
                           </label>
                           <label class="cfg-field">
@@ -632,7 +632,7 @@
                       <section class="jk-card segments-card">
                         <div class="segments-head">
                           <div>
-                            <h2 class="jk-h4">Сектора</h2>
+                            <h2 class="jk-h4">{{ 'wheelPage.sectors' | translate }}</h2>
                             <p class="jk-caption">{{ 'wheelPage.8' | translate }}</p>
                           </div>
                           <div class="segment-actions">
@@ -865,19 +865,19 @@
                 <div class="lot-hint-times">
                   @if (completion.hastilyHours) {
                     <span class="lot-hint-time">
-                      <b>~{{ completion.hastilyHours | number: '1.0-1' }} ч</b>
+                      <b>~{{ completion.hastilyHours | number: '1.0-1' }} {{ 'wheelPage.hoursShort' | translate }}</b>
                       <small>{{ lotLabels().hastily }}</small>
                     </span>
                   }
                   @if (completion.normallyHours) {
                     <span class="lot-hint-time lot-hint-time-main">
-                      <b>~{{ completion.normallyHours | number: '1.0-1' }} ч</b>
+                      <b>~{{ completion.normallyHours | number: '1.0-1' }} {{ 'wheelPage.hoursShort' | translate }}</b>
                       <small>{{ lotLabels().normally }}</small>
                     </span>
                   }
                   @if (completion.completelyHours) {
                     <span class="lot-hint-time">
-                      <b>~{{ completion.completelyHours | number: '1.0-1' }} ч</b>
+                      <b>~{{ completion.completelyHours | number: '1.0-1' }} {{ 'wheelPage.hoursShort' | translate }}</b>
                       <small>{{ lotLabels().completely }}</small>
                     </span>
                   }

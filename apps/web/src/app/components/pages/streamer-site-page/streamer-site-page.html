@@ -2,7 +2,7 @@
   <header class="streamer-site-nav">
     <a class="streamer-site-brand" routerLink="/">StreamHata</a>
     <div class="streamer-site-nav-actions">
-      @if (preview) { <span class="streamer-site-preview-badge">{{ i18n.t('siteBuilder.publicPreview') }}</span> }
+      @if (preview) { <span class="streamer-site-preview-badge">{{ i18n.t('siteBuilder.publicPreview') }} · {{ i18n.t('status.unstable') }}</span> }
       @if (site()?.design?.themeSwitcher) {
         <button type="button" appearance="secondary" tuiButton (click)="cycleTheme()"><tui-icon icon="@tui.palette" /> {{ i18n.t('siteBuilder.switchTheme') }}</button>
       }

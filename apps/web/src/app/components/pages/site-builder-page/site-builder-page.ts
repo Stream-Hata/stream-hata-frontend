@@ -10,7 +10,7 @@ import { StreamScheduleService } from '@api/stream-schedule.service';
 import { StreamerSiteService } from '@api/streamer-site.service';
 import { TuiButton, TuiIcon, TuiInput, TuiTextfield } from '@taiga-ui/core';
 import { provideTuiEditor, TuiEditor, TuiEditorTool } from '@taiga-ui/editor';
-import { TuiInputColor, TuiInputFiles, TuiInputFilesDirective, TuiSwitch, TuiTextarea } from '@taiga-ui/kit';
+import { TuiBadge, TuiInputColor, TuiInputFiles, TuiInputFilesDirective, TuiSwitch, TuiTextarea } from '@taiga-ui/kit';
 import { catchError, finalize, forkJoin, of, timeout } from 'rxjs';
 
 const THEME_PRESETS = [
@@ -102,6 +102,7 @@ const TOOL_HINTS: Record<string, TranslationKey> = {
 @Component({
 	imports: [
 		ReactiveFormsModule,
+		TuiBadge,
 		TuiButton,
 		TuiEditor,
 		TuiIcon,

@@ -210,13 +210,13 @@ export default class SettingsPage {
 	readonly appLock = inject(AppLockService);
 	readonly quietHours = inject(QuietHoursService);
 	readonly notificationCenter = inject(NotificationCenterService);
-	readonly notificationKinds: { id: NotificationKind; label: string }[] = [
-		{ id: 'message', label: 'Сообщения' },
-		{ id: 'monitor', label: 'Мониторинг' },
-		{ id: 'clip', label: 'Клипы' },
-		{ id: 'suggestion', label: 'Заявки на игры' },
-		{ id: 'system', label: 'Системные' },
-	];
+	readonly notificationKinds = computed<{ id: NotificationKind; label: string }[]>(() => [
+		{ id: 'message', label: this.i18n.t('settings.kindMessages') },
+		{ id: 'monitor', label: this.i18n.t('settings.kindMonitoring') },
+		{ id: 'clip', label: this.i18n.t('settings.kindClips') },
+		{ id: 'suggestion', label: this.i18n.t('settings.kindGameRequests') },
+		{ id: 'system', label: this.i18n.t('settings.kindSystem') },
+	]);
 
 	private readonly accountsService = inject(AccountsService);
 	private readonly messagingIdentity = inject(MessagingIdentityService);
@@ -228,12 +228,12 @@ export default class SettingsPage {
 	readonly accountStatus = signal('');
 	readonly lockPin = signal('');
 	readonly lockStatus = signal('');
-	readonly autoClipTypes = [
-		{ id: 'raid', label: 'Рейды' },
-		{ id: 'subscribe', label: 'Подписки' },
-		{ id: 'donation', label: 'Донаты' },
-		{ id: 'cheer', label: 'Bits / Cheer' },
-	];
+	readonly autoClipTypes = computed(() => [
+		{ id: 'raid', label: this.i18n.t('settings.clipRaids') },
+		{ id: 'subscribe', label: this.i18n.t('settings.clipSubscriptions') },
+		{ id: 'donation', label: this.i18n.t('settings.clipDonations') },
+		{ id: 'cheer', label: this.i18n.t('settings.clipBits') },
+	]);
 
 	readonly role = inject(RoleService);
 	private readonly systemAlertsRuntime = inject(SystemAlertsService);

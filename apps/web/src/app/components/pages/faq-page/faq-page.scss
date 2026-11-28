@@ -347,3 +347,9 @@
 	flex: 1 1 320px;
 	margin-top: 0;
 }
+
+.faq-stability-note {
+	margin: var(--space-sm) 0 0;
+	color: var(--tui-text-secondary);
+	font-size: var(--font-size-sm);
+}

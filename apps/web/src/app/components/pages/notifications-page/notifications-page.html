@@ -44,7 +44,7 @@
   <section class="jk-card notice-list system-notice-list">
     <div class="system-notice-head">
       <h2 class="jk-h4">{{ 'notificationsPage.4' | translate }}</h2>
-      <span class="jk-caption">{{ systemNotices().length }} записей</span>
+      <span class="jk-caption">{{ systemNotices().length }} {{ 'notifications.entries' | translate }}</span>
     </div>
     @for (notice of systemNotices(); track notice.id) {
       <div class="notice" [class.notice-unread]="!notice.read">

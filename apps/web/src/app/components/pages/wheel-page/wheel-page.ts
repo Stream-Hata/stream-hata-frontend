@@ -114,7 +114,7 @@ function polar(cx: number, cy: number, radius: number, angle: number): { x: numb
 export default class WheelPage {
 	private readonly games = inject(GamesService);
 	private readonly lots = inject(LotsService);
-	private readonly i18n = inject(I18nService);
+	readonly i18n = inject(I18nService);
 	private readonly media = inject(MediaService);
 	private readonly destroyRef = inject(DestroyRef);
 	private base: GamesSettings | null = null;
@@ -229,7 +229,7 @@ export default class WheelPage {
 	readonly lotMetaError = signal('');
 	readonly lotMetaLoading = signal(false);
 	readonly lotTypes = ['auto', 'game', 'movie', 'music'];
-	readonly lotTypeLabels = ['Авто', 'Игра', 'Фильм', 'Музыка'];
+	readonly lotTypeLabels = computed(() => ['wheelPage.typeAuto', 'wheelPage.typeGame', 'wheelPage.typeMovie', 'wheelPage.typeMusic'].map((key) => this.i18n.t(key as never)));
 	readonly lotTypeIndex = computed(() => Math.max(0, this.lotTypes.indexOf(this.lotType())));
 	readonly now = signal(Date.now());
 	readonly displaySegments = computed(() =>
@@ -269,13 +269,13 @@ export default class WheelPage {
 	readonly statusLabel = computed(() => {
 		switch (this.roundState()) {
 			case 'collecting':
-				return 'Сбор ставок';
+				return this.i18n.t('wheelPage.statusCollecting');
 			case 'spinning':
-				return 'Крутится';
+				return this.i18n.t('wheelPage.statusSpinning');
 			case 'finished':
-				return 'Завершено';
+				return this.i18n.t('wheelPage.statusFinished');
 			default:
-				return 'Ожидание';
+				return this.i18n.t('wheelPage.statusIdle');
 		}
 	});
 
@@ -300,7 +300,7 @@ export default class WheelPage {
 
 		return this.labelMode() === 'viewer'
 			? winner.displayName
-			: winner.lot || this.round()?.title || 'Лот';
+			: winner.lot || this.round()?.title || this.i18n.t('wheelPage.lotFallback');
 	});
 
 	readonly orderView = computed(() => {
@@ -311,7 +311,7 @@ export default class WheelPage {
 			label:
 				this.labelMode() === 'viewer'
 					? participant.displayName
-					: participant.lot || round?.title || 'Лот',
+					: participant.lot || round?.title || this.i18n.t('wheelPage.lotFallback'),
 		}));
 	});
 
@@ -361,7 +361,7 @@ export default class WheelPage {
 			label:
 				this.labelMode() === 'viewer'
 					? winner.displayName
-					: winner.lot || this.round()?.title || 'Лот',
+					: winner.lot || this.round()?.title || this.i18n.t('wheelPage.lotFallback'),
 		};
 	});
 
@@ -369,7 +369,7 @@ export default class WheelPage {
 	readonly winnerLuck = computed(() => this.round()?.winner?.luckMultiplier ?? 1);
 	readonly hasLuck = computed(() => this.participants().some((participant) => participant.luck));
 	readonly sectors = computed(() =>
-		this.buildSectors(this.participants(), this.round()?.title ?? 'Колесо'),
+		this.buildSectors(this.participants(), this.round()?.title ?? this.i18n.t('wheelPage.wheelTitle')),
 	);
 
 	private buildSectors(
@@ -537,7 +537,7 @@ export default class WheelPage {
 		const round = this.round();
 		const lang = this.i18n.language();
 		const names = new Set(
-			(round?.participants ?? []).map((participant) => participant.lot || round?.title || 'Колесо'),
+			(round?.participants ?? []).map((participant) => participant.lot || round?.title || this.i18n.t('wheelPage.wheelTitle')),
 		);
 		const cache = this.lotMetaMap();
 
@@ -589,7 +589,7 @@ export default class WheelPage {
 
 	readonly lotRows = computed(() =>
 		this.participants().map((participant) => {
-			const name = participant.lot || this.round()?.title || 'Колесо';
+			const name = participant.lot || this.round()?.title || this.i18n.t('wheelPage.wheelTitle');
 			const meta = this.lotMetaMap()[`${this.i18n.language()}|${name}`] ?? null;
 			const labels = this.lotLabels();
 			const dlc = meta?.dlc ?? [];
@@ -1089,7 +1089,7 @@ export default class WheelPage {
 			...list,
 			{
 				id: crypto.randomUUID(),
-				label: 'Новый сектор',
+				label: this.i18n.t('wheelPage.newSector'),
 				multiplier: 1,
 				weight: 10,
 				color: '#FF2EA6',
@@ -1172,7 +1172,7 @@ export default class WheelPage {
 	start(): void {
 		this.clearWheelSnapshot();
 		this.games
-			.startWheel(this.title().trim() || 'Колесо', this.bet(), this.roundSeconds(), this.mode())
+			.startWheel(this.title().trim() || this.i18n.t('wheelPage.wheelTitle'), this.bet(), this.roundSeconds(), this.mode())
 			.pipe(takeUntilDestroyed(this.destroyRef))
 			.subscribe();
 	}
@@ -1266,10 +1266,10 @@ export default class WheelPage {
 
 		timer(400)
 			.pipe(
-				switchMap(() => this.games.startWheel('Тестовое колесо', 100, 60, this.mode(), true)),
-				switchMap(() => this.games.addWheelLot('Тест 1', 100, false)),
-				switchMap(() => this.games.addWheelLot('Тест 2', 250, false)),
-				switchMap(() => this.games.addWheelLot('Тест 3', 500, true)),
+				switchMap(() => this.games.startWheel(this.i18n.t('wheelPage.testWheel'), 100, 60, this.mode(), true)),
+				switchMap(() => this.games.addWheelLot(this.i18n.t('wheelPage.testLot', { num: 1 }), 100, false)),
+				switchMap(() => this.games.addWheelLot(this.i18n.t('wheelPage.testLot', { num: 2 }), 250, false)),
+				switchMap(() => this.games.addWheelLot(this.i18n.t('wheelPage.testLot', { num: 3 }), 500, true)),
 				switchMap(() => timer(900)),
 				takeUntilDestroyed(this.destroyRef),
 			)
@@ -1298,14 +1298,14 @@ export default class WheelPage {
 
 		const lower = name.toLowerCase();
 		const type = /фильм|movie|кино/.test(lower)
-			? 'Фильм'
+			? this.i18n.t('wheelPage.typeMovie')
 			: /игр|game/.test(lower)
-				? 'Игра'
+				? this.i18n.t('wheelPage.typeGame')
 				: /музык|music|трек|song|audio/.test(lower)
-					? 'Музыка'
-					: 'Лот';
+					? this.i18n.t('wheelPage.typeMusic')
+					: this.i18n.t('wheelPage.lotFallback');
 
-		return `${type} · ${name} · удача: ${this.lotLuck() ? 'да' : 'нет'}`;
+		return this.i18n.t('wheelPage.lotPreview', { type, name, luck: this.i18n.t(this.lotLuck() ? 'common.yes' : 'common.no') });
 	});
 
 	openFirstBoost(): void {
@@ -1347,13 +1347,11 @@ export default class WheelPage {
 
 		const hours = Math.floor(minutes / 60);
 		const rest = minutes % 60;
-		const language = this.i18n.language();
-
 		if (!hours) {
-			return language === 'en' ? `${rest} min` : `${rest} мин`;
+			return this.i18n.t('wheelPage.minutesShort', { value: rest });
 		}
 
-		return language === 'en' ? `${hours} h ${rest} min` : `${hours} ч ${rest} мин`;
+		return this.i18n.t('wheelPage.hoursMinutesShort', { hours, minutes: rest });
 	}
 
 	private formatDuration(seconds: number): string {
@@ -1462,7 +1460,7 @@ export default class WheelPage {
 		if (this.isTestLot(name)) {
 			this.lotMeta.set(null);
 			this.lotMetaLoading.set(false);
-			this.lotMetaError.set('Тестовый лот — поиск информации отключён');
+			this.lotMetaError.set(this.i18n.t('wheelPage.testLotNoLookup'));
 
 			return;
 		}
@@ -1474,7 +1472,7 @@ export default class WheelPage {
 			this.lotMetaLoading.set(false);
 
 			if (!meta) {
-				this.lotMetaError.set('Не удалось получить метаданные');
+				this.lotMetaError.set(this.i18n.t('wheelPage.metadataError'));
 			}
 		});
 	}
@@ -1493,7 +1491,7 @@ export default class WheelPage {
 	}
 
 	addLot(): void {
-		const name = this.lotName().trim() || 'Лот';
+		const name = this.lotName().trim() || this.i18n.t('wheelPage.lotFallback');
 
 		if (this.isTestLot(name)) {
 			this.addLotWithName(name);
@@ -1556,7 +1554,7 @@ export default class WheelPage {
 		this.wheelAudio = audio;
 
 		void audio.play().catch(() => {
-			this.soundError.set('Браузер не смог воспроизвести этот файл. Нужна прямая ссылка на аудио.');
+			this.soundError.set(this.i18n.t('wheelPage.audioPlaybackError'));
 		});
 	}
 

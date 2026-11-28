@@ -2,11 +2,12 @@
   <header class="jk-page-header">
     <div class="jk-page-header-text">
       <h1 class="jk-h1">{{ i18n.t('siteBuilder.title') }}</h1>
+      <span appearance="warning" tuiBadge>{{ i18n.t('status.unstable') }}</span>
       <p class="jk-caption">{{ i18n.t('siteBuilder.subtitle') }}</p>
     </div>
     <div class="site-header-actions">
       @if (site() && previewUrl()) {
-        <a [href]="previewUrl()" target="_blank" rel="noopener" appearance="secondary" tuiButton>
+        <a [href]="previewUrl()" appearance="secondary" tuiButton>
           <tui-icon icon="@tui.external-link" /> {{ i18n.t('siteBuilder.preview') }}
         </a>
       }

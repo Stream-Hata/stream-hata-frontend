@@ -8,7 +8,7 @@
     <div class="jk-page-actions">
       <button appearance="primary" tuiButton type="button" (click)="formOpen.set(!formOpen())">
         <tui-icon icon="@tui.plus" />
-        {{ formOpen() ? 'Скрыть форму' : 'Создать событие' }}
+        {{ formOpen() ? ('eventsPage.hideForm' | translate) : ('eventsPage.create' | translate) }}
       </button>
     </div>
   </header>
@@ -27,12 +27,12 @@
           [disabled]="!schedule.account()"
           (change)="schedule.setEnabled($any($event.target).checked)"
           />
-          <span>Напоминать</span>
+          <span>{{ 'eventsPage.remind' | translate }}</span>
         </label>
       </div>
 
       <div class="schedule-days" aria-label="{{ 'attrs.37' | translate }}">
-        @for (day of schedule.weekdays; track day.value) {
+        @for (day of schedule.weekdays(); track day.value) {
         <button
           type="button"
           class="jk-chip schedule-day"
@@ -49,7 +49,7 @@
           <tui-textfield class="schedule-time-field">
             <input
               type="time"
-              [attr.aria-label]="'Время начала'"
+              [attr.aria-label]="'eventsPage.timeStart' | translate"
               [value]="schedule.schedule().startTime"
               [disabled]="!schedule.account()"
               (change)="schedule.setStartTime($any($event.target).value)"
@@ -70,8 +70,8 @@
                 />
                 <tui-data-list-wrapper
                   *tuiDropdown
-                  [items]="scheduleReminderOptions"
-                  (itemClick)="schedule.setReminderMinutes(scheduleReminderValues[scheduleReminderOptions.indexOf($event)])"
+                  [items]="scheduleReminderOptions()"
+                  (itemClick)="schedule.setReminderMinutes(scheduleReminderValues[scheduleReminderOptions().indexOf($event)])"
                   />
                 </tui-textfield>
               </label>
@@ -95,14 +95,14 @@
                   <input
                     aria-label="{{ 'attrs.117' | translate }}"
                     [readonly]="true"
-                    [value]="typeLabels[typeValues.indexOf(eventForm.controls.type.value)]"
+                    [value]="typeLabels()[typeValues.indexOf(eventForm.controls.type.value)]"
                     tuiInput
                     tuiSelectLike
                     />
           <tui-data-list-wrapper
             *tuiDropdown
-            [items]="typeLabels"
-            (itemClick)="eventForm.controls.type.setValue(typeValues[typeLabels.indexOf($event)])"
+            [items]="typeLabels()"
+            (itemClick)="eventForm.controls.type.setValue(typeValues[typeLabels().indexOf($event)])"
                     ></tui-data-list-wrapper>
                   </tui-textfield>
 
@@ -145,7 +145,7 @@
                       /></tui-textfield>
 
                       <div class="toolbar-chips">
-                      @for (item of filters; track item.value) {
+                      @for (item of filters(); track item.value) {
                       <button
                           class="jk-chip toolbar-chip"
                           type="button"

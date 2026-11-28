@@ -33,12 +33,12 @@ const DATE_FORMAT: Intl.DateTimeFormatOptions = {
 	minute: '2-digit',
 };
 
-const TYPE_LABELS: Record<string, string> = {
-	custom: 'Событие',
-	jury: 'Жюри',
-	achievement: 'Достижение',
-	timer: 'Таймер',
-	donation: 'Донат',
+const TYPE_KEYS: Record<string, string> = {
+	custom: 'eventsPage.event',
+	jury: 'eventsPage.jury',
+	achievement: 'eventsPage.achievement',
+	timer: 'eventsPage.timer',
+	donation: 'eventsPage.donation',
 };
 
 const TYPE_ICONS: Record<string, string> = {
@@ -49,10 +49,10 @@ const TYPE_ICONS: Record<string, string> = {
 	donation: '@tui.heart',
 };
 
-const STATUS_LABELS: Record<string, string> = {
-	planned: 'Запланировано',
-	active: 'Активно',
-	done: 'Завершено',
+const STATUS_KEYS: Record<string, string> = {
+	planned: 'eventsPage.planned',
+	active: 'eventsPage.active',
+	done: 'eventsPage.done',
 };
 
 const STATUS_BADGES: Record<string, string> = {
@@ -83,7 +83,7 @@ const STATUS_BADGES: Record<string, string> = {
 	],
 	providers: [
 		tuiItemsHandlersProvider({
-			stringify: signal((value: string) => TYPE_LABELS[value] ?? STATUS_LABELS[value] ?? value),
+			stringify: signal((value: string) => value),
 		}),
 	],
 	selector: 'app-events-page',
@@ -109,22 +109,22 @@ export default class EventsPage {
 	});
 
 	readonly typeValues = ['custom', 'jury', 'achievement', 'timer', 'donation'];
-	readonly typeLabels = ['Событие', 'Жюри', 'Достижение', 'Таймер', 'Донат'];
+	readonly typeLabels = computed(() => this.typeValues.map((value) => this.i18n.t(TYPE_KEYS[value] as never)));
 	readonly scheduleReminderValues = [10, 30, 60];
-	readonly scheduleReminderOptions = ['10 минут', '30 минут', '1 час'];
+	readonly scheduleReminderOptions = computed(() => [this.i18n.t('eventsPage.minutes10'), this.i18n.t('eventsPage.minutes30'), this.i18n.t('eventsPage.oneHour')]);
 	readonly scheduleReminderLabel = computed(() =>
-		this.scheduleReminderOptions[this.scheduleReminderValues.indexOf(this.schedule.schedule().reminderMinutes)] ?? '1 час',
+		this.scheduleReminderOptions()[this.scheduleReminderValues.indexOf(this.schedule.schedule().reminderMinutes)] ?? this.i18n.t('eventsPage.oneHour'),
 	);
 
 	readonly filter = signal('all');
 	readonly search = signal('');
-	readonly filters = [
-		{ value: 'all', label: 'Все' },
-		{ value: 'jury', label: 'Жюри' },
-		{ value: 'achievement', label: 'Достижения' },
-		{ value: 'timer', label: 'Таймеры' },
-		{ value: 'donation', label: 'Донаты' },
-	];
+	readonly filters = computed(() => [
+		{ value: 'all', label: this.i18n.t('eventsPage.all') },
+		{ value: 'jury', label: this.i18n.t('eventsPage.jury') },
+		{ value: 'achievement', label: this.i18n.t('eventsPage.achievements') },
+		{ value: 'timer', label: this.i18n.t('eventsPage.timers') },
+		{ value: 'donation', label: this.i18n.t('eventsPage.donations') },
+	]);
 
 	readonly events = toSignal(
 		timer(0, 5000).pipe(
@@ -159,7 +159,7 @@ export default class EventsPage {
 	});
 
 	typeLabel(type: string): string {
-		return TYPE_LABELS[type] ?? type;
+		return this.i18n.t((TYPE_KEYS[type] ?? 'eventsPage.event') as never);
 	}
 
 	typeIcon(type: string): string {
@@ -167,7 +167,7 @@ export default class EventsPage {
 	}
 
 	statusLabel(status: string): string {
-		return STATUS_LABELS[status] ?? status;
+		return STATUS_KEYS[status] ? this.i18n.t(STATUS_KEYS[status] as never) : status;
 	}
 
 	statusBadge(status: string): string {
@@ -195,7 +195,7 @@ export default class EventsPage {
 
 		const date = new Date(value);
 
-		return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('ru-RU', DATE_FORMAT);
+		return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString(this.i18n.language() === 'en' ? 'en-US' : 'ru-RU', DATE_FORMAT);
 	}
 
 	create(): void {
