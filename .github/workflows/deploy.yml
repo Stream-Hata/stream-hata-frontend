@@ -83,16 +83,32 @@ jobs:
           chmod 600 ~/.ssh/deploy
 
       - name: Deploy primary
+        env:
+          SUDO_PASSWORD: ${{ secrets.STREAMHATA_SUDO_PASSWORD }}
         run: |
           set -euo pipefail
           port="${SSH_PORT:-22}"
+          if [ -z "${SUDO_PASSWORD:-}" ]; then
+            echo "::error::Add STREAMHATA_SUDO_PASSWORD to GitHub Actions secrets."
+            exit 1
+          fi
           stage=streamhata-web-$GITHUB_SHA
           deploy() {
             host="$1"
+            ssh -p "$port" -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$SSH_USER@$host" "mkdir -p '/tmp/$stage'"
             rsync -az --delete -e "ssh -p $port -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" \
-              dist/nameless-streamhata/browser/ "$SSH_USER@$host:$stage/"
-            ssh -p "$port" -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$SSH_USER@$host" \
-              "cd && sudo -n rsync -az --delete '$stage/' /var/www/streamhata/browser/ && sudo -n nginx -t && sudo -n systemctl reload nginx && rm -rf '$stage'"
+              dist/nameless-streamhata/browser/ "$SSH_USER@$host:/tmp/$stage/"
+            cat > "$RUNNER_TEMP/deploy-root.sh" <<EOF
+          set -euo pipefail
+          rsync -az --delete "/tmp/$stage/" /var/www/streamhata/browser/
+          nginx -t
+          systemctl reload nginx
+          rm -rf "/tmp/$stage"
+          EOF
+            {
+              printf '%s\n' "$SUDO_PASSWORD"
+              cat "$RUNNER_TEMP/deploy-root.sh"
+            } | ssh -p "$port" -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$SSH_USER@$host" "sudo -S -p '' bash -s"
           }
 
           if ! deploy "$PRIMARY_HOST"; then
@@ -129,12 +145,28 @@ jobs:
 
       - name: Deploy secondary
         if: ${{ env.SECONDARY_HOST != '' }}
+        env:
+          SUDO_PASSWORD: ${{ secrets.STREAMHATA_SUDO_PASSWORD }}
         run: |
           set -euo pipefail
           port="${SSH_PORT:-22}"
           proxy="ssh -p $port -i ~/.ssh/deploy -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -W %h:%p $SSH_USER@$PRIMARY_HOST"
+          if [ -z "${SUDO_PASSWORD:-}" ]; then
+            echo "::error::Add STREAMHATA_SUDO_PASSWORD to GitHub Actions secrets."
+            exit 1
+          fi
           stage=streamhata-web-$GITHUB_SHA
+          ssh -p "$port" -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ProxyCommand="$proxy" "$SSH_USER@$SECONDARY_HOST" "mkdir -p '/tmp/$stage'"
           rsync -az --delete -e "ssh -p $port -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ProxyCommand=\"$proxy\"" \
-            dist/nameless-streamhata/browser/ "$SSH_USER@$SECONDARY_HOST:$stage/"
-          ssh -p "$port" -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ProxyCommand="$proxy" "$SSH_USER@$SECONDARY_HOST" \
-            "cd && sudo -n rsync -az --delete '$stage/' /var/www/streamhata/browser/ && sudo -n nginx -t && sudo -n systemctl reload nginx && rm -rf '$stage'"
+            dist/nameless-streamhata/browser/ "$SSH_USER@$SECONDARY_HOST:/tmp/$stage/"
+          cat > "$RUNNER_TEMP/deploy-root.sh" <<EOF
+          set -euo pipefail
+          rsync -az --delete "/tmp/$stage/" /var/www/streamhata/browser/
+          nginx -t
+          systemctl reload nginx
+          rm -rf "/tmp/$stage"
+          EOF
+          {
+            printf '%s\n' "$SUDO_PASSWORD"
+            cat "$RUNNER_TEMP/deploy-root.sh"
+          } | ssh -p "$port" -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ProxyCommand="$proxy" "$SSH_USER@$SECONDARY_HOST" "sudo -S -p '' bash -s"

@@ -56,14 +56,30 @@ jobs:
           chmod 600 ~/.ssh/deploy
 
       - name: Deploy admin
+        env:
+          SUDO_PASSWORD: ${{ secrets.STREAMHATA_SUDO_PASSWORD }}
         run: |
           set -euo pipefail
           port="${SSH_PORT:-22}"
+          if [ -z "${SUDO_PASSWORD:-}" ]; then
+            echo "::error::Add STREAMHATA_SUDO_PASSWORD to GitHub Actions secrets."
+            exit 1
+          fi
           stage=streamhata-admin-$GITHUB_SHA
+          ssh -p "$port" -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$SSH_USER@$ADMIN_HOST" "mkdir -p '/tmp/$stage'"
           rsync -az --delete -e "ssh -p $port -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" \
-            dist/streamhata-admin/browser/ "$SSH_USER@$ADMIN_HOST:$stage/"
-          ssh -p "$port" -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$SSH_USER@$ADMIN_HOST" \
-            "cd && sudo -n rsync -az --delete '$stage/' /var/www/streamhata-admin/ && sudo -n nginx -t && sudo -n systemctl reload nginx && rm -rf '$stage'"
+            dist/streamhata-admin/browser/ "$SSH_USER@$ADMIN_HOST:/tmp/$stage/"
+          cat > "$RUNNER_TEMP/deploy-root.sh" <<EOF
+          set -euo pipefail
+          rsync -az --delete "/tmp/$stage/" /var/www/streamhata-admin/
+          nginx -t
+          systemctl reload nginx
+          rm -rf "/tmp/$stage"
+          EOF
+          {
+            printf '%s\n' "$SUDO_PASSWORD"
+            cat "$RUNNER_TEMP/deploy-root.sh"
+          } | ssh -p "$port" -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$SSH_USER@$ADMIN_HOST" "sudo -S -p '' bash -s"
 
           expected_build="$(jq -r .build dist/streamhata-admin/browser/version.json)"
           public_url="https://admin.streamhata.rdpctd.dev/version.json"
