@@ -1,11 +1,15 @@
 {
-  "version": "1.2.2-alpha",
-  "notes": "Исправлены вложения, аудио, зависание отправки и утечки подписок.",
-  "pub_date": "2026-11-14T14:35:27.176386Z",
+  "version": "1.2.5",
+  "notes": "StreamHata 1.2.5",
+  "pub_date": "2026-11-28T22:54:34.344607Z",
   "platforms": {
     "linux-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVROXlEMXFPWnlndXczWHhtUWd4Ky9EaFhGb01hcUpPWHdqRWt6RkpscmxUR0ZGNnlReitrUHhISzNpNU1XUEptY0ZuOEN1TzlsWERvN2w0S0o5VjlVdDNoT3FFZVhxMVFJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk0NjY2MDk2CWZpbGU6TmFtZWxlc3MgU3RyZWFtSGF0YV8xLjIuMi1hbHBoYV9hbWQ2NC5BcHBJbWFnZQl2ZXJzaW9uOjEuMi4yLWFscGhhCnVuMHp6TFVaeTMwcXhNTFZJaWwrS2Z5TzlnSGNPZXdid1BIdUJobTNmdmk0RkgxTE9ZRkZqZmVvL1J2RFIxUzd0UEpYNVordWdIcE91TnNJZGpNZUJBPT0K",
-      "url": "https://streamhata.rdpctd.dev/downloads/streamhata-desktop-1.2.2-alpha.AppImage"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVROXlEMXFPWnlndXljTlNTSG5tbDI2QmdQdWpqQmhNTmVlY0l3Uyt5aTY5SXArUmlOa3lyQ2s2aWV2YkhlZmpzY09mbFZhaXpJUmtFYU4wTHhudEtISVMrMmNiZXNLckFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTA2MTMxCWZpbGU6TmFtZWxlc3MgU3RyZWFtSGF0YV8xLjIuNV9hbWQ2NC5BcHBJbWFnZQl2ZXJzaW9uOjEuMi41CmRiZFByRVpNYnNVSWMwRk1kcUtoVkV4QU1BZVgwNXR4YlFSeThVYlFhY2VtS1FSYWN2UUF6cVZmaFFTVGZVaGU3YlpjYXY4U0VqWkJMMW01UmcrSUFBPT0K",
+      "url": "https://github.com/Stream-Hata/streamhata-desktop/releases/download/v1.2.5/Nameless.StreamHata_1.2.5_amd64.AppImage"
+    },
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVROXlEMXFPWnlndS9WYnBsTysxYVEvT3lWRWZrLzQ5djMzRW1ERzcyZmhYT3FHMDNSQmU3RUxJQi90bGR4d3Z5eWo2UmVoTFBmM1JEelRLQmtPeGVCNmpOdFpBTktNaHdVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTA2NDI1CWZpbGU6TmFtZWxlc3MgU3RyZWFtSGF0YV8xLjIuNV94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4yLjUKZ1FrTTROcGZOdTdNMHNwYmU5WDBPb0UzNlNFWWJTVW1Va29EVnFWSC9vM3RTQmUrb3hZMFlHQ3Z3ZVJDUHpsTDhqVVlmcDlWNkFXdzJEM1RhdXU4RHc9PQo=",
+      "url": "https://github.com/Stream-Hata/streamhata-desktop/releases/download/v1.2.5/Nameless.StreamHata_1.2.5_x64-setup.exe"
     }
   }
 }
