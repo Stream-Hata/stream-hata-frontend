@@ -6,6 +6,10 @@
 	display: flex;
 	gap: var(--space-md);
 	flex-direction: column;
+	width: 100%;
+	min-width: 0;
+	max-width: 1440px;
+	margin: 0 auto;
 }
 
 .game-hero {
@@ -26,6 +30,7 @@
 		radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--accent-primary) 24%, transparent), transparent 55%),
 		radial-gradient(circle at 75% 80%, rgb(34, 224, 255, 0.18), transparent 55%),
 		var(--surface-elevated-2);
+	cursor: zoom-in;
 	aspect-ratio: 3 / 4;
 }
 
@@ -237,17 +242,6 @@
 	font: var(--font-body-sm);
 }
 
-.shots-grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-	gap: var(--space-sm);
-}
-
-.shots-grid img {
-	width: 100%;
-	border-radius: var(--radius-md);
-}
-
 .games-state {
 	display: flex;
 	gap: var(--space-sm);
@@ -321,6 +315,11 @@
 	gap: var(--space-xs);
 	flex-direction: column;
 	align-items: center;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	cursor: zoom-in;
 }
 
 .shots-fallback img {
@@ -517,6 +516,19 @@
 	100% { opacity: 1; transform: translateY(0); }
 }
 
+@media (width <= 600px) {
+	.game-toc {
+		scroll-padding-inline: 8px;
+		scroll-snap-type: x proximity;
+		scrollbar-width: thin;
+	}
+
+	.game-toc a {
+		flex: 0 0 auto;
+		scroll-snap-align: start;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.game-toc a,
 	.game-section,
@@ -535,13 +547,8 @@
 	justify-content: flex-end;
 }
 
-.discussion-tools select {
-	padding: 5px 8px;
-	border: 1px solid var(--border-normal);
-	border-radius: var(--radius-sm);
-	background: var(--surface-elevated-2);
-	color: var(--text-primary);
-	font: var(--font-caption);
+.discussion-tools tui-textfield {
+	min-width: 180px;
 }
 
 .discussion-reply {

@@ -3,20 +3,23 @@ import type {
 	AccessRole,
 	AccessRoles,
 } from '@api/access.service';
-import { computed, inject, Injectable } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AccessService } from '@api/access.service';
 import { TwitchService } from '@api/twitch.service';
-import { catchError, of, switchMap, timer } from 'rxjs';
+import { catchError, of, switchMap, tap, timer } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class RoleService {
 	private readonly access = inject(AccessService);
 	private readonly twitch = inject(TwitchService);
+	readonly rolesLoaded = signal(false);
+	readonly profileLoaded = signal(false);
 
 	readonly roles = toSignal(
 		timer(0, 30000).pipe(
 			switchMap(() => this.access.get().pipe(catchError(() => of(null)))),
+			tap(() => this.rolesLoaded.set(true)),
 		),
 		{ initialValue: null as AccessRoles | null },
 	);
@@ -31,6 +34,7 @@ export class RoleService {
 	readonly profile = toSignal(
 		timer(0, 30000).pipe(
 			switchMap(() => this.twitch.login().pipe(catchError(() => of(null)))),
+			tap(() => this.profileLoaded.set(true)),
 		),
 		{ initialValue: null },
 	);

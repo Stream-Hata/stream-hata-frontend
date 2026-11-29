@@ -1,6 +1,5 @@
 .feature-toggle {
-	display: grid;
-	grid-template-columns: 1.25rem minmax(0, 1fr);
+	display: flex;
 	gap: var(--space-sm);
 	align-items: center;
 	min-height: 2rem;
@@ -8,10 +7,48 @@
 	cursor: pointer;
 }
 
-.feature-toggle input {
-	justify-self: center;
+.feature-toggle input[tuiCheckbox] {
+	position: relative;
+	display: grid;
+	flex: 0 0 1.25rem;
+	width: 1.25rem;
+	height: 1.25rem;
 	margin: 0;
-	accent-color: var(--accent-primary);
+	border: 1px solid var(--border-strong);
+	border-radius: var(--radius-xs);
+	background: var(--surface-base);
+	cursor: pointer;
+	transition:
+		background-color var(--motion-micro) var(--ease-standard),
+		border-color var(--motion-micro) var(--ease-standard);
+	appearance: none;
+	place-items: center;
+}
+
+.feature-toggle input[tuiCheckbox]:before {
+	content: '✓';
+	position: absolute;
+	display: grid;
+	color: var(--text-on-accent);
+	font: 700 0.875rem/1 var(--tui-font-text);
+	transition: transform var(--motion-micro) var(--ease-standard);
+	transform: scale(0);
+	mask: none;
+	place-items: center;
+}
+
+.feature-toggle input[tuiCheckbox]:checked {
+	border-color: var(--accent-primary);
+	background: var(--accent-primary);
+}
+
+.feature-toggle input[tuiCheckbox]:checked:before {
+	transform: scale(1);
+}
+
+.feature-toggle input[tuiCheckbox]:focus-visible {
+	outline: 2px solid var(--focus-border);
+	outline-offset: 2px;
 }
 
 .feature-toggle span {

@@ -354,6 +354,10 @@
 	.scroll-to-top-leave {
 		animation-duration: 1ms;
 	}
+
+	.desktop-dock {
+		transition-duration: 1ms;
+	}
 }
 
 /* ── Responsive ─────────────────────────────────────────────── */
@@ -480,6 +484,12 @@
 	gap: var(--space-xs);
 	flex-direction: column;
 	align-items: flex-end;
+
+	transition: transform 240ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.desktop-dock-scroll-raised {
+	transform: translateY(-4rem);
 }
 
 .dock-actions {

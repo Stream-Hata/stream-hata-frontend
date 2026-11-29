@@ -62,11 +62,16 @@ export class AdminRoot {
 	readonly appNav = APP_NAV;
 	readonly appOrigin = 'https://streamhata.rdpctd.dev';
 	readonly menuOpen = signal(false);
-	readonly loading = computed(() => !this.roles.profile());
+	readonly loading = computed(() => {
+		const profile = this.roles.profile();
+
+		return !this.roles.profileLoaded() || (profile?.valid === true && !this.roles.rolesLoaded());
+	});
+
 	readonly denied = computed(
 		() =>
 			Boolean(this.roles.profile()?.valid) &&
-			this.roles.roles() !== null &&
+			this.roles.rolesLoaded() &&
 			!this.roles.isAdmin(),
 	);
 

@@ -168,7 +168,11 @@
                       </ng-template>
                     </header>
 
-                    <section class="games-filters jk-card" [formGroup]="form">
+                    <section
+                      class="games-filters jk-card"
+                      [class.games-filters-open]="mobileFiltersOpen()"
+                      [formGroup]="form"
+                    >
                       <tui-textfield class="games-search">
                         <tui-icon icon="@tui.search" />
                         <input
@@ -180,75 +184,87 @@
                           />
                         </tui-textfield>
 
-                        <tui-textfield tuiChevron>
-                          <input
-                            aria-label="{{ 'games.platform' | translate }}"
-                            [readonly]="true"
-                            [value]="platformLabel()"
-                            tuiInput
-                            tuiSelectLike
-                            />
+                        <button
+                          class="games-filters-toggle"
+                          type="button"
+                          appearance="flat"
+                          tuiButton
+                          aria-controls="games-filter-options"
+                          [attr.aria-expanded]="mobileFiltersOpen()"
+                          (click)="mobileFiltersOpen.update((open) => !open)"
+                        >{{ 'games.filters' | translate }}</button>
+
+                        <div id="games-filter-options" class="games-filter-options">
+                          <tui-textfield tuiChevron>
+                            <input
+                              aria-label="{{ 'games.platform' | translate }}"
+                              [readonly]="true"
+                              [value]="platformLabel()"
+                              tuiInput
+                              tuiSelectLike
+                              />
                         <tui-data-list-wrapper
                           *tuiDropdown
                           [items]="platformValues()"
                           (itemClick)="setPlatform($event)"
-                            ></tui-data-list-wrapper>
-                          </tui-textfield>
-
-                          <tui-textfield tuiChevron>
-                            <input
-                              aria-label="{{ 'games.tier' | translate }}"
-                              [readonly]="true"
-                              [value]="tierFilterLabel()"
-                              tuiInput
-                              tuiSelectLike
-                              />
-                          <tui-data-list-wrapper
-                            *tuiDropdown
-                            [items]="tierSelectValues()"
-                            (itemClick)="setTier($event)"
                               ></tui-data-list-wrapper>
                             </tui-textfield>
 
                             <tui-textfield tuiChevron>
                               <input
-                                aria-label="{{ 'games.age' | translate }}"
+                                aria-label="{{ 'games.tier' | translate }}"
                                 [readonly]="true"
-                                [value]="ageFilterLabel()"
+                                [value]="tierFilterLabel()"
                                 tuiInput
                                 tuiSelectLike
                                 />
-                            <tui-data-list-wrapper
-                              *tuiDropdown
-                              [items]="ageSelectValues()"
-                              (itemClick)="setAge($event)"
+                          <tui-data-list-wrapper
+                            *tuiDropdown
+                            [items]="tierSelectValues()"
+                            (itemClick)="setTier($event)"
                                 ></tui-data-list-wrapper>
                               </tui-textfield>
 
                               <tui-textfield tuiChevron>
                                 <input
-                                  aria-label="{{ 'games.emulator' | translate }}"
+                                  aria-label="{{ 'games.age' | translate }}"
                                   [readonly]="true"
-                                  [value]="emulatorFilterLabel()"
+                                  [value]="ageFilterLabel()"
                                   tuiInput
                                   tuiSelectLike
                                   />
+                            <tui-data-list-wrapper
+                              *tuiDropdown
+                              [items]="ageSelectValues()"
+                              (itemClick)="setAge($event)"
+                                  ></tui-data-list-wrapper>
+                                </tui-textfield>
+
+                                <tui-textfield tuiChevron>
+                                  <input
+                                    aria-label="{{ 'games.emulator' | translate }}"
+                                    [readonly]="true"
+                                    [value]="emulatorFilterLabel()"
+                                    tuiInput
+                                    tuiSelectLike
+                                    />
                               <tui-data-list-wrapper
                                 *tuiDropdown
                                 [items]="emulatorSelectValues()"
                                 (itemClick)="setEmulator($event)"
-                                  ></tui-data-list-wrapper>
-                                </tui-textfield>
+                                    ></tui-data-list-wrapper>
+                                  </tui-textfield>
 
-                                <label class="games-verified">
-                                  <input
-                                    aria-label="{{ 'games.verified' | translate }}"
-                                    type="checkbox"
-                                    formControlName="verified"
-                                    tuiSwitch
-                                    />
-                                    <span class="jk-caption">{{ 'games.verified' | translate }}</span>
-                                  </label>
+                                  <label class="games-verified">
+                                    <input
+                                      aria-label="{{ 'games.verified' | translate }}"
+                                      type="checkbox"
+                                      formControlName="verified"
+                                      tuiSwitch
+                                      />
+                                      <span class="jk-caption">{{ 'games.verified' | translate }}</span>
+                                    </label>
+                                  </div>
                                 </section>
                               </div>
 
@@ -317,7 +333,7 @@
                                     tuiDropdownDirection="top"
                                     tuiDropdownLimitWidth="auto"
                                     [tuiDropdown]="pagesDropdown"
-                                    tuiDropdownHover
+                                    [tuiDropdownSheet]="{ label: i18n.t('search.pages') }"
                                   >
                                     <span class="games-page-label">{{ 'gamesPage.pageOf' | translate }} {{ page() }} / {{ totalPages() }}</span>
                                   </button>

@@ -12,10 +12,10 @@ import { DOWNLOAD_URL } from '@shared/config';
 import { openDesktopAppOrDownload } from '@shared/helpers/open-desktop-app';
 import { imageUrl } from '@shared/helpers/proxy-image';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
+import { TuiDropdownSheet } from '@taiga-ui/addon-mobile';
 import {
 	TuiButton,
 	TuiDropdown,
-	TuiDropdownHover,
 	TuiIcon,
 	TuiInput,
 	tuiItemsHandlersProvider,
@@ -57,7 +57,7 @@ const TIER_LABELS: Record<GameTier, string> = {
 		TuiChevron,
 		TuiDataListWrapper,
 		TuiDropdown,
-		TuiDropdownHover,
+		TuiDropdownSheet,
 		TuiIcon,
 		TuiInput,
 		TuiInputNumber,
@@ -208,6 +208,7 @@ export default class GamesPage {
 
 	readonly importOnlyMissingControl = new FormControl(true, { nonNullable: true });
 	readonly response = signal<GameListResponse>(EMPTY_RESPONSE);
+	readonly mobileFiltersOpen = signal(false);
 	private readonly platformCatalog = inject(PlatformCatalogService);
 	readonly form = new FormGroup({
 		q: new FormControl('', { nonNullable: true }),

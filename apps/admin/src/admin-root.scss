@@ -6,6 +6,17 @@
 	font-family: var(--tui-font-text);
 }
 
+.admin-auth-screen {
+	display: grid;
+	min-height: 100dvh;
+	padding: var(--space-lg);
+	place-items: center;
+}
+
+.admin-auth-screen .jk-card {
+	width: min(100%, 480px);
+}
+
 .admin-shell {
 	display: grid;
 	grid-template-columns: var(--layout-sidebar) minmax(0, 1fr);

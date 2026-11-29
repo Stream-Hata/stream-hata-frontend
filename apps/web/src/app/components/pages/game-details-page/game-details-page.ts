@@ -1,8 +1,9 @@
+import type { ElementRef } from '@angular/core';
 import type { GameDiscussionMessage } from '@api/games-catalog.service';
 import type { Game, GameTier } from '@shared/types/game';
 import type { TuiEditorToolType } from '@taiga-ui/editor';
 import { DatePipe } from '@angular/common';
-import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
@@ -10,11 +11,19 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { GamesCatalogService } from '@api/games-catalog.service';
 import { I18nService } from '@api/i18n.service';
 import { TwitchService } from '@api/twitch.service';
+import { ImageGalleryComponent } from '@shared/components/image-gallery/image-gallery';
 import { imageUrl } from '@shared/helpers/proxy-image';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
-import { TuiButton, TuiIcon } from '@taiga-ui/core';
+import {
+	TuiButton,
+	TuiDropdown,
+	TuiIcon,
+	TuiInput,
+	TuiSelectLike,
+	TuiTextfield,
+} from '@taiga-ui/core';
 import { provideTuiEditor, TuiEditor, TuiEditorTool } from '@taiga-ui/editor';
-import { TuiBadge } from '@taiga-ui/kit';
+import { TuiBadge, TuiChevron, TuiDataListWrapper } from '@taiga-ui/kit';
 import { catchError, of } from 'rxjs';
 
 const TIER_LABELS: Record<GameTier, string> = {
@@ -23,6 +32,11 @@ const TIER_LABELS: Record<GameTier, string> = {
 	diamond: 'Diamond',
 	platinum: 'Platinum',
 };
+
+interface DiscussionSelectOption {
+	value: string;
+	label: string;
+}
 
 function hasServiceSource(game: Game): boolean {
 	return game.sources.some((source) =>
@@ -33,7 +47,23 @@ function hasServiceSource(game: Game): boolean {
 }
 
 @Component({
-	imports: [DatePipe, ReactiveFormsModule, RouterLink, TuiBadge, TuiButton, TuiEditor, TuiIcon, TranslatePipe],
+	imports: [
+		DatePipe,
+		ImageGalleryComponent,
+		ReactiveFormsModule,
+		RouterLink,
+		TuiBadge,
+		TuiButton,
+		TuiChevron,
+		TuiDataListWrapper,
+		TuiDropdown,
+		TuiEditor,
+		TuiIcon,
+		TuiInput,
+		TuiSelectLike,
+		TuiTextfield,
+		TranslatePipe,
+	],
 	providers: [provideTuiEditor()],
 	selector: 'app-game-details-page',
 	styleUrl: './game-details-page.scss',
@@ -65,6 +95,28 @@ export default class GameDetailsPage {
 	});
 
 	readonly game = signal<Game | null>(null);
+	readonly gameGallery = viewChild(ImageGalleryComponent);
+	readonly gameToc = viewChild<ElementRef<HTMLElement>>('gameToc');
+	readonly screenshotStart = signal(0);
+	readonly screenshotCounter = computed(() => {
+		const count = this.game()?.screenshots?.length ?? 0;
+		if (!count) return '';
+		const start = Math.min(this.screenshotStart(), Math.max(0, count - 5));
+		const end = Math.min(start + 5, count);
+		return start + 1 === end ? `${end} / ${count}` : `${start + 1}–${end} / ${count}`;
+	});
+
+	readonly galleryImages = computed(() => {
+		const game = this.game();
+		if (!game) return [];
+
+		return [
+			...new Set(
+				[game.cover, ...(game.screenshots ?? [])].filter((image): image is string => Boolean(image)),
+			),
+		];
+	});
+
 	readonly loading = signal(true);
 	readonly discussion = signal<GameDiscussionMessage[]>([]);
 	readonly discussionLoading = signal(false);
@@ -76,6 +128,28 @@ export default class GameDetailsPage {
 	readonly editorMode = signal<'max' | 'standard' | 'minimal'>('max');
 	readonly discussionError = signal('');
 	readonly discussionSort = signal<'threads' | 'new' | 'old'>('threads');
+	readonly discussionSortOptions = computed<DiscussionSelectOption[]>(() => [
+		{ value: 'threads', label: this.i18n.t('discussion.sortThreads') },
+		{ value: 'new', label: this.i18n.t('discussion.sortNew') },
+		{ value: 'old', label: this.i18n.t('discussion.sortOld') },
+	]);
+
+	readonly editorModeOptions = computed<DiscussionSelectOption[]>(() => [
+		{ value: 'max', label: `${this.i18n.t('discussion.editor')}: ${this.i18n.t('discussion.editorMax')}` },
+		{ value: 'standard', label: `${this.i18n.t('discussion.editor')}: ${this.i18n.t('discussion.editorStandard')}` },
+		{ value: 'minimal', label: `${this.i18n.t('discussion.editor')}: ${this.i18n.t('discussion.editorMinimal')}` },
+	]);
+
+	readonly discussionSortLabels = computed(() => this.discussionSortOptions().map((option) => option.label));
+	readonly editorModeLabels = computed(() => this.editorModeOptions().map((option) => option.label));
+	readonly selectedDiscussionSort = computed(
+		() => this.discussionSortOptions().find((option) => option.value === this.discussionSort())?.label ?? '',
+	);
+
+	readonly selectedEditorMode = computed(
+		() => this.editorModeOptions().find((option) => option.value === this.editorMode())?.label ?? '',
+	);
+
 	readonly discussionViewed = signal(1);
 	readonly discussionProgress = computed(() => {
 		const total = this.discussion().length;
@@ -242,6 +316,19 @@ export default class GameDetailsPage {
 
 			setTimeout(() => this.setupScrollSpy(), 0);
 		});
+		effect(() => {
+			const activeSection = this.activeSection();
+			const toc = this.gameToc()?.nativeElement;
+			const activeLink = toc?.querySelector<HTMLAnchorElement>(`a[href="#${activeSection}"]`);
+			if (!activeLink) return;
+
+			const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+			activeLink.scrollIntoView({
+				behavior: reducedMotion ? 'auto' : 'smooth',
+				block: 'nearest',
+				inline: 'nearest',
+			});
+		});
 
 		const preload = this.route.snapshot.data['game'] as Game | null;
 
@@ -273,6 +360,7 @@ export default class GameDetailsPage {
 				return;
 			}
 			this.slug = slug;
+			this.screenshotStart.set(0);
 			this.loadDiscussion(slug);
 			const resolved = this.route.snapshot.data['game'] as Game | null;
 
@@ -295,6 +383,10 @@ export default class GameDetailsPage {
 
 		event.preventDefault();
 		location.href = `streamhata://open?url=${encodeURIComponent(url)}`;
+	}
+
+	openGallery(index = 0): void {
+		this.gameGallery()?.openAt(index);
 	}
 
 	loginForDiscussion(): void {
@@ -320,7 +412,7 @@ export default class GameDetailsPage {
 	}
 
 	private loadDiscussion(slug: string): void {
-		if (!slug || !this.authenticated()) {
+		if (!slug) {
 			this.discussion.set([]);
 			this.discussionLoading.set(false);
 			return;
@@ -428,11 +520,13 @@ export default class GameDetailsPage {
 		this.replyingTo.set(null);
 	}
 
-	setDiscussionSort(value: string): void {
+	setDiscussionSort(label: string): void {
+		const value = this.discussionSortOptions().find((option) => option.label === label)?.value;
 		this.discussionSort.set(value === 'new' || value === 'old' ? value : 'threads');
 	}
 
-	setEditorMode(value: string): void {
+	setEditorMode(label: string): void {
+		const value = this.editorModeOptions().find((option) => option.label === label)?.value;
 		const mode = value === 'standard' || value === 'minimal' ? value : 'max';
 		this.editorMode.set(mode);
 		try {

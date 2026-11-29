@@ -484,6 +484,7 @@ export const RU = {
 	'nav.whatsNew': 'Что нового',
 	'games.title': 'Игры',
 	'games.subtitle': 'Каталог игр по платформам, тирам и эмуляторам.',
+	'games.filters': 'Фильтры',
 	'games.import': 'Импорт из сервиса',
 	'games.importing': 'Импортируем…',
 	'games.source': 'Источник',
@@ -522,6 +523,11 @@ export const RU = {
 	'gameDetails.screenshotFallback': 'Скриншоты не найдены — показана обложка игры.',
 	'gameDetails.noScreenshots':
 			'Скриншоты пока не найдены. Они подтянутся из источников или модерации.',
+	'gameDetails.openGallery': 'Открыть галерею изображений',
+	'gameDetails.closeGallery': 'Закрыть галерею изображений',
+	'gameDetails.previousImage': 'Предыдущее изображение',
+	'gameDetails.nextImage': 'Следующее изображение',
+	'gameDetails.imagePosition': 'Изображение',
 	'gameDetails.emulators': 'Эмуляторы',
 	'gameDetails.emulatorRequired':
 			'Для запуска нужен эмулятор. Ссылки ведут на официальные сайты проектов.',

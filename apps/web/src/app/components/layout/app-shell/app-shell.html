@@ -231,7 +231,11 @@
     </div>
 
     @if (desktop) {
-      <div class="desktop-dock" [class.desktop-dock-open]="dockOpen()">
+      <div
+        class="desktop-dock"
+        [class.desktop-dock-open]="dockOpen()"
+        [class.desktop-dock-scroll-raised]="showScrollToTop()"
+      >
         <div
           class="dock-actions"
           [attr.inert]="dockOpen() ? null : ''"

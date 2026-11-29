@@ -21,7 +21,15 @@
     </div>
 
     <header class="game-hero jk-card">
-      <div class="game-hero-cover">
+      <div
+        class="game-hero-cover"
+        role="button"
+        tabindex="0"
+        [attr.aria-label]="i18n.t('gameDetails.openGallery')"
+        (click)="openGallery(0)"
+        (keydown.enter)="openGallery(0)"
+        (keydown.space)="$event.preventDefault(); openGallery(0)"
+      >
         <span class="game-cover-fallback">{{ initials(item.title) }}</span>
 
         @if (item.cover) {
@@ -105,7 +113,7 @@
       </div>
     </header>
 
-    <nav class="game-toc" aria-label="{{ 'attrs.94' | translate }}">
+    <nav #gameToc class="game-toc" aria-label="{{ 'attrs.94' | translate }}">
       @for (section of sections; track section.id) {
         <a
           [href]="'#' + section.id"
@@ -120,241 +128,234 @@
       class="jk-card game-section game-shots"
       [class.game-section-active]="activeSection() === 'game-shots'"
     >
-      <h2 class="jk-h4">{{ i18n.t('gameDetails.screenshots') }}</h2>
-      @if (item.screenshots?.length) {
-        <div class="shots-grid">
-          @for (shot of item.screenshots ?? []; track shot) {
-            <img alt="{{ item.title }}" [src]="imageUrl(shot)" loading="lazy" />
-          }
-        </div>
-      } @else if (item.cover) {
-        <div class="shots-fallback">
-          <img alt="" [attr.src]="imageUrl(item.cover)" />
-          <span class="jk-caption">{{ i18n.t('gameDetails.screenshotFallback') }}</span>
-        </div>
-      } @else {
+      <div class="game-section-head">
+        <h2 class="jk-h4">{{ i18n.t('gameDetails.screenshots') }}</h2>
+        @if (screenshotCounter()) {
+          <span class="jk-caption" aria-live="polite">{{ screenshotCounter() }}</span>
+        }
+      </div>
+      <app-image-gallery
+        [images]="item.screenshots ?? []"
+        [galleryImages]="galleryImages()"
+        [alt]="item.title"
+        [(startIndex)]="screenshotStart"
+        />
+        @if (!item.screenshots?.length && item.cover) {
+          <button class="shots-fallback" type="button" (click)="openGallery(0)">
+            <img alt="" [attr.src]="imageUrl(item.cover)" />
+            <span class="jk-caption">{{ i18n.t('gameDetails.screenshotFallback') }}</span>
+          </button>
+        } @else if (!item.screenshots?.length) {
         <p
           class="jk-body-sm jk-muted"
-        >{{ i18n.t('gameDetails.noScreenshots') }}</p>
-      }
-    </section>
+          >{{ i18n.t('gameDetails.noScreenshots') }}</p>
+        }
+      </section>
 
-    <div class="game-grid">
-      <section
-        id="game-emulators"
-        class="jk-card game-section"
-        [class.game-section-active]="activeSection() === 'game-emulators'"
-      >
-        <h2 class="jk-h4">{{ i18n.t('gameDetails.emulators') }}</h2>
-        @if (item.emulatorsRequired) {
+      <div class="game-grid">
+        <section
+          id="game-emulators"
+          class="jk-card game-section"
+          [class.game-section-active]="activeSection() === 'game-emulators'"
+        >
+          <h2 class="jk-h4">{{ i18n.t('gameDetails.emulators') }}</h2>
+          @if (item.emulatorsRequired) {
           <p
             class="jk-caption"
-          >{{ i18n.t('gameDetails.emulatorRequired') }}</p>
-          <div class="emulator-list">
-            @for (emulator of item.emulators; track emulator.name) {
-              <a
-                class="emulator-row"
-                target="_blank"
-                rel="noopener"
-                [href]="emulator.url"
-                (click)="openExternal($event, emulator.url)"
-              >
-                <span class="emulator-name">{{ emulator.name }}</span>
-                <span class="jk-caption">{{ emulator.os.join(' · ') }}</span>
+            >{{ i18n.t('gameDetails.emulatorRequired') }}</p>
+            <div class="emulator-list">
+              @for (emulator of item.emulators; track emulator.name) {
+                <a
+                  class="emulator-row"
+                  target="_blank"
+                  rel="noopener"
+                  [href]="emulator.url"
+                  (click)="openExternal($event, emulator.url)"
+                >
+                  <span class="emulator-name">{{ emulator.name }}</span>
+                  <span class="jk-caption">{{ emulator.os.join(' · ') }}</span>
                 <span
                   appearance="info"
                   tuiBadge
-                >{{ emulator.free ? i18n.t('gameDetails.free') : i18n.t('gameDetails.paid') }}</span>
-              </a>
-            }
-          </div>
-        } @else {
-          <p class="jk-body-sm jk-muted">{{ i18n.t('gameDetails.noEmulator') }}</p>
-        }
-      </section>
+                  >{{ emulator.free ? i18n.t('gameDetails.free') : i18n.t('gameDetails.paid') }}</span>
+                </a>
+              }
+            </div>
+          } @else {
+            <p class="jk-body-sm jk-muted">{{ i18n.t('gameDetails.noEmulator') }}</p>
+          }
+        </section>
 
-      <section
-        id="game-info"
-        class="jk-card game-section"
-        [class.game-section-active]="activeSection() === 'game-info'"
-      >
-        <h2 class="jk-h4">{{ i18n.t('gameDetails.info') }}</h2>
-        <dl class="game-meta">
-          <dt>{{ i18n.t('gameDetails.year') }}</dt><dd>{{ item.year || i18n.t('gameDetails.noData') }}</dd>
-          <dt>{{ i18n.t('gameDetails.releaseDate') }}</dt><dd>{{ item.releaseDate || i18n.t('gameDetails.noData') }}</dd>
-          <dt>{{ i18n.t('gameDetails.platforms') }}</dt><dd>{{ platformsLabel() }}</dd>
-          <dt>{{ i18n.t('gameDetails.genres') }}</dt><dd>{{ list(genres()) }}</dd>
-          <dt>{{ i18n.t('gameDetails.modes') }}</dt><dd>{{ list(item.modes) }}</dd>
-          <dt>{{ i18n.t('gameDetails.perspectives') }}</dt><dd>{{ list(item.perspectives) }}</dd>
-          <dt>{{ i18n.t('gameDetails.themes') }}</dt><dd>{{ list(item.themes) }}</dd>
-          <dt>{{ i18n.t('gameDetails.developers') }}</dt><dd>{{ list(item.developers) }}</dd>
-          <dt>{{ i18n.t('gameDetails.publishers') }}</dt><dd>{{ list(item.publishers) }}</dd>
-          <dt>{{ i18n.t('gameDetails.rating') }}</dt><dd>{{ number(item.rating) }}</dd>
-          <dt>{{ i18n.t('gameDetails.aggregatedRating') }}</dt><dd>{{ number(item.aggregatedRating) }}</dd>
-          <dt>{{ i18n.t('gameDetails.age') }}</dt><dd>{{ item.age }}</dd>
-          <dt>{{ i18n.t('gameDetails.ageRating') }}</dt><dd>{{ item.ageRating || '—' }}</dd>
-          <dt>{{ i18n.t('gameDetails.catalogStatus') }}</dt><dd>{{ item.status }}</dd>
-        </dl>
-      </section>
+        <section
+          id="game-info"
+          class="jk-card game-section"
+          [class.game-section-active]="activeSection() === 'game-info'"
+        >
+          <h2 class="jk-h4">{{ i18n.t('gameDetails.info') }}</h2>
+          <dl class="game-meta">
+            <dt>{{ i18n.t('gameDetails.year') }}</dt><dd>{{ item.year || i18n.t('gameDetails.noData') }}</dd>
+            <dt>{{ i18n.t('gameDetails.releaseDate') }}</dt><dd>{{ item.releaseDate || i18n.t('gameDetails.noData') }}</dd>
+            <dt>{{ i18n.t('gameDetails.platforms') }}</dt><dd>{{ platformsLabel() }}</dd>
+            <dt>{{ i18n.t('gameDetails.genres') }}</dt><dd>{{ list(genres()) }}</dd>
+            <dt>{{ i18n.t('gameDetails.modes') }}</dt><dd>{{ list(item.modes) }}</dd>
+            <dt>{{ i18n.t('gameDetails.perspectives') }}</dt><dd>{{ list(item.perspectives) }}</dd>
+            <dt>{{ i18n.t('gameDetails.themes') }}</dt><dd>{{ list(item.themes) }}</dd>
+            <dt>{{ i18n.t('gameDetails.developers') }}</dt><dd>{{ list(item.developers) }}</dd>
+            <dt>{{ i18n.t('gameDetails.publishers') }}</dt><dd>{{ list(item.publishers) }}</dd>
+            <dt>{{ i18n.t('gameDetails.rating') }}</dt><dd>{{ number(item.rating) }}</dd>
+            <dt>{{ i18n.t('gameDetails.aggregatedRating') }}</dt><dd>{{ number(item.aggregatedRating) }}</dd>
+            <dt>{{ i18n.t('gameDetails.age') }}</dt><dd>{{ item.age }}</dd>
+            <dt>{{ i18n.t('gameDetails.ageRating') }}</dt><dd>{{ item.ageRating || '—' }}</dd>
+            <dt>{{ i18n.t('gameDetails.catalogStatus') }}</dt><dd>{{ item.status }}</dd>
+          </dl>
+        </section>
 
-      <section
-        id="game-completion"
-        class="jk-card game-section"
-        [class.game-section-active]="activeSection() === 'game-completion'"
-      >
-        <h2 class="jk-h4">{{ i18n.t('gameDetails.completion') }}</h2>
-        <dl class="game-meta">
-          <dt>{{ i18n.t('gameDetails.hastily') }}</dt><dd>{{ number(item.completion?.hastilyHours) }} {{ i18n.t('gameDetails.hours') }}</dd>
-          <dt>{{ i18n.t('gameDetails.normally') }}</dt><dd>{{ number(item.completion?.normallyHours) }} {{ i18n.t('gameDetails.hours') }}</dd>
-          <dt>{{ i18n.t('gameDetails.completely') }}</dt><dd>{{ number(item.completion?.completelyHours) }} {{ i18n.t('gameDetails.hours') }}</dd>
-        </dl>
-      </section>
+        <section
+          id="game-completion"
+          class="jk-card game-section"
+          [class.game-section-active]="activeSection() === 'game-completion'"
+        >
+          <h2 class="jk-h4">{{ i18n.t('gameDetails.completion') }}</h2>
+          <dl class="game-meta">
+            <dt>{{ i18n.t('gameDetails.hastily') }}</dt><dd>{{ number(item.completion?.hastilyHours) }} {{ i18n.t('gameDetails.hours') }}</dd>
+            <dt>{{ i18n.t('gameDetails.normally') }}</dt><dd>{{ number(item.completion?.normallyHours) }} {{ i18n.t('gameDetails.hours') }}</dd>
+            <dt>{{ i18n.t('gameDetails.completely') }}</dt><dd>{{ number(item.completion?.completelyHours) }} {{ i18n.t('gameDetails.hours') }}</dd>
+          </dl>
+        </section>
 
-      <section
-        id="game-downloads"
-        class="jk-card game-section"
-        [class.game-section-active]="activeSection() === 'game-downloads'"
-      >
-        <h2 class="jk-h4">{{ i18n.t('gameDetails.download') }}</h2>
-        @if (item.downloads?.length) {
-          <div class="download-list">
-            @for (download of item.downloads ?? []; track download.url) {
-              <a class="download-row" target="_blank" rel="noopener" [href]="download.url">
-                <span class="download-name">{{ download.name }}</span>
-                @if (download.language) {
-                  <span appearance="info" tuiBadge>{{ download.language }}</span>
-                }
+        <section
+          id="game-downloads"
+          class="jk-card game-section"
+          [class.game-section-active]="activeSection() === 'game-downloads'"
+        >
+          <h2 class="jk-h4">{{ i18n.t('gameDetails.download') }}</h2>
+          @if (item.downloads?.length) {
+            <div class="download-list">
+              @for (download of item.downloads ?? []; track download.url) {
+                <a class="download-row" target="_blank" rel="noopener" [href]="download.url">
+                  <span class="download-name">{{ download.name }}</span>
+                  @if (download.language) {
+                    <span appearance="info" tuiBadge>{{ download.language }}</span>
+                  }
                 <span
                   class="jk-caption download-note"
-                >{{ download.note || i18n.t('gameDetails.go') }}</span>
-              </a>
-            }
-          </div>
-        } @else {
-          <p class="jk-body-sm jk-muted">{{ i18n.t('gameDetails.noDownloads') }}</p>
-        }
-      </section>
+                  >{{ download.note || i18n.t('gameDetails.go') }}</span>
+                </a>
+              }
+            </div>
+          } @else {
+            <p class="jk-body-sm jk-muted">{{ i18n.t('gameDetails.noDownloads') }}</p>
+          }
+        </section>
 
-      <section
-        id="game-extra"
-        class="jk-card game-section game-extra"
-        [class.game-section-active]="activeSection() === 'game-extra'"
-      >
-        <h2 class="jk-h4">{{ i18n.t('gameDetails.extra') }}</h2>
-        <div class="game-extra-grid">
-          <div class="game-extra-block">
-            <h3 class="jk-caption">DLC</h3>
-            @if (item.dlc?.length) {
-              <ul class="game-extra-list">
-                @for (entry of item.dlc ?? []; track entry) {
-                  <li>{{ entry }}</li>
-                }
-              </ul>
-            } @else {
-              <p class="jk-body-sm jk-muted">{{ i18n.t('gameDetails.noData') }}</p>
-            }
+        <section
+          id="game-extra"
+          class="jk-card game-section game-extra"
+          [class.game-section-active]="activeSection() === 'game-extra'"
+        >
+          <h2 class="jk-h4">{{ i18n.t('gameDetails.extra') }}</h2>
+          <div class="game-extra-grid">
+            <div class="game-extra-block">
+              <h3 class="jk-caption">DLC</h3>
+              @if (item.dlc?.length) {
+                <ul class="game-extra-list">
+                  @for (entry of item.dlc ?? []; track entry) {
+                    <li>{{ entry }}</li>
+                  }
+                </ul>
+              } @else {
+                <p class="jk-body-sm jk-muted">{{ i18n.t('gameDetails.noData') }}</p>
+              }
+            </div>
+            <div class="game-extra-block">
+              <h3 class="jk-caption">{{ i18n.t('gameDetails.editions') }}</h3>
+              @if (item.editions?.length) {
+                <ul class="game-extra-list">
+                  @for (entry of item.editions ?? []; track entry) {
+                    <li>{{ entry }}</li>
+                  }
+                </ul>
+              } @else {
+                <p class="jk-body-sm jk-muted">{{ i18n.t('gameDetails.noData') }}</p>
+              }
+            </div>
+            <div class="game-extra-block">
+              <h3 class="jk-caption">{{ i18n.t('gameDetails.mods') }}</h3>
+              @if (item.mods?.length) {
+                <ul class="game-extra-list">
+                  @for (entry of item.mods ?? []; track entry) {
+                    <li>{{ entry }}</li>
+                  }
+                </ul>
+              } @else {
+                <p class="jk-body-sm jk-muted">{{ i18n.t('gameDetails.noData') }}</p>
+              }
+            </div>
           </div>
-          <div class="game-extra-block">
-            <h3 class="jk-caption">{{ i18n.t('gameDetails.editions') }}</h3>
-            @if (item.editions?.length) {
-              <ul class="game-extra-list">
-                @for (entry of item.editions ?? []; track entry) {
-                  <li>{{ entry }}</li>
-                }
-              </ul>
-            } @else {
-              <p class="jk-body-sm jk-muted">{{ i18n.t('gameDetails.noData') }}</p>
-            }
-          </div>
-          <div class="game-extra-block">
-            <h3 class="jk-caption">{{ i18n.t('gameDetails.mods') }}</h3>
-            @if (item.mods?.length) {
-              <ul class="game-extra-list">
-                @for (entry of item.mods ?? []; track entry) {
-                  <li>{{ entry }}</li>
-                }
-              </ul>
-            } @else {
-              <p class="jk-body-sm jk-muted">{{ i18n.t('gameDetails.noData') }}</p>
-            }
-          </div>
-        </div>
-      </section>
+        </section>
 
-    </div>
+      </div>
 
-    @if (item.popularMods?.length || item.popularCollections?.length) {
-      <section
-        id="game-mods"
-        class="jk-card game-section game-mods"
-        [class.game-section-active]="activeSection() === 'game-mods'"
-      >
-        <h2 class="jk-h4">{{ i18n.t('gameDetails.popularMods') }}</h2>
+      @if (item.popularMods?.length || item.popularCollections?.length) {
+        <section
+          id="game-mods"
+          class="jk-card game-section game-mods"
+          [class.game-section-active]="activeSection() === 'game-mods'"
+        >
+          <h2 class="jk-h4">{{ i18n.t('gameDetails.popularMods') }}</h2>
 
-        @if (item.popularMods?.length) {
-          <div class="mods-grid">
-            @for (mod of item.popularMods ?? []; track mod.url) {
-              <a class="mod-card" target="_blank" rel="noopener" [href]="mod.url">
-                @if (mod.image) {
-                  <img class="mod-image" alt="" loading="lazy" [src]="imageUrl(mod.image)" />
-                }
-                <div class="mod-body">
-                  <span class="mod-name">{{ mod.name }}</span>
-                  @if (mod.author) {
+          @if (item.popularMods?.length) {
+            <div class="mods-grid">
+              @for (mod of item.popularMods ?? []; track mod.url) {
+                <a class="mod-card" target="_blank" rel="noopener" [href]="mod.url">
+                  @if (mod.image) {
+                    <img class="mod-image" alt="" loading="lazy" [src]="imageUrl(mod.image)" />
+                  }
+                  <div class="mod-body">
+                    <span class="mod-name">{{ mod.name }}</span>
+                    @if (mod.author) {
                     <span
                       class="jk-caption"
-                    >{{ i18n.t('gameDetails.author') }}: {{ mod.author }}</span>
-                  }
-                  @if (mod.summary) {
-                    <span class="jk-body-sm jk-muted">{{ mod.summary }}</span>
-                  }
-                  <span class="jk-caption">
-                    {{ number(mod.downloads) }} {{ i18n.t('gameDetails.downloadsCount') }} · {{ number(mod.endorsements) }} {{ i18n.t('gameDetails.endorsements') }}
-                  </span>
-                </div>
-              </a>
-            }
-          </div>
-        }
+                      >{{ i18n.t('gameDetails.author') }}: {{ mod.author }}</span>
+                    }
+                    @if (mod.summary) {
+                      <span class="jk-body-sm jk-muted">{{ mod.summary }}</span>
+                    }
+                    <span class="jk-caption">
+                      {{ number(mod.downloads) }} {{ i18n.t('gameDetails.downloadsCount') }} · {{ number(mod.endorsements) }} {{ i18n.t('gameDetails.endorsements') }}
+                    </span>
+                  </div>
+                </a>
+              }
+            </div>
+          }
 
-        @if (item.popularCollections?.length) {
-          <h3 class="jk-caption">{{ i18n.t('gameDetails.collections') }}</h3>
-          <div class="mods-grid">
-            @for (collection of item.popularCollections ?? []; track collection.url) {
-              <a class="mod-card" target="_blank" rel="noopener" [href]="collection.url">
-                @if (collection.image) {
-                  <img class="mod-image" alt="" loading="lazy" [src]="imageUrl(collection.image)" />
-                }
-                <div class="mod-body">
-                  <span class="mod-name">{{ collection.name }}</span>
-                  @if (collection.summary) {
-                    <span class="jk-body-sm jk-muted">{{ collection.summary }}</span>
+          @if (item.popularCollections?.length) {
+            <h3 class="jk-caption">{{ i18n.t('gameDetails.collections') }}</h3>
+            <div class="mods-grid">
+              @for (collection of item.popularCollections ?? []; track collection.url) {
+                <a class="mod-card" target="_blank" rel="noopener" [href]="collection.url">
+                  @if (collection.image) {
+                    <img class="mod-image" alt="" loading="lazy" [src]="imageUrl(collection.image)" />
                   }
-                  @if (collection.mods) {
+                  <div class="mod-body">
+                    <span class="mod-name">{{ collection.name }}</span>
+                    @if (collection.summary) {
+                      <span class="jk-body-sm jk-muted">{{ collection.summary }}</span>
+                    }
+                    @if (collection.mods) {
                     <span
                       class="jk-caption"
-                    >{{ collection.mods }} {{ i18n.t('gameDetails.modsCount') }}</span>
-                  }
-                </div>
-              </a>
-            }
-          </div>
-        }
-      </section>
-    }
+                      >{{ collection.mods }} {{ i18n.t('gameDetails.modsCount') }}</span>
+                    }
+                  </div>
+                </a>
+              }
+            </div>
+          }
+        </section>
+      }
 
-    @if (!authChecked()) {
-      <section id="game-discussion-auth-check" class="jk-card game-section game-discussion">
-        <h2 class="jk-h4">{{ i18n.t('discussion.title') }}</h2>
-        <div class="discussion-loading"><tui-icon icon="@tui.loader" /><span>{{ i18n.t('discussion.authChecking') }}</span></div>
-      </section>
-    } @else if (!authenticated()) {
-      <section id="game-discussion-login" class="jk-card game-section game-discussion">
-        <h2 class="jk-h4">{{ i18n.t('discussion.title') }}</h2>
-        <p class="jk-body-sm jk-muted">{{ i18n.t('discussion.loginToView') }}</p>
-        <button type="button" appearance="primary" tuiButton (click)="loginForDiscussion()">{{ i18n.t('discussion.loginButton') }}</button>
-      </section>
-    } @else {
       <section
         id="game-discussion"
         class="jk-card game-section game-discussion"
@@ -373,140 +374,145 @@
           <span
             class="jk-caption"
             >{{ discussion().length }} {{ i18n.t('discussion.messages') }}</span>
-            <select
-              aria-label="{{ 'attrs.105' | translate }}"
-              [value]="discussionSort()"
-              (change)="setDiscussionSort($any($event.target).value)"
-            >
-              <option value="threads">{{ i18n.t('discussion.sortThreads') }}</option>
-              <option value="new">{{ i18n.t('discussion.sortNew') }}</option>
-              <option value="old">{{ i18n.t('discussion.sortOld') }}</option>
-            </select>
-            <select
-              aria-label="{{ 'attrs.72' | translate }}"
-              [value]="editorMode()"
-              (change)="setEditorMode($any($event.target).value)"
-            >
-            <option
-              value="max"
-              >{{ i18n.t('discussion.editor') }}: {{ i18n.t('discussion.editorMax') }}</option>
-            <option
-              value="standard"
-              >{{ i18n.t('discussion.editor') }}: {{ i18n.t('discussion.editorStandard') }}</option>
-            <option
-              value="minimal"
-              >{{ i18n.t('discussion.editor') }}: {{ i18n.t('discussion.editorMinimal') }}</option>
-            </select>
-          </div>
-        </div>
-
-        @if (discussion().length > 1) {
-          <div
-            class="discussion-progress"
-            role="progressbar"
-            aria-label="{{ 'attrs.93' | translate }}"
-            aria-valuemin="0"
-            aria-valuemax="100"
-            [attr.aria-valuenow]="discussionProgress()"
-          >
-            <span [style.width.%]="discussionProgress()"></span>
-          </div>
-        }
-
-        @if (discussionLoading()) {
-          <div class="discussion-loading">
-            <tui-icon icon="@tui.loader" />
-            <span>{{ i18n.t('discussion.loading') }}</span>
-          </div>
-        } @else if (discussion().length) {
-          <div
-            class="discussion-list"
-            role="feed"
-            aria-busy="false"
-            (scroll)="onDiscussionScroll($event)"
-          >
-            @for (message of threadedDiscussion(); track message.id) {
-              <article
-                class="discussion-message"
-                role="article"
-                [attr.aria-label]="message.displayName || message.username"
-                [style.margin-left.px]="message.depth * 18"
-              >
-                <div class="discussion-message-head">
-                  <strong>{{ message.displayName || message.username }}</strong>
-                  <span class="jk-caption">{{ message.createdAt | date: 'dd.MM.yyyy HH:mm' }}</span>
+            <tui-textfield tuiChevron>
+              <input
+                aria-label="{{ 'attrs.105' | translate }}"
+                [readonly]="true"
+                tuiInput
+                tuiSelectLike
+                [value]="selectedDiscussionSort()"
+                />
+                <tui-data-list-wrapper
+                  *tuiDropdown
+                  [items]="discussionSortLabels()"
+                  (itemClick)="setDiscussionSort($event)"
+                  />
+                </tui-textfield>
+                @if (authenticated()) {
+                  <tui-textfield tuiChevron>
+                    <input
+                      aria-label="{{ 'attrs.72' | translate }}"
+                      [readonly]="true"
+                      tuiInput
+                      tuiSelectLike
+                      [value]="selectedEditorMode()"
+                      />
+                      <tui-data-list-wrapper
+                        *tuiDropdown
+                        [items]="editorModeLabels()"
+                        (itemClick)="setEditorMode($event)"
+                        />
+                      </tui-textfield>
+                    }
+                  </div>
                 </div>
-                <p class="discussion-body" [innerHTML]="message.message"></p>
-                <div class="discussion-message-actions">
-                <button
-                  class="discussion-reply"
-                  type="button"
-                  (click)="likeMessage(message)"
-                  [attr.aria-pressed]="message.liked"
-                  [attr.aria-label]="'Лайк: ' + message.likes"
-                  >♥ {{ message.likes }}</button>
-                <button
-                  class="discussion-reply"
-                  type="button"
-                  (click)="replyTo(message)"
-                  >{{ i18n.t('discussion.reply') }}</button>
-                <button
-                  class="discussion-reply discussion-delete"
-                  type="button"
-                  (click)="deleteMessage(message)"
-                  >{{ i18n.t('discussion.delete') }}</button>
+
+                @if (discussion().length > 1) {
+                  <div
+                    class="discussion-progress"
+                    role="progressbar"
+                    aria-label="{{ 'attrs.93' | translate }}"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    [attr.aria-valuenow]="discussionProgress()"
+                  >
+                    <span [style.width.%]="discussionProgress()"></span>
+                  </div>
+                }
+
+                @if (discussionLoading()) {
+                  <div class="discussion-loading">
+                    <tui-icon icon="@tui.loader" />
+                    <span>{{ i18n.t('discussion.loading') }}</span>
+                  </div>
+                } @else if (discussion().length) {
+                  <div
+                    class="discussion-list"
+                    role="feed"
+                    aria-busy="false"
+                    (scroll)="onDiscussionScroll($event)"
+                  >
+                    @for (message of threadedDiscussion(); track message.id) {
+                      <article
+                        class="discussion-message"
+                        role="article"
+                        [attr.aria-label]="message.displayName || message.username"
+                        [style.margin-left.px]="message.depth * 18"
+                      >
+                        <div class="discussion-message-head">
+                          <strong>{{ message.displayName || message.username }}</strong>
+                          <span class="jk-caption">{{ message.createdAt | date: 'dd.MM.yyyy HH:mm' }}</span>
+                        </div>
+                        <p class="discussion-body" [innerHTML]="message.message"></p>
+                        @if (authenticated()) {
+                          <div class="discussion-message-actions">
+                    <button
+                      class="discussion-reply"
+                      type="button"
+                      (click)="likeMessage(message)"
+                      [attr.aria-pressed]="message.liked"
+                      [attr.aria-label]="'Лайк: ' + message.likes"
+                            >♥ {{ message.likes }}</button>
+                            <button class="discussion-reply" type="button" (click)="replyTo(message)">
+                              {{ i18n.t('discussion.reply') }}
+                            </button>
+                            <button class="discussion-reply discussion-delete" type="button" (click)="deleteMessage(message)">
+                              {{ i18n.t('discussion.delete') }}
+                            </button>
+                          </div>
+                        }
+                      </article>
+                    }
+                  </div>
+                } @else {
+                  <p class="jk-body-sm jk-muted">{{ i18n.t('discussion.empty') }}</p>
+                }
+
+                @if (authenticated()) {
+                  <form class="discussion-form" (submit)="submitDiscussion($event)">
+                    @if (replyingTo(); as parent) {
+                      <div class="discussion-replying">
+                        <span>Ответ на {{ parent.displayName || parent.username }}</span>
+                        <button type="button" (click)="cancelReply()">{{ i18n.t('discussion.cancel') }}</button>
+                      </div>
+                    }
+                    <tui-editor
+                      id="game-discussion-input"
+                      class="discussion-editor"
+                      [formControl]="discussionControl"
+                      [placeholder]="i18n.t('discussion.placeholder')"
+                      [tools]="editorTools()"
+                      />
+                      <div class="discussion-form-foot">
+                        <span class="jk-caption">{{ discussionText().length }} / 4000</span>
+                        <button
+                          type="submit"
+                          [disabled]="discussionSending() || !discussionText().trim()"
+                          appearance="primary"
+                          tuiButton
+                        >
+                          {{ discussionSending() ? i18n.t('discussion.sending') : i18n.t('discussion.send') }}
+                        </button>
+                      </div>
+                      @if (discussionError()) { <p class="discussion-error" role="alert" aria-live="polite">{{ discussionError() }}</p> }
+                    </form>
+                  }
+                </section>
+
+              } @else if (loading()) {
+                <div class="game-loaders">
+                  <div class="game-loader-decor" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                  </div>
+                  <div class="jk-card games-state">
+                    <tui-icon icon="@tui.loader" />
+                    <span>{{ i18n.t('gameDetails.loading') }}</span>
+                  </div>
                 </div>
-              </article>
-            }
-          </div>
-        } @else {
-          <p class="jk-body-sm jk-muted">{{ i18n.t('discussion.empty') }}</p>
-        }
-
-        <form class="discussion-form" (submit)="submitDiscussion($event)">
-          @if (replyingTo(); as parent) {
-            <div class="discussion-replying">
-              <span>Ответ на {{ parent.displayName || parent.username }}</span>
-              <button type="button" (click)="cancelReply()">{{ i18n.t('discussion.cancel') }}</button>
+              } @else {
+                <div class="jk-card games-state">
+                  <tui-icon icon="@tui.search-x" />
+                  <span>{{ 'gameDetails.1' | translate }}</span>
+                </div>
+              }
             </div>
-          }
-          <tui-editor
-            id="game-discussion-input"
-            class="discussion-editor"
-            [formControl]="discussionControl"
-            [placeholder]="i18n.t('discussion.placeholder')"
-            [tools]="editorTools()"
-            />
-            <div class="discussion-form-foot">
-              <span class="jk-caption">{{ discussionText().length }} / 4000</span>
-              <button
-                type="submit"
-                [disabled]="discussionSending() || !discussionText().trim()"
-                appearance="primary"
-                tuiButton
-              >
-                {{ discussionSending() ? i18n.t('discussion.sending') : i18n.t('discussion.send') }}
-              </button>
-            </div>
-            @if (discussionError()) { <p class="discussion-error" role="alert" aria-live="polite">{{ discussionError() }}</p> }
-          </form>
-        </section>
-      }
-
-    } @else if (loading()) {
-      <div class="game-loaders">
-        <div class="game-loader-decor" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </div>
-        <div class="jk-card games-state">
-          <tui-icon icon="@tui.loader" />
-          <span>{{ i18n.t('gameDetails.loading') }}</span>
-        </div>
-      </div>
-    } @else {
-      <div class="jk-card games-state">
-        <tui-icon icon="@tui.search-x" />
-        <span>{{ 'gameDetails.1' | translate }}</span>
-      </div>
-    }
-  </div>

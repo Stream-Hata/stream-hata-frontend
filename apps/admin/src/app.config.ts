@@ -1,19 +1,7 @@
 import type { ApplicationConfig } from '@angular/core';
-import SecurityAdminPage from '@admin-ui/security-admin-page/security-admin-page';
-import TrustAdminPage from '@admin-ui/trust-admin-page/trust-admin-page';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { provideTaiga, TUI_ICON_RESOLVER } from '@taiga-ui/core';
-import { DashboardPage } from './pages/dashboard';
-import { FeatureStatusAdminPage } from './pages/feature-status';
-import { GameEditPage } from './pages/game-edit';
-import { GamesAdminPage } from './pages/games';
-import { ImportsPage } from './pages/imports';
-import { PluginsAdminPage } from './pages/plugins';
-import { SuggestionsAdminPage } from './pages/suggestions';
-import { SynonymsPage } from './pages/synonyms';
-import { UserDetailPage } from './pages/user-detail';
-import { UsersPage } from './pages/users';
 
 export const appConfig: ApplicationConfig = {
 	providers: [
@@ -27,18 +15,24 @@ export const appConfig: ApplicationConfig = {
 					: `icons/svg/${icon}.svg`,
 		},
 		provideRouter([
-			{ path: '', component: DashboardPage },
-			{ path: 'games', component: GamesAdminPage },
-			{ path: 'games/:slug', component: GameEditPage },
-			{ path: 'synonyms', component: SynonymsPage },
-			{ path: 'users', component: UsersPage },
-			{ path: 'users/:id', component: UserDetailPage },
-			{ path: 'plugins', component: PluginsAdminPage },
-			{ path: 'feature-status', component: FeatureStatusAdminPage },
-			{ path: 'suggestions', component: SuggestionsAdminPage },
-			{ path: 'imports', component: ImportsPage },
-			{ path: 'security', component: SecurityAdminPage },
-			{ path: 'security/trust', component: TrustAdminPage },
+			{ path: '', loadComponent: () => import('./pages/dashboard').then((page) => page.DashboardPage) },
+			{ path: 'games', loadComponent: () => import('./pages/games').then((page) => page.GamesAdminPage) },
+			{ path: 'games/:slug', loadComponent: () => import('./pages/game-edit').then((page) => page.GameEditPage) },
+			{ path: 'synonyms', loadComponent: () => import('./pages/synonyms').then((page) => page.SynonymsPage) },
+			{ path: 'users', loadComponent: () => import('./pages/users').then((page) => page.UsersPage) },
+			{ path: 'users/:id', loadComponent: () => import('./pages/user-detail').then((page) => page.UserDetailPage) },
+			{ path: 'plugins', loadComponent: () => import('./pages/plugins').then((page) => page.PluginsAdminPage) },
+			{ path: 'feature-status', loadComponent: () => import('./pages/feature-status').then((page) => page.FeatureStatusAdminPage) },
+			{ path: 'suggestions', loadComponent: () => import('./pages/suggestions').then((page) => page.SuggestionsAdminPage) },
+			{ path: 'imports', loadComponent: () => import('./pages/imports').then((page) => page.ImportsPage) },
+			{
+				path: 'security',
+				loadComponent: () => import('@admin-ui/security-admin-page/security-admin-page').then((page) => page.default),
+			},
+			{
+				path: 'security/trust',
+				loadComponent: () => import('@admin-ui/trust-admin-page/trust-admin-page').then((page) => page.default),
+			},
 			{ path: '**', redirectTo: '' },
 		]),
 	],

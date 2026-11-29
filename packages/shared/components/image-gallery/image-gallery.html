@@ -1,0 +1,95 @@
+@if (images().length) {
+  <div class="image-gallery-slider">
+    <div
+      #track
+      class="image-gallery-track"
+      [class.slide-next]="slideDirection() === 'next'"
+      [class.slide-previous]="slideDirection() === 'previous'"
+    >
+      @for (image of visibleImages(); track image; let index = $index) {
+        <button
+          class="image-gallery-thumb"
+          type="button"
+          [attr.aria-label]="i18n.t('gameDetails.openGallery') + ' ' + (startIndex() + index + 1)"
+          (click)="openImage(image)"
+        >
+          <img [src]="getImageUrl(image)" alt="{{ alt() }}" loading="lazy" />
+        </button>
+      }
+    </div>
+
+    @if (canGoPrevious()) {
+      <button
+        class="image-gallery-arrow image-gallery-arrow-previous"
+        type="button"
+        appearance="flat"
+        tuiButton
+        [attr.aria-label]="i18n.t('gameDetails.previousImage')"
+        (click)="previousSlide()"
+      ><tui-icon icon="@tui.chevron-left" /></button>
+    }
+    @if (canGoNext()) {
+      <button
+        class="image-gallery-arrow image-gallery-arrow-next"
+        type="button"
+        appearance="flat"
+        tuiButton
+        [attr.aria-label]="i18n.t('gameDetails.nextImage')"
+        (click)="nextSlide()"
+      ><tui-icon icon="@tui.chevron-right" /></button>
+    }
+  </div>
+}
+
+@if (viewerIndex() !== null) {
+  <div
+    class="image-gallery-viewer"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="i18n.t('gameDetails.openGallery')"
+    (click)="close()"
+    (touchstart)="onViewerTouchStart($event)"
+    (touchend)="onViewerTouchEnd($event)"
+    (touchcancel)="onTouchCancel()"
+    (window:keydown)="onKeydown($event)"
+  >
+    <div class="image-gallery-viewer-top">
+      <span aria-live="polite">
+        {{ i18n.t('gameDetails.imagePosition') }} {{ viewerPosition() }} / {{ viewerImages().length }}
+      </span>
+      <button
+        type="button"
+        appearance="flat"
+        tuiButton
+        [attr.aria-label]="i18n.t('gameDetails.closeGallery')"
+        (click)="$event.stopPropagation(); close()"
+      ><tui-icon icon="@tui.x" /></button>
+    </div>
+    <button
+      class="image-gallery-viewer-arrow image-gallery-viewer-previous"
+      type="button"
+      appearance="flat"
+      tuiButton
+      [attr.aria-label]="i18n.t('gameDetails.previousImage')"
+      [disabled]="viewerImages().length < 2"
+      (click)="$event.stopPropagation(); previous()"
+    ><tui-icon icon="@tui.chevron-left" /></button>
+    <img
+      class="image-gallery-viewer-image"
+      [class.viewer-image-next]="viewerSlideDirection() === 'next'"
+      [class.viewer-image-previous]="viewerSlideDirection() === 'previous'"
+      [src]="getImageUrl(viewerImage())"
+      alt="{{ alt() }}"
+      (click)="$event.stopPropagation()"
+      />
+    <button
+      class="image-gallery-viewer-arrow image-gallery-viewer-next"
+      type="button"
+      appearance="flat"
+      tuiButton
+      [attr.aria-label]="i18n.t('gameDetails.nextImage')"
+      [disabled]="viewerImages().length < 2"
+      (click)="$event.stopPropagation(); next()"
+      ><tui-icon icon="@tui.chevron-right" /></button>
+    </div>
+  }

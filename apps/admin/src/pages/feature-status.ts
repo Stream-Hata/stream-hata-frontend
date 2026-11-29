@@ -4,7 +4,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FeatureStatusAdminService } from '@api/feature-status-admin.service';
 import { I18nService } from '@api/i18n.service';
-import { TuiButton, TuiCheckbox } from '@taiga-ui/core';
+import { TuiButton, TuiCheckbox, TuiLabel } from '@taiga-ui/core';
 
 const FEATURE_LABELS: Record<string, TranslationKey> = {
 	'streamer-sites': 'admin.featureStatus.streamerSites',
@@ -37,7 +37,7 @@ const FEATURE_LABELS: Record<string, TranslationKey> = {
 const STATUS_OPTIONS: FeatureStatusKind[] = ['untested', 'unstable', 'experimental', 'maintenance'];
 
 @Component({
-	imports: [FormsModule, TuiButton, TuiCheckbox],
+	imports: [FormsModule, TuiButton, TuiCheckbox, TuiLabel],
 	selector: 'app-admin-feature-status',
 	styleUrl: './feature-status.scss',
 	template: `
@@ -62,7 +62,7 @@ const STATUS_OPTIONS: FeatureStatusKind[] = ['untested', 'unstable', 'experiment
 							</div>
 							<div class="feature-status-options">
 								@for (status of statusOptions; track status) {
-									<label class="feature-toggle">
+									<label tuiLabel class="feature-toggle">
 										<input tuiCheckbox type="checkbox" [ngModel]="hasStatus(feature.id, status)" (ngModelChange)="toggle(feature.id, status, $event)" [ngModelOptions]="{standalone: true}" />
 										<span>{{ statusLabel(status) }}</span>
 									</label>
