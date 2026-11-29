@@ -1,10 +1,20 @@
 .feature-toggle {
-	display: flex;
+	display: grid;
+	grid-template-columns: 1.25rem minmax(0, 1fr);
 	gap: var(--space-sm);
 	align-items: center;
+	min-height: 2rem;
 	margin-top: var(--space-md);
+	cursor: pointer;
 }
 
 .feature-toggle input {
+	justify-self: center;
+	margin: 0;
 	accent-color: var(--accent-primary);
+}
+
+.feature-toggle span {
+	min-width: 0;
+	line-height: 1.4;
 }
