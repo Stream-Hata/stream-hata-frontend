@@ -25,25 +25,9 @@
 	place-items: center;
 }
 
-.feature-toggle input[tuiCheckbox]:before {
-	content: '✓';
-	position: absolute;
-	display: grid;
-	color: var(--text-on-accent);
-	font: 700 0.875rem/1 var(--tui-font-text);
-	transition: transform var(--motion-micro) var(--ease-standard);
-	transform: scale(0);
-	mask: none;
-	place-items: center;
-}
-
 .feature-toggle input[tuiCheckbox]:checked {
 	border-color: var(--accent-primary);
 	background: var(--accent-primary);
-}
-
-.feature-toggle input[tuiCheckbox]:checked:before {
-	transform: scale(1);
 }
 
 .feature-toggle input[tuiCheckbox]:focus-visible {
