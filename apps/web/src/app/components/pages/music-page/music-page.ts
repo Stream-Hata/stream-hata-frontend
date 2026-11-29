@@ -83,6 +83,16 @@ function musicWordsOneEditApart(left: string, right: string): boolean {
 	return edits + Number(i < a.length || j < b.length) === 1;
 }
 
+function countUniqueArtists(tracks: Track[]): number {
+	const artists: string[] = [];
+	for (const track of tracks) {
+		const artist = normalizeArtistKey(track.author);
+		if (!artist || artists.some((known) => musicLabelsMatch(known, artist))) continue;
+		artists.push(artist);
+	}
+	return artists.length;
+}
+
 const EMPTY: MusicListResponse = {
 	tracks: [],
 	stats: { totalTracks: 0, totalDurationSeconds: 0, uniqueAuthors: 0 },
@@ -258,13 +268,14 @@ export default class MusicPage {
 	}
 
 	get statsLine(): string {
-		const stats = this.data().stats;
-		const duration = this.formatDuration(stats.totalDurationSeconds);
+		const tracks = this.data().tracks;
+		const totalDuration = tracks.reduce((sum, track) => sum + track.durationSeconds, 0);
+		const duration = this.formatDuration(totalDuration);
 
 		return this.i18n.t('musicPage.statsLine', {
-			tracks: stats.totalTracks,
+			tracks: tracks.length,
 			duration,
-			artists: stats.uniqueAuthors,
+			artists: countUniqueArtists(tracks),
 		});
 	}
 
