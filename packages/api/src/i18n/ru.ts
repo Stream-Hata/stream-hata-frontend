@@ -20,6 +20,8 @@ export const RU = {
 	'admin.featureStatus.tuiPlugins': 'Плагины TUI editor',
 	'admin.featureStatus.androidTui': 'TUI editor в Android',
 	'admin.featureStatus.webgl': '3D и WebGL-виджеты',
+	'admin.featureStatus.documentation': 'Документация и FAQ',
+	'admin.featureStatus.obsPreview': 'Предпросмотр OBS',
 	'common.close': 'Закрыть',
 	'security.title': 'Безопасность',
 	'security.subtitle': 'Опасные файлы, код, моды и попытки мошенничества.',

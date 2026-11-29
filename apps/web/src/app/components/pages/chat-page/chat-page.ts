@@ -15,6 +15,7 @@ import { TuiButton, TuiDialogService, TuiIcon, TuiInput, TuiTextfield } from '@t
 import { TuiSwitch } from '@taiga-ui/kit';
 import { catchError, firstValueFrom, map, of, scan, switchMap, timer } from 'rxjs';
 import { UserProfileDialog } from '../../chat/user-profile-dialog/user-profile-dialog';
+import { FeatureStatusNotice } from '../../ui/feature-status-notice';
 import { UnstableBadge } from '../../ui/unstable-badge/unstable-badge';
 
 const BADGE_IMAGES: Record<string, string> = {
@@ -38,7 +39,7 @@ const BADGE_LABELS: Record<string, string> = {
 };
 
 @Component({
-	imports: [TuiButton, TuiIcon, TuiInput, TuiSwitch, TuiTextfield, TranslatePipe, UnstableBadge],
+	imports: [TuiButton, TuiIcon, TuiInput, TuiSwitch, TuiTextfield, TranslatePipe, UnstableBadge, FeatureStatusNotice],
 	selector: 'app-chat-page',
 	styleUrl: './chat-page.scss',
 	templateUrl: './chat-page.html',

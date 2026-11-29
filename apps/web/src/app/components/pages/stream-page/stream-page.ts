@@ -19,6 +19,8 @@ import { TuiButton, TuiIcon, TuiInput, TuiSelectLike, TuiTextfield } from '@taig
 import { TuiBadge, TuiButtonCopy, TuiChevron, TuiDataListWrapper, TuiSwitch, TuiTextarea } from '@taiga-ui/kit';
 import { catchError, finalize, merge, of, switchMap, timer } from 'rxjs';
 import { Timer as HotbarTimer } from '../../hotbar/timer/timer';
+import { FeatureStatusNotice } from '../../ui/feature-status-notice';
+import { UnstableBadge } from '../../ui/unstable-badge/unstable-badge';
 import { TimerPreview } from '../../widgets/timer-preview/timer-preview';
 
 @Component({
@@ -38,6 +40,8 @@ import { TimerPreview } from '../../widgets/timer-preview/timer-preview';
 
 		HotbarTimer,
 		TimerPreview,
+		UnstableBadge,
+		FeatureStatusNotice,
 		TranslatePipe,
 	],
 	selector: 'app-stream-page',

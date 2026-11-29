@@ -75,8 +75,9 @@
 
   <section class="jk-card site-editor-card" animate.enter="site-block-enter">
     <div class="site-section-head site-editor-heading">
-      <div><h2 class="jk-h3">{{ i18n.t('siteBuilder.editor') }}</h2><p class="jk-caption">{{ i18n.t('siteBuilder.editorHint') }}</p></div>
+      <div><h2 class="jk-h3">{{ i18n.t('siteBuilder.editor') }} <app-unstable-badge featureId="tui-editor-plugins" /></h2><p class="jk-caption">{{ i18n.t('siteBuilder.editorHint') }}</p></div>
     </div>
+    <app-feature-status-notice [featureIds]="['tui-editor-plugins']" />
     <div class="site-plugin-toolbar" [attr.aria-label]="i18n.t('siteBuilder.extraTools')">
       <input #toolbarFileInput hidden type="file" multiple accept="image/avif,image/bmp,image/gif,image/jpeg,image/png,image/webp" (change)="insertImages($event)" />
       <button type="button" tuiButton appearance="secondary" size="s" [disabled]="uploading()" (pointerdown)="preserveEditorSelection()" (click)="pickImages(toolbarFileInput)">

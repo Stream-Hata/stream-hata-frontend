@@ -5,16 +5,18 @@ import { FeatureStatusAdminService } from '@api/feature-status-admin.service';
 import { I18nService } from '@api/i18n.service';
 import { TuiButton } from '@taiga-ui/core';
 
-const FEATURES = [
-	{ id: 'streamer-sites', labelKey: 'admin.featureStatus.streamerSites' },
-	{ id: 'viewer-playlists', labelKey: 'admin.featureStatus.viewerPlaylists' },
-	{ id: 'streamer-playlists', labelKey: 'admin.featureStatus.streamerPlaylists' },
-	{ id: 'yandex-music', labelKey: 'admin.featureStatus.yandexMusic' },
-	{ id: 'chat-external-send', labelKey: 'admin.featureStatus.externalChatSend' },
-	{ id: 'tui-editor-plugins', labelKey: 'admin.featureStatus.tuiPlugins' },
-	{ id: 'android-tui-editor', labelKey: 'admin.featureStatus.androidTui' },
-	{ id: 'webgl-3d', labelKey: 'admin.featureStatus.webgl' },
-] satisfies ReadonlyArray<{ id: string; labelKey: TranslationKey }>;
+const FEATURE_LABELS: Record<string, TranslationKey> = {
+	'streamer-sites': 'admin.featureStatus.streamerSites',
+	'viewer-playlists': 'admin.featureStatus.viewerPlaylists',
+	'streamer-playlists': 'admin.featureStatus.streamerPlaylists',
+	'yandex-music': 'admin.featureStatus.yandexMusic',
+	'chat-external-send': 'admin.featureStatus.externalChatSend',
+	'tui-editor-plugins': 'admin.featureStatus.tuiPlugins',
+	'android-tui-editor': 'admin.featureStatus.androidTui',
+	'webgl-3d': 'admin.featureStatus.webgl',
+	'faq-documentation': 'admin.featureStatus.documentation',
+	'obs-preview': 'admin.featureStatus.obsPreview',
+};
 
 const STATUS_OPTIONS: FeatureStatusKind[] = ['untested', 'unstable', 'experimental', 'maintenance'];
 
@@ -37,10 +39,10 @@ const STATUS_OPTIONS: FeatureStatusKind[] = ['untested', 'unstable', 'experiment
 				<div class="admin-card jk-empty">{{ i18n.t('common.loading') }}</div>
 			} @else {
 				<div class="admin-grid">
-					@for (feature of features; track feature.id) {
+					@for (feature of features(); track feature.id) {
 						<section class="admin-card">
 							<div class="admin-card-head">
-								<div><h2>{{ i18n.t(feature.labelKey) }}</h2><span class="jk-caption">{{ feature.id }}</span></div>
+								<div><h2>{{ featureLabel(feature.id) }}</h2><span class="jk-caption">{{ feature.id }}</span></div>
 							</div>
 							<div class="feature-status-options">
 								@for (status of statusOptions; track status) {
@@ -61,9 +63,9 @@ const STATUS_OPTIONS: FeatureStatusKind[] = ['untested', 'unstable', 'experiment
 	`,
 })
 export class FeatureStatusAdminPage {
-	readonly features = FEATURES;
 	readonly statusOptions = STATUS_OPTIONS;
 	readonly i18n = inject(I18nService);
+	readonly features = signal<FeatureStatus['features']>([]);
 	readonly statuses = signal<Record<string, FeatureStatusKind>>({});
 	readonly loading = signal(true);
 	readonly saving = signal(false);
@@ -75,6 +77,11 @@ export class FeatureStatusAdminPage {
 		return this.i18n.t(`status.${status}` as TranslationKey);
 	}
 
+	featureLabel(id: string): string {
+		const key = FEATURE_LABELS[id];
+		return key ? this.i18n.t(key) : id;
+	}
+
 	constructor() {
 		this.load();
 	}
@@ -84,6 +91,7 @@ export class FeatureStatusAdminPage {
 		this.error.set('');
 		this.service.load().subscribe({
 			next: (snapshot) => {
+				this.features.set(snapshot.features ?? []);
 				this.statuses.set(this.fromSnapshot(snapshot));
 				this.loading.set(false);
 			},
@@ -108,6 +116,7 @@ export class FeatureStatusAdminPage {
 		this.saved.set(false);
 		this.service.save(this.statuses()).subscribe({
 			next: (snapshot) => {
+				this.features.set(snapshot.features ?? []);
 				this.statuses.set(this.fromSnapshot(snapshot));
 				this.saved.set(true);
 				this.saving.set(false);

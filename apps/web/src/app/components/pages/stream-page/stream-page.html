@@ -133,6 +133,7 @@
       }
 
       <div class="obs-window">
+        <app-feature-status-notice [featureIds]="['obs-preview']" />
         <div class="obs-window-titlebar">
           <span class="obs-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
           <span class="obs-window-title">OBS Studio — {{ editorSceneLabel() }}</span>
@@ -234,6 +235,7 @@
         <span>Сцена: {{ editorSceneLabel() }}</span>
         <span>{{ editor()?.items?.length ?? 0 }} источников</span>
         <button type="button" class="obs-preview-toggle" (click)="toggleScreenshot()">
+          <app-unstable-badge featureId="obs-preview" />
           {{ 'streamPage.preview' | translate }} {{ screenshotEnabled() ? ('common.on' | translate) : ('common.off' | translate) }}
         </button>
         <span>{{ selectedItem()?.sourceName ? 'Выбран: ' + selectedItem()?.sourceName : 'Выберите источник' }}</span>

@@ -11,12 +11,11 @@
 
     <section class="faq-hero">
       <span class="eyebrow">{{ 'siteBuilder.help' | translate }}</span>
-      <h1 class="jk-display">FAQ</h1>
+      <h1 class="jk-display"><app-unstable-badge featureId="faq-documentation" /> FAQ</h1>
+      <app-feature-status-notice [featureIds]="['faq-documentation']" />
       <p class="faq-lead">
         {{ 'faqPage.7' | translate }}
       </p>
-      <p class="faq-stability-note" role="note">{{ 'faq.translationUnstable' | translate }}</p>
-
       <div class="faq-search-row">
         <tui-textfield class="faq-search">
           <tui-icon icon="@tui.search" />

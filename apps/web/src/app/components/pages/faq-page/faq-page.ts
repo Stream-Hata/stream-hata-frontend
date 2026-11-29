@@ -16,11 +16,24 @@ import { I18nService } from '@api/i18n.service';
 import { VoiceSearchService } from '@api/voice-search.service';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton, TuiIcon, TuiInput, TuiLink, TuiTextfield } from '@taiga-ui/core';
+import { FeatureStatusNotice } from '../../ui/feature-status-notice';
 import { Logo } from '../../ui/logo/logo';
+import { UnstableBadge } from '../../ui/unstable-badge/unstable-badge';
 import { FAQ_CATEGORIES, FAQ_ITEMS } from './faq.data';
 
 @Component({
-	imports: [RouterLink, TuiButton, TuiIcon, TuiInput, TuiLink, TuiTextfield, Logo, TranslatePipe],
+	imports: [
+		RouterLink,
+		TuiButton,
+		TuiIcon,
+		TuiInput,
+		TuiLink,
+		TuiTextfield,
+		Logo,
+		TranslatePipe,
+		UnstableBadge,
+		FeatureStatusNotice,
+	],
 	selector: 'app-faq-page',
 	styleUrl: './faq-page.scss',
 	templateUrl: './faq-page.html',

@@ -19,6 +19,8 @@ export const EN = {
 	'admin.featureStatus.tuiPlugins': 'TUI editor plugins',
 	'admin.featureStatus.androidTui': 'TUI editor on Android',
 	'admin.featureStatus.webgl': '3D and WebGL widgets',
+	'admin.featureStatus.documentation': 'Documentation and FAQ',
+	'admin.featureStatus.obsPreview': 'OBS preview',
 	'common.close': 'Close',
 	'security.title': 'Security',
 	'security.subtitle': 'Dangerous files, code, mods, and fraud attempts.',

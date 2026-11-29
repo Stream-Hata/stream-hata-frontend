@@ -88,6 +88,7 @@
             <div class="chat-target-wrap">
               <span class="jk-caption">{{ i18n.t('chat.externalSend') }}</span>
               <app-unstable-badge featureId="chat-external-send" />
+              <app-feature-status-notice [featureIds]="['chat-external-send']" />
               <tui-textfield class="chat-target">
                 <input tuiInput type="text" [placeholder]="i18n.t('chat.target')" [value]="target()" (input)="target.set($any($event.target).value)" />
               </tui-textfield>
