@@ -1,6 +1,7 @@
 import type { FeatureStatus, FeatureStatusKind } from '@api/feature-status.service';
 import type { TranslationKey } from '@api/i18n.service';
 import { Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { FeatureStatusAdminService } from '@api/feature-status-admin.service';
 import { I18nService } from '@api/i18n.service';
 import { TuiButton, TuiCheckbox } from '@taiga-ui/core';
@@ -30,12 +31,13 @@ const FEATURE_LABELS: Record<string, TranslationKey> = {
 	'game-discussions': 'admin.featureStatus.gameDiscussions',
 	'event-reminders': 'admin.featureStatus.eventReminders',
 	'obs-widgets': 'admin.featureStatus.obsWidgets',
+	'sitePage': 'admin.featureStatus.sitePage',
 };
 
 const STATUS_OPTIONS: FeatureStatusKind[] = ['untested', 'unstable', 'experimental', 'maintenance'];
 
 @Component({
-	imports: [TuiButton, TuiCheckbox],
+	imports: [FormsModule, TuiButton, TuiCheckbox],
 	selector: 'app-admin-feature-status',
 	styleUrl: './feature-status.scss',
 	template: `
@@ -61,7 +63,7 @@ const STATUS_OPTIONS: FeatureStatusKind[] = ['untested', 'unstable', 'experiment
 							<div class="feature-status-options">
 								@for (status of statusOptions; track status) {
 									<label class="feature-toggle">
-										<input tuiCheckbox type="checkbox" [checked]="hasStatus(feature.id, status)" (change)="toggle(feature.id, status, $event)" />
+										<input tuiCheckbox type="checkbox" [ngModel]="hasStatus(feature.id, status)" (ngModelChange)="toggle(feature.id, status, $event)" [ngModelOptions]="{standalone: true}" />
 										<span>{{ statusLabel(status) }}</span>
 									</label>
 								}
@@ -93,7 +95,9 @@ export class FeatureStatusAdminPage {
 
 	featureLabel(id: string): string {
 		const key = FEATURE_LABELS[id];
-		return key ? this.i18n.t(key) : id;
+		return key
+			? this.i18n.t(key)
+			: this.i18n.t('admin.featureStatus.otherFeature', { name: this.readableFeatureId(id) });
 	}
 
 	hasStatus(id: string, status: FeatureStatusKind): boolean {
@@ -120,8 +124,7 @@ export class FeatureStatusAdminPage {
 		});
 	}
 
-	toggle(id: string, status: FeatureStatusKind, event: Event): void {
-		const checked = (event.target as HTMLInputElement).checked;
+	toggle(id: string, status: FeatureStatusKind, checked: boolean): void {
 		const next = { ...this.stages() };
 		const selected = new Set(next[id] ?? []);
 		if (checked) {
@@ -164,5 +167,12 @@ export class FeatureStatusAdminPage {
 				Array.isArray(value) ? value : [value],
 			]),
 		);
+	}
+
+	private readableFeatureId(id: string): string {
+		return id
+			.replace(/([a-z\d])([A-Z])/g, '$1 $2')
+			.replace(/[-_]+/g, ' ')
+			.trim();
 	}
 }

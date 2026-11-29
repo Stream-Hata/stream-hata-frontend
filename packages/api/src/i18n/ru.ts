@@ -12,6 +12,8 @@ export const RU = {
 	'admin.featureStatus.saving': 'Сохраняем…',
 	'admin.featureStatus.loadError': 'Не удалось загрузить список функций.',
 	'admin.featureStatus.saveError': 'Не удалось сохранить статусы функций.',
+	'admin.featureStatus.otherFeature': 'Другая функция: {name}',
+	'admin.featureStatus.sitePage': 'Страница сайта стримера',
 	'admin.featureStatus.streamerSites': 'Сайты стримеров',
 	'admin.featureStatus.viewerPlaylists': 'Плейлисты зрителей',
 	'admin.featureStatus.streamerPlaylists': 'Плейлист стримера',

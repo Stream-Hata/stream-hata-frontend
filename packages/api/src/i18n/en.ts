@@ -11,6 +11,8 @@ export const EN = {
 	'admin.featureStatus.saving': 'Saving…',
 	'admin.featureStatus.loadError': 'Could not load feature list.',
 	'admin.featureStatus.saveError': 'Could not save feature statuses.',
+	'admin.featureStatus.otherFeature': 'Other feature: {name}',
+	'admin.featureStatus.sitePage': 'Streamer site page',
 	'admin.featureStatus.streamerSites': 'Streamer sites',
 	'admin.featureStatus.viewerPlaylists': 'Viewer playlists',
 	'admin.featureStatus.streamerPlaylists': 'Streamer playlist',
