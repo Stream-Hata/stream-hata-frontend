@@ -63,9 +63,9 @@
       }
     </div>
     <div class="site-design-controls">
-      <label class="site-color-field"><span class="jk-label">{{ i18n.t('siteBuilder.accent') }}</span><tui-textfield><input tuiInputColor [value]="design().accentColor" (input)="setAccentColor($event)" /></tui-textfield></label>
-      <label class="site-color-field"><span class="jk-label">{{ i18n.t('siteBuilder.background') }}</span><tui-textfield><input tuiInputColor [value]="design().backgroundColor" (input)="setBackgroundColor($event)" /></tui-textfield></label>
-      <div class="site-background-upload"><span class="jk-label">{{ i18n.t('siteBuilder.backgroundImage') }}</span><label tuiInputFiles><input type="file" tuiInputFiles accept="image/avif,image/gif,image/jpeg,image/png,image/webp" (change)="setBackgroundImage($event)" /></label><span class="jk-caption">{{ design().backgroundImage ? i18n.t('siteBuilder.backgroundLoaded') : i18n.t('siteBuilder.imageSizeHint') }}</span></div>
+      <label class="site-color-field"><span class="jk-label">{{ i18n.t('siteBuilder.accent') }}</span><tui-textfield><input tuiInputColor [formControl]="accentColor" (input)="setAccentColor(accentColor.value)" /></tui-textfield></label>
+      <label class="site-color-field"><span class="jk-label">{{ i18n.t('siteBuilder.background') }}</span><tui-textfield><input tuiInputColor [formControl]="backgroundColor" (input)="setBackgroundColor(backgroundColor.value)" /></tui-textfield></label>
+      <div class="site-background-upload"><span class="jk-label">{{ i18n.t('siteBuilder.backgroundImage') }}</span><label tuiInputFiles><input type="file" tuiInputFiles [formControl]="backgroundImage" accept="image/avif,image/gif,image/jpeg,image/png,image/webp" (change)="setBackgroundImage($event)" /></label><span class="jk-caption">{{ design().backgroundImage ? i18n.t('siteBuilder.backgroundLoaded') : i18n.t('siteBuilder.imageSizeHint') }}</span></div>
       @if (design().backgroundImage) {
         <button type="button" tuiButton appearance="flat" (click)="clearBackgroundImage()">{{ i18n.t('siteBuilder.removeBackground') }}</button>
       }

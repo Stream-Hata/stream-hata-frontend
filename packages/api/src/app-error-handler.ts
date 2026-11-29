@@ -24,6 +24,9 @@ export class AppErrorHandler implements ErrorHandler {
 				// storage unavailable
 			}
 		}
-		this.status.fail('Что-то пошло не так. Попробуйте обновить приложение.');
+		const details = error instanceof Error
+			? `${error.name}: ${error.message}\n${error.stack ?? ''}`
+			: String(error);
+		this.status.fail('Что-то пошло не так. Попробуйте обновить приложение.', details);
 	}
 }

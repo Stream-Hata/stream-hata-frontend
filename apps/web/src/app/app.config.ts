@@ -20,6 +20,12 @@ export const appConfig: ApplicationConfig = {
 			withPreloading(PreloadAllModules),
 			withViewTransitions({
 				skipInitialTransition: true,
+				onViewTransitionCreated: ({ transition }) => {
+					const isDesktop =
+						navigator.userAgent.includes('NamelessStreamHataDesktop') ||
+						'__TAURI_INTERNALS__' in window;
+					if (isDesktop) transition.skipTransition();
+				},
 			}),
 		),
 		provideTaiga(),

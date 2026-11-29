@@ -1025,6 +1025,7 @@ export const RU = {
 	'siteBuilder.toolGroupRemove': 'Удалить группу',
 	'siteBuilder.toolCellColor': 'Цвет ячейки',
 	'common.appError': 'Ошибка приложения',
+	'common.errorDetails': 'Технические сведения',
 	'common.refreshPage': 'Обновить',
 	'shell.virusTitle': 'Это приложение является вирусом',
 	'shell.virusWarning': 'Вы решили, что это приложение является вирусом, и используете его на свой страх и риск.',

@@ -96,7 +96,15 @@ export class App {
 				hideBootLoader();
 			}
 			if (event instanceof NavigationError) {
-				status.fail('Не удалось открыть страницу. Проверьте соединение и попробуйте снова.');
+				console.error('[Router] Navigation failed', event.url, event.error);
+				const error = event.error;
+				const detail = error instanceof Error
+					? `${error.name}: ${error.message}\n${error.stack ?? ''}`
+					: String(error);
+				status.fail(
+					'Не удалось открыть страницу. Проверьте соединение и попробуйте снова.',
+					`Route: ${event.url}\n${detail}`,
+				);
 				hideBootLoader();
 			}
 		});

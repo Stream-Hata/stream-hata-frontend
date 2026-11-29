@@ -10,6 +10,12 @@
       <tui-icon icon="@tui.triangle-alert" />
       <strong>{{ 'common.appError' | translate }}</strong>
       <span>{{ error }}</span>
+      @if (status.details(); as details) {
+        <details class="app-error-details">
+          <summary>{{ 'common.errorDetails' | translate }}</summary>
+          <pre>{{ details }}</pre>
+        </details>
+      }
       <button appearance="primary" tuiButton type="button" (click)="reload()">{{ 'common.refreshPage' | translate }}</button>
     </div>
   </div>

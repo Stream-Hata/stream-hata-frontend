@@ -7,3 +7,6 @@
 .app-error-card tui-icon { color: #ff5c5c; font-size: 36px; }
 .app-error-card strong { font: var(--font-h3); }
 .app-error-card span { color: var(--text-secondary); font: var(--font-body-sm); }
+.app-error-details { width: 100%; text-align: left; }
+.app-error-details summary { color: var(--text-secondary); font: var(--font-body-sm); cursor: pointer; }
+.app-error-details pre { overflow: auto; max-height: 260px; margin: 8px 0 0; padding: 10px; border-radius: var(--radius-md); background: var(--surface-raised); color: var(--text-primary); font: 11px/1.45 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }

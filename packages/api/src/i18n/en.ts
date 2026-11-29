@@ -1022,6 +1022,7 @@ export const EN = {
 	'siteBuilder.toolGroupRemove': 'Remove group',
 	'siteBuilder.toolCellColor': 'Cell color',
 	'common.appError': 'Application error',
+	'common.errorDetails': 'Technical details',
 	'common.refreshPage': 'Refresh',
 	'shell.virusTitle': 'This application is a virus',
 	'shell.virusWarning': 'You decided this application is a virus and are using it at your own risk.',

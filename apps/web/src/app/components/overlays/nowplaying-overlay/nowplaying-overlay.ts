@@ -110,6 +110,7 @@ export class NowPlayingOverlay {
 	private audioFallbacks: string[] = [];
 	private audioFallbackIndex = -1;
 	private resolvingYandexId = '';
+	private readonly yandexAudioCache = new Map<string, string[]>();
 	readonly thumbnailUrl = computed(() => {
 		const videoId = this.currentId();
 
@@ -462,7 +463,7 @@ export class NowPlayingOverlay {
 	}
 
 	handleVideoError(): void {
-		if (this.currentKind() === 'audio') {
+		if (this.currentKind() === 'audio' || this.currentKind() === 'yandex') {
 			this.recoverAudio();
 			return;
 		}
@@ -521,23 +522,37 @@ export class NowPlayingOverlay {
 	}
 
 	private resolveYandexTrack(track: Track): void {
+		const cachedSources = this.yandexAudioCache.get(track.videoId);
+		if (cachedSources?.length) {
+			this.audioFallbacks = cachedSources;
+			this.audioFallbackIndex = 0;
+			this.activeAudioUrl.set(this.mediaService.playUrl(cachedSources[0]));
+			return;
+		}
 		if (this.resolvingYandexId === track.videoId) return;
 		this.resolvingYandexId = track.videoId;
 		this.searchingAudio.set(true);
 		this.music.searchAudio(track.title, track.author, track.url).subscribe({
 			next: ({ sources }) => {
 				if (this.currentId() !== track.videoId) return;
+				this.resolvingYandexId = '';
 				this.searchingAudio.set(false);
 				this.audioFallbacks = sources.map((source) => source.url);
 				this.audioFallbackIndex = 0;
 				if (this.audioFallbacks.length) {
+					this.yandexAudioCache.set(track.videoId, this.audioFallbacks);
+					if (this.yandexAudioCache.size > 64) {
+						const oldestId = this.yandexAudioCache.keys().next().value;
+						if (oldestId) this.yandexAudioCache.delete(oldestId);
+					}
 					this.activeAudioUrl.set(this.mediaService.playUrl(this.audioFallbacks[0]));
-				}
-				else { this.nextTrack();
+				} else {
+					this.nextTrack();
 				}
 			},
 			error: () => {
 				if (this.currentId() !== track.videoId) return;
+				this.resolvingYandexId = '';
 				this.searchingAudio.set(false);
 				this.nextTrack();
 			},

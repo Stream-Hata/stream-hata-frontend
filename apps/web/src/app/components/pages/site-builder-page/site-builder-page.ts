@@ -149,6 +149,9 @@ export default class SiteBuilderPage {
 	readonly slug = new FormControl('', { nonNullable: true });
 	readonly description = new FormControl('', { nonNullable: true });
 	readonly content = new FormControl('', { nonNullable: true });
+	readonly accentColor = new FormControl(DEFAULT_DESIGN.accentColor, { nonNullable: true });
+	readonly backgroundColor = new FormControl(DEFAULT_DESIGN.backgroundColor, { nonNullable: true });
+	readonly backgroundImage = new FormControl<File | null>(null);
 
 	constructor() {
 		this.load();
@@ -195,6 +198,8 @@ export default class SiteBuilderPage {
 					this.content.setValue(site.content);
 					this.published.set(site.published);
 					this.design.set(site.design ?? DEFAULT_DESIGN);
+					this.accentColor.setValue((site.design ?? DEFAULT_DESIGN).accentColor);
+					this.backgroundColor.setValue((site.design ?? DEFAULT_DESIGN).backgroundColor);
 				}
 				setTimeout(() => this.installToolbarHints(), 60);
 			});
@@ -262,15 +267,15 @@ export default class SiteBuilderPage {
 			accentColor: theme?.accentColor ?? current.accentColor,
 			backgroundColor: theme?.backgroundColor ?? current.backgroundColor,
 		}));
+		this.accentColor.setValue(theme?.accentColor ?? this.accentColor.value);
+		this.backgroundColor.setValue(theme?.backgroundColor ?? this.backgroundColor.value);
 	}
 
-	setAccentColor(event: Event): void {
-		const accentColor = (event.target as HTMLInputElement).value;
+	setAccentColor(accentColor: string): void {
 		this.design.update((current) => ({ ...current, preset: 'custom', accentColor }));
 	}
 
-	setBackgroundColor(event: Event): void {
-		const backgroundColor = (event.target as HTMLInputElement).value;
+	setBackgroundColor(backgroundColor: string): void {
 		this.design.update((current) => ({ ...current, preset: 'custom', backgroundColor }));
 	}
 
@@ -283,6 +288,7 @@ export default class SiteBuilderPage {
 		const input = event.target as HTMLInputElement;
 		const file = input.files?.[0];
 		input.value = '';
+		this.backgroundImage.setValue(null, { emitEvent: false });
 		if (!file) return;
 		this.uploading.set(true);
 		this.sites
@@ -304,7 +310,7 @@ export default class SiteBuilderPage {
 	}
 
 	preserveEditorSelection(): void {
-		this.editor()?.editorService.takeSelectionSnapshot();
+		this.editor()?.editorService?.takeSelectionSnapshot();
 	}
 
 	pickImages(input: HTMLInputElement): void {

@@ -103,7 +103,7 @@ export default class AppShell {
 	readonly unlockError = signal('');
 	readonly routeTransition = signal(false);
 	get supportsViewTransitions(): boolean {
-		return typeof document !== 'undefined' && typeof document.startViewTransition === 'function';
+		return !this.desktop && typeof document !== 'undefined' && typeof document.startViewTransition === 'function';
 	}
 
 	private readonly url = toSignal(
