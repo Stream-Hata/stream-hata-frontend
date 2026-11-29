@@ -11,6 +11,7 @@
 
       <nav class="nav-links">
         <a routerLink="/games" routerLinkActive="nav-link-active">{{ 'search.games' | translate }}</a>
+        <a routerLink="/suggest-game" routerLinkActive="nav-link-active">{{ 'landing.32' | translate }}</a>
         <a routerLink="/faq" routerLinkActive="nav-link-active">{{ 'common.faq' | translate }}</a>
         <a href="https://streamhata.rdpctd.dev/blog" target="_blank" rel="noopener noreferrer">{{ 'blog.title' | translate }}</a>
       </nav>
@@ -45,6 +46,7 @@
       >
         <a [href]="downloadUrl" (click)="closeMobileMenu()"><tui-icon icon="@tui.download" />{{ 'landing.34' | translate }}</a>
         <a routerLink="/games" (click)="closeMobileMenu()"><tui-icon icon="@tui.gamepad-2" />{{ 'search.games' | translate }}</a>
+        <a routerLink="/suggest-game" (click)="closeMobileMenu()"><tui-icon icon="@tui.message-square-plus" />{{ 'landing.32' | translate }}</a>
         <a routerLink="/faq" (click)="closeMobileMenu()"><tui-icon icon="@tui.circle-help" />{{ 'common.faq' | translate }}</a>
         <a href="https://streamhata.rdpctd.dev/blog" target="_blank" rel="noopener noreferrer" (click)="closeMobileMenu()"><tui-icon icon="@tui.newspaper" />{{ 'blog.title' | translate }}</a>
       </nav>
