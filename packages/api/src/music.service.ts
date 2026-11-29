@@ -58,6 +58,10 @@ export class MusicService {
 		return this.http.post<{ ok: boolean }>('rgg-sync/music/current', { videoId: videoId ?? '' });
 	}
 
+	replaceSource(videoId: string, url: string) {
+		return this.http.post<{ ok: boolean }>('rgg-sync/music/source', { videoId, url });
+	}
+
 	setStreamerPlaylistIndex(index: number) {
 		return this.http.post<{ ok: boolean; index: number }>('rgg-sync/music/streamer-playlist/index', { index });
 	}

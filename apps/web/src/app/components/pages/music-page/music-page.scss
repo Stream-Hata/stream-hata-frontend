@@ -173,6 +173,14 @@
 	margin: 0;
 }
 
+.streamer-artist-toggle {
+	justify-content: flex-start;
+	width: 100%;
+}
+
+.streamer-artist-toggle span { margin-left: auto; color: var(--text-tertiary); }
+
+
 .streamer-album-group {
 	padding-left: var(--space-sm);
 }
@@ -193,10 +201,10 @@
 	text-align: center;
 }
 
-.streamer-track-row img {
+.streamer-track-cover {
 	object-fit: cover;
-	width: 42px;
-	height: 42px;
+	width: 36px;
+	height: 36px;
 	border-radius: var(--radius-sm);
 }
 

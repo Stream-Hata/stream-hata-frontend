@@ -78,6 +78,10 @@ export class NowPlayingOverlay {
 	readonly streamerPlaylist = computed(() => this.state()?.streamerPlaylist?.tracks ?? []);
 	readonly playlist = computed(() => {
 		this.playbackRevision();
+		const selected = this.serverCurrent()?.videoId;
+		if (selected && this.streamerPlaylist().some((track) => track.videoId === selected)) {
+			return this.streamerPlaylist();
+		}
 		const requested = this.requestPlaylist().filter(
 			(track) => !this.completedTracks.has(this.completedTrackKey(track)),
 		);
@@ -90,7 +94,6 @@ export class NowPlayingOverlay {
 	private serverPlaylistIndexApplied = false;
 	readonly currentId = signal<string | null>(this.restoredPlayback.id);
 	readonly serverCurrent = signal<Track | null>(null);
-	private serverCurrentApplied = false;
 	readonly reloadKey = signal(0);
 	readonly finished = signal(false);
 	readonly current = computed<Track | null>(
@@ -106,13 +109,16 @@ export class NowPlayingOverlay {
 	readonly mediaDuration = signal(0);
 	readonly videoError = signal(false);
 	readonly activeAudioUrl = signal('');
+	readonly forceAudio = signal(false);
+	private repairedSourceFor = '';
 	readonly searchingAudio = signal(false);
 	private audioFallbacks: string[] = [];
 	private audioFallbackIndex = -1;
 	private resolvingYandexId = '';
 	private readonly yandexAudioCache = new Map<string, string[]>();
 	readonly thumbnailUrl = computed(() => {
-		const videoId = this.currentId();
+		const track = this.current();
+		const videoId = track ? this.sourceVideoId(track) : this.currentId();
 
 		return videoId && this.currentKind() === 'youtube'
 			? `rgg-sync/music/thumbnail?id=${encodeURIComponent(videoId)}`
@@ -124,7 +130,8 @@ export class NowPlayingOverlay {
 	private lastVideoKey = '';
 	private lastVideoUrl: SafeResourceUrl | null = null;
 	readonly videoUrl = computed<SafeResourceUrl | null>(() => {
-		const videoId = this.currentId();
+		const track = this.current();
+		const videoId = track ? this.sourceVideoId(track) : this.currentId();
 		const kind = this.currentKind();
 
 		if (!videoId || kind === 'audio' || kind === 'video') {
@@ -185,13 +192,12 @@ export class NowPlayingOverlay {
 		effect(() => {
 			const state = this.state();
 			const track = this.serverCurrent();
-			if (!state || this.serverCurrentApplied) return;
-
-			this.serverCurrentApplied = true;
-			const current = track && this.playlist().find((item) => item.videoId === track.videoId);
+			if (!state || !track || this.currentId() === track.videoId) return;
+			const current = this.playlist().find((item) => item.videoId === track.videoId);
 			if (current && !this.completedTracks.has(this.completedTrackKey(current))) {
 				this.finished.set(false);
 				this.currentId.set(track.videoId);
+				this.reloadKey.update((value) => value + 1);
 			}
 		});
 
@@ -272,6 +278,8 @@ export class NowPlayingOverlay {
 			this.thumbnailFailed.set(false);
 			this.videoError.set(false);
 			this.activeAudioUrl.set('');
+			this.forceAudio.set(false);
+			this.repairedSourceFor = '';
 			this.searchingAudio.set(false);
 			this.audioFallbacks = [];
 			this.audioFallbackIndex = -1;
@@ -411,6 +419,16 @@ export class NowPlayingOverlay {
 
 	onMediaPlaying(): void {
 		this.playbackStarted.set(true);
+		const track = this.current();
+		const recovered = this.audioFallbacks[this.audioFallbackIndex];
+		if (this.forceAudio() && track && recovered && this.repairedSourceFor !== `${track.videoId}|${recovered}`) {
+			this.repairedSourceFor = `${track.videoId}|${recovered}`;
+			this.music.replaceSource(track.videoId, recovered).subscribe({
+				error: () => {
+					this.repairedSourceFor = '';
+				},
+			});
+		}
 		this.paused.set(false);
 		this.needsGesture.set(false);
 		this.clearGestureTimer();
@@ -454,6 +472,19 @@ export class NowPlayingOverlay {
 		this.nextTrack();
 	}
 
+	private sourceVideoId(track: Track): string {
+		try {
+			const url = new URL(track.url, location.href);
+			const host = url.hostname.toLowerCase();
+			if (host === 'youtu.be') return url.pathname.split('/').filter(Boolean)[0] ?? track.videoId;
+			const queryId = url.searchParams.get('v');
+			if (queryId) return queryId;
+			return url.pathname.match(/\/embed\/([^/]+)/)?.[1] ?? track.videoId;
+		} catch {
+			return track.videoId;
+		}
+	}
+
 	private normalizeMediaURL(value: string): string {
 		try {
 			return new URL(value, location.href).href;
@@ -463,7 +494,8 @@ export class NowPlayingOverlay {
 	}
 
 	handleVideoError(): void {
-		if (this.currentKind() === 'audio' || this.currentKind() === 'yandex') {
+		if (this.currentKind() === 'audio' || this.currentKind() === 'yandex' || this.currentKind() === 'youtube') {
+			this.forceAudio.set(this.currentKind() === 'youtube');
 			this.recoverAudio();
 			return;
 		}

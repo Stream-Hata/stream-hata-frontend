@@ -2,6 +2,7 @@ import type { HttpErrorResponse } from '@angular/common/http';
 import type { MusicListResponse, Track } from '@shared/types/music';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { AppSettingsService } from '@api/app-settings.service';
 import { I18nService } from '@api/i18n.service';
 import { MusicService } from '@api/music.service';
 import { saveTextFile } from '@shared/helpers/save-file';
@@ -109,6 +110,7 @@ const EMPTY: MusicListResponse = {
 })
 export default class MusicPage {
 	private readonly service = inject(MusicService);
+	readonly appSettings = inject(AppSettingsService);
 	private readonly i18n = inject(I18nService);
 	private readonly destroyRef = inject(DestroyRef);
 	private readonly refresh = signal(0);
@@ -117,6 +119,9 @@ export default class MusicPage {
 	readonly playlistLink = signal('');
 	readonly streamerTrackLink = signal('');
 	readonly streamerPlaylistCollapsed = signal(false);
+	readonly collapsedArtists = signal<ReadonlySet<string>>(new Set());
+	readonly sortField = signal<'artist' | 'album'>('artist');
+	readonly sortAscending = signal(true);
 	readonly queueingTrackId = signal<string | null>(null);
 	readonly queueError = signal('');
 	readonly filter = signal('');
@@ -128,11 +133,18 @@ export default class MusicPage {
 		const today = new Date().toLocaleDateString('en-CA');
 
 		const filter = this.filter().trim().toLocaleLowerCase('ru-RU');
-		return this.data().tracks.filter((track) => {
+		const tracks = this.data().tracks.filter((track) => {
 			const addedToday = new Date(track.lastAddedAt).toLocaleDateString('en-CA') === today;
 			const matches = !filter || [track.title, track.author, track.album, track.videoId]
 				.some((value) => value.toLocaleLowerCase('ru-RU').includes(filter));
 			return addedToday && matches;
+		});
+		const direction = this.sortAscending() ? 1 : -1;
+		const field = this.sortField();
+		return tracks.sort((left, right) => {
+			const primary = (field === 'artist' ? left.author : left.album).localeCompare(field === 'artist' ? right.author : right.album, this.i18n.language());
+			const secondary = (field === 'artist' ? left.album : left.author).localeCompare(field === 'artist' ? right.album : right.author, this.i18n.language());
+			return direction * (primary || secondary || left.title.localeCompare(right.title, this.i18n.language()));
 		});
 	});
 
@@ -170,6 +182,50 @@ export default class MusicPage {
 	});
 
 	readonly favoriteTracks = computed(() => this.data().favorites ?? []);
+
+	toggleTrackSort(field: 'artist' | 'album'): void {
+		if (this.sortField() === field) {
+			this.sortAscending.update((value) => !value);
+		} else {
+			this.sortField.set(field);
+			this.sortAscending.set(true);
+		}
+	}
+
+	toggleArtist(key: string): void {
+		const next = new Set(this.collapsedArtists());
+		if (next.has(key)) {
+			next.delete(key);
+		} else {
+			next.add(key);
+		}
+		this.collapsedArtists.set(next);
+	}
+
+	playTrack(track: Track): void {
+		this.service.setCurrent(track.videoId).subscribe({ next: () => this.refresh.update((value) => value + 1) });
+	}
+
+	playStreamerTrack(track: Track, index: number): void {
+		this.queueingTrackId.set(track.videoId);
+		this.queueError.set('');
+		this.service
+			.setStreamerPlaylistIndex(index)
+			.pipe(
+				switchMap(() => this.service.setCurrent(track.videoId)),
+				takeUntilDestroyed(this.destroyRef),
+			)
+			.subscribe({
+				next: () => {
+					this.queueingTrackId.set(null);
+					this.refresh.update((value) => value + 1);
+				},
+				error: () => {
+					this.queueingTrackId.set(null);
+					this.queueError.set(this.i18n.t('musicPage.queueError'));
+				},
+			});
+	}
 
 	readonly data = toSignal(
 		merge(timer(0, 7000), toObservable(this.refresh)).pipe(

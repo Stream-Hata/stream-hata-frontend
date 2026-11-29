@@ -2,7 +2,7 @@
   <span class="nowplaying-kicker">NOW PLAYING</span>
   <article class="nowplaying-card">
     @if (current(); as track) {
-      @if (track.kind === 'audio' || track.kind === 'yandex') {
+      @if (track.kind === 'audio' || track.kind === 'yandex' || forceAudio()) {
         <audio
           class="nowplaying-media nowplaying-media-audio"
           autoplay
@@ -33,7 +33,7 @@
           (loadedmetadata)="onMediaMetadata($event)"
           tuiMedia
         ></video>
-      } @else if (videoUrl(); as video) {
+      } @else if (!forceAudio() && videoUrl(); as video) {
         <iframe
           id="nowplaying-player"
           class="nowplaying-video"

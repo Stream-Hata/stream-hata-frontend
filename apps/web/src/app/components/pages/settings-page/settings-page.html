@@ -140,6 +140,11 @@
                 </div>
 
                 <div class="cfg-row">
+                  <div class="cfg-text"><span class="cfg-label">{{ i18n.t('settings.musicAlbumCovers') }}</span><span class="jk-caption">{{ i18n.t('settings.musicAlbumCoversHint') }}</span></div>
+                  <input type="checkbox" tuiSwitch [checked]="appSettings.showMusicAlbumCovers()" (change)="appSettings.showMusicAlbumCovers.set($any($event.target).checked)" [attr.aria-label]="i18n.t('settings.musicAlbumCovers')" />
+                </div>
+
+                <div class="cfg-row">
                   <span class="cfg-label">{{ i18n.t('settings.density') }}</span>
                   <tui-segmented
                     [activeItemIndex]="densityIndex()"

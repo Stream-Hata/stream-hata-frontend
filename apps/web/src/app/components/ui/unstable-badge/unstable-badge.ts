@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { FeatureStatusService } from '@api/feature-status.service';
 import { I18nService } from '@api/i18n.service';
 import { TuiBadge } from '@taiga-ui/kit';
@@ -19,4 +19,11 @@ export class UnstableBadge {
 	]));
 
 	readonly visible = computed(() => this.statusType() !== null);
+
+	constructor() {
+		effect(() => this.status.register([
+			...this.featureIds(),
+			...(this.featureId() ? [this.featureId() as string] : []),
+		]));
+	}
 }

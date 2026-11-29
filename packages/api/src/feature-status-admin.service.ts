@@ -10,7 +10,7 @@ export class FeatureStatusAdminService {
 		return this.http.get<FeatureStatus>('rgg-sync/features/admin');
 	}
 
-	save(statuses: Record<string, FeatureStatusKind>) {
-		return this.http.put<FeatureStatus>('rgg-sync/features/admin', { statuses });
+	save(stages: Record<string, FeatureStatusKind[]>) {
+		return this.http.put<FeatureStatus>('rgg-sync/features/admin', { stages });
 	}
 }

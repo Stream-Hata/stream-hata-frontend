@@ -1,18 +1,42 @@
-import type { FeatureStatusKind } from '@api/feature-status.service';
 import type { TranslationKey } from '@api/i18n.service';
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { FeatureStatusService } from '@api/feature-status.service';
 import { I18nService } from '@api/i18n.service';
 
-const STATUS_ORDER: FeatureStatusKind[] = ['maintenance', 'unstable', 'experimental', 'untested'];
+const FEATURE_LABELS: Record<string, TranslationKey> = {
+	'streamer-sites': 'admin.featureStatus.streamerSites',
+	'viewer-playlists': 'admin.featureStatus.viewerPlaylists',
+	'streamer-playlists': 'admin.featureStatus.streamerPlaylists',
+	'yandex-music': 'admin.featureStatus.yandexMusic',
+	'chat-external-send': 'admin.featureStatus.externalChatSend',
+	'tui-editor-plugins': 'admin.featureStatus.tuiPlugins',
+	'android-tui-editor': 'admin.featureStatus.androidTui',
+	'webgl-3d': 'admin.featureStatus.webgl',
+	'faq-documentation': 'admin.featureStatus.documentation',
+	'obs-preview': 'admin.featureStatus.obsPreview',
+	'site-page-editor': 'admin.featureStatus.sitePageEditor',
+	'site-theme-editor': 'admin.featureStatus.siteThemeEditor',
+	'site-custom-domain': 'admin.featureStatus.siteCustomDomain',
+	'site-screenshot-slider': 'admin.featureStatus.siteScreenshotSlider',
+	'music-viewer-requests': 'admin.featureStatus.musicViewerRequests',
+	'music-play-next': 'admin.featureStatus.musicPlayNext',
+	'music-yandex-import': 'admin.featureStatus.musicYandexImport',
+	'music-favorites': 'admin.featureStatus.musicFavorites',
+	'music-audio-recovery': 'admin.featureStatus.musicAudioRecovery',
+	'game-public-catalog': 'admin.featureStatus.gamePublicCatalog',
+	'game-details': 'admin.featureStatus.gameDetails',
+	'game-discussions': 'admin.featureStatus.gameDiscussions',
+	'event-reminders': 'admin.featureStatus.eventReminders',
+	'obs-widgets': 'admin.featureStatus.obsWidgets',
+};
 
 @Component({
 	selector: 'app-feature-status-notice',
 	template: `
-		@if (labels().length) {
+		@for (item of items(); track item.id) {
 			<aside class="feature-status-notice" role="status">
-				<strong>{{ i18n.t('status.notice') }}</strong>
-				<span>{{ labels().join(' · ') }}</span>
+				<strong>{{ i18n.t('status.notice') }} {{ item.label }}</strong>
+				<span>{{ item.stages.join(' · ') }}</span>
 			</aside>
 		}
 	`,
@@ -34,13 +58,14 @@ export class FeatureStatusNotice {
 	readonly featureIds = input.required<readonly string[]>();
 	readonly i18n = inject(I18nService);
 	private readonly status = inject(FeatureStatusService);
-	readonly labels = computed(() => {
-		const current = this.status.statuses();
-		const assigned = new Set(
-			this.featureIds()
-				.map((id) => current.get(id))
-				.filter((value): value is FeatureStatusKind => Boolean(value)),
-		);
-		return STATUS_ORDER.filter((value) => assigned.has(value)).map((value) => this.i18n.t(`status.${value}` as TranslationKey));
-	});
+	readonly items = computed(() => this.featureIds().flatMap((id) => {
+		const stages = this.status.stagesFor(id);
+		if (!stages.length) return [];
+		const labelKey = FEATURE_LABELS[id];
+		return [{ id, label: labelKey ? this.i18n.t(labelKey) : id, stages: stages.map((stage) => this.i18n.t(`status.${stage}` as TranslationKey)) }];
+	}));
+
+	constructor() {
+		effect(() => this.status.register(this.featureIds()));
+	}
 }

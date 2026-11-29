@@ -30,6 +30,7 @@ interface PersistedSettings {
 	idleCat: boolean;
 	idleCharacter: 'warrant' | 'cat' | 'custom';
 	customCharacter: string;
+	showMusicAlbumCovers: boolean;
 }
 
 const STORAGE_KEY = 'nsh.app-settings';
@@ -49,6 +50,7 @@ const DEFAULTS: PersistedSettings = {
 	idleCat: true,
 	idleCharacter: 'warrant',
 	customCharacter: '',
+	showMusicAlbumCovers: false,
 };
 
 const ACCENT_BACKGROUND = '#0F0817';
@@ -109,6 +111,7 @@ export class AppSettingsService {
 	readonly idleCat = signal(DEFAULTS.idleCat);
 	readonly idleCharacter = signal(DEFAULTS.idleCharacter);
 	readonly customCharacter = signal(DEFAULTS.customCharacter);
+	readonly showMusicAlbumCovers = signal(DEFAULTS.showMusicAlbumCovers);
 	readonly accentContrast = computed(() =>
 		contrastRatio(this.accent(), ACCENT_BACKGROUND).toFixed(1),
 	);
@@ -148,6 +151,7 @@ export class AppSettingsService {
 			idleCat: this.idleCat(),
 			idleCharacter: this.idleCharacter(),
 			customCharacter: this.customCharacter(),
+			showMusicAlbumCovers: this.showMusicAlbumCovers(),
 		};
 	}
 
@@ -312,6 +316,7 @@ export class AppSettingsService {
 			this.idleCat.set(parsed.idleCat ?? DEFAULTS.idleCat);
 			this.idleCharacter.set(parsed.idleCharacter ?? DEFAULTS.idleCharacter);
 			this.customCharacter.set(parsed.customCharacter ?? DEFAULTS.customCharacter);
+			this.showMusicAlbumCovers.set(parsed.showMusicAlbumCovers ?? DEFAULTS.showMusicAlbumCovers);
 		} catch {
 			// ignore broken storage
 		}

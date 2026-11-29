@@ -3,7 +3,7 @@ import type { TranslationKey } from '@api/i18n.service';
 import { Component, inject, signal } from '@angular/core';
 import { FeatureStatusAdminService } from '@api/feature-status-admin.service';
 import { I18nService } from '@api/i18n.service';
-import { TuiButton } from '@taiga-ui/core';
+import { TuiButton, TuiCheckbox, TuiLabel } from '@taiga-ui/core';
 
 const FEATURE_LABELS: Record<string, TranslationKey> = {
 	'streamer-sites': 'admin.featureStatus.streamerSites',
@@ -16,12 +16,26 @@ const FEATURE_LABELS: Record<string, TranslationKey> = {
 	'webgl-3d': 'admin.featureStatus.webgl',
 	'faq-documentation': 'admin.featureStatus.documentation',
 	'obs-preview': 'admin.featureStatus.obsPreview',
+	'site-page-editor': 'admin.featureStatus.sitePageEditor',
+	'site-theme-editor': 'admin.featureStatus.siteThemeEditor',
+	'site-custom-domain': 'admin.featureStatus.siteCustomDomain',
+	'site-screenshot-slider': 'admin.featureStatus.siteScreenshotSlider',
+	'music-viewer-requests': 'admin.featureStatus.musicViewerRequests',
+	'music-play-next': 'admin.featureStatus.musicPlayNext',
+	'music-yandex-import': 'admin.featureStatus.musicYandexImport',
+	'music-favorites': 'admin.featureStatus.musicFavorites',
+	'music-audio-recovery': 'admin.featureStatus.musicAudioRecovery',
+	'game-public-catalog': 'admin.featureStatus.gamePublicCatalog',
+	'game-details': 'admin.featureStatus.gameDetails',
+	'game-discussions': 'admin.featureStatus.gameDiscussions',
+	'event-reminders': 'admin.featureStatus.eventReminders',
+	'obs-widgets': 'admin.featureStatus.obsWidgets',
 };
 
 const STATUS_OPTIONS: FeatureStatusKind[] = ['untested', 'unstable', 'experimental', 'maintenance'];
 
 @Component({
-	imports: [TuiButton],
+	imports: [TuiButton, TuiCheckbox, TuiLabel],
 	selector: 'app-admin-feature-status',
 	styleUrl: './feature-status.scss',
 	template: `
@@ -46,8 +60,8 @@ const STATUS_OPTIONS: FeatureStatusKind[] = ['untested', 'unstable', 'experiment
 							</div>
 							<div class="feature-status-options">
 								@for (status of statusOptions; track status) {
-									<label class="feature-toggle">
-										<input type="checkbox" [checked]="statuses()[feature.id] === status" (change)="toggle(feature.id, status, $event)" />
+									<label class="feature-toggle" tuiLabel>
+										<input tuiCheckbox type="checkbox" [checked]="hasStatus(feature.id, status)" (change)="toggle(feature.id, status, $event)" />
 										<span>{{ statusLabel(status) }}</span>
 									</label>
 								}
@@ -66,7 +80,7 @@ export class FeatureStatusAdminPage {
 	readonly statusOptions = STATUS_OPTIONS;
 	readonly i18n = inject(I18nService);
 	readonly features = signal<FeatureStatus['features']>([]);
-	readonly statuses = signal<Record<string, FeatureStatusKind>>({});
+	readonly stages = signal<Record<string, FeatureStatusKind[]>>({});
 	readonly loading = signal(true);
 	readonly saving = signal(false);
 	readonly saved = signal(false);
@@ -82,6 +96,10 @@ export class FeatureStatusAdminPage {
 		return key ? this.i18n.t(key) : id;
 	}
 
+	hasStatus(id: string, status: FeatureStatusKind): boolean {
+		return this.stages()[id]?.includes(status) ?? false;
+	}
+
 	constructor() {
 		this.load();
 	}
@@ -92,7 +110,7 @@ export class FeatureStatusAdminPage {
 		this.service.load().subscribe({
 			next: (snapshot) => {
 				this.features.set(snapshot.features ?? []);
-				this.statuses.set(this.fromSnapshot(snapshot));
+				this.stages.set(this.fromSnapshot(snapshot));
 				this.loading.set(false);
 			},
 			error: () => {
@@ -103,10 +121,16 @@ export class FeatureStatusAdminPage {
 	}
 
 	toggle(id: string, status: FeatureStatusKind, event: Event): void {
-		const next = { ...this.statuses() };
-		if ((event.target as HTMLInputElement).checked) next[id] = status;
-		else if (next[id] === status) delete next[id];
-		this.statuses.set(next);
+		const checked = (event.target as HTMLInputElement).checked;
+		const next = { ...this.stages() };
+		const selected = new Set(next[id] ?? []);
+		if (checked) {
+			selected.add(status);
+		} else {
+			selected.delete(status);
+		}
+		next[id] = this.statusOptions.filter((item) => selected.has(item));
+		this.stages.set(next);
 		this.saved.set(false);
 	}
 
@@ -114,10 +138,10 @@ export class FeatureStatusAdminPage {
 		this.saving.set(true);
 		this.error.set('');
 		this.saved.set(false);
-		this.service.save(this.statuses()).subscribe({
+		this.service.save(this.stages()).subscribe({
 			next: (snapshot) => {
 				this.features.set(snapshot.features ?? []);
-				this.statuses.set(this.fromSnapshot(snapshot));
+				this.stages.set(this.fromSnapshot(snapshot));
 				this.saved.set(true);
 				this.saving.set(false);
 			},
@@ -128,8 +152,17 @@ export class FeatureStatusAdminPage {
 		});
 	}
 
-	private fromSnapshot(snapshot: FeatureStatus): Record<string, FeatureStatusKind> {
-		if (snapshot.statuses) return { ...snapshot.statuses };
-		return Object.fromEntries(snapshot.unstable.map((id) => [id, 'unstable' as const]));
+	private fromSnapshot(snapshot: FeatureStatus): Record<string, FeatureStatusKind[]> {
+		if (snapshot.stages) {
+			return Object.fromEntries(
+				Object.entries(snapshot.stages).map(([id, values]) => [id, [...values]]),
+			);
+		}
+		return Object.fromEntries(
+			Object.entries(snapshot.statuses ?? {}).map(([id, value]) => [
+				id,
+				Array.isArray(value) ? value : [value],
+			]),
+		);
 	}
 }
