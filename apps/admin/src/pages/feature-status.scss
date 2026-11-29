@@ -21,6 +21,7 @@
 	transition:
 		background-color var(--motion-micro) var(--ease-standard),
 		border-color var(--motion-micro) var(--ease-standard);
+	transform: translateY(0);
 	appearance: none;
 	place-items: center;
 }
