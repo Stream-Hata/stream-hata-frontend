@@ -2628,6 +2628,8 @@ export const EN = {
 	'musicPage.sortAlbum': 'Sort by album',
 	'musicPage.collapseArtist': 'Collapse artist',
 	'musicPage.expandArtist': 'Expand artist',
+	'musicPage.collapseAlbum': 'Collapse album',
+	'musicPage.expandAlbum': 'Expand album',
 	'musicPage.sourceRepairFailed': 'Could not save the working source link',
 	'musicPage.toTelegram': 'To Telegram',
 	'musicPage.adding': 'Adding…',

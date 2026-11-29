@@ -77,20 +77,25 @@
                 @if (!collapsedArtists().has(artist.key)) {
                   @for (album of artist.albums; track album.key) {
                     <div class="streamer-album-group">
-                      <h4 class="jk-caption">{{ album.title }}</h4>
-                      <div class="streamer-track-list">
-                        @for (item of album.tracks; track item.track.videoId) {
-                          <article class="streamer-track-row">
-                            <span class="streamer-track-index jk-caption">{{ item.playlistIndex + 1 }}</span>
-                            @if (appSettings.showMusicAlbumCovers() && item.track.thumbnail) { <img class="streamer-track-cover" [alt]="item.track.album || item.track.title" [src]="item.track.thumbnail" loading="lazy" /> }
-                            <div class="streamer-track-meta"><strong>{{ item.track.title }}</strong><span class="jk-caption">{{ item.track.author }}@if (item.track.album) { · {{ item.track.album }} }</span></div>
-                            <button type="button" appearance="flat" size="s" tuiButton [disabled]="!!queueingTrackId()" (click)="playStreamerTrack(item.track, item.playlistIndex)"><tui-icon icon="@tui.play" />{{ 'musicPage.playTrack' | translate }}</button>
-                            @if (item.track.links[0]; as sourceLink) { <a class="jk-link" [href]="sourceLink" target="_blank" rel="noopener">{{ 'musicPage.openSource' | translate }}</a> }
-                            <button type="button" appearance="flat" size="s" tuiButton (click)="toggleFavorite(item.track.videoId)"><tui-icon [icon]="isFavorite(item.track.videoId) ? '@tui.heart' : '@tui.heart-plus'" /> {{ isFavorite(item.track.videoId) ? ('musicPage.unfavorite' | translate) : ('musicPage.favorite' | translate) }}</button>
-                            <button type="button" appearance="flat" size="s" tuiButton (click)="removeStreamerTrack(item.track.videoId)" [attr.aria-label]="'attrs.125' | translate"><tui-icon icon="@tui.trash-2" /></button>
-                          </article>
-                        }
-                      </div>
+                      <button class="streamer-album-toggle" type="button" appearance="flat" tuiButton [attr.aria-expanded]="!collapsedAlbums().has(albumCollapseKey(artist.key, album.key))" [attr.aria-label]="(collapsedAlbums().has(albumCollapseKey(artist.key, album.key)) ? 'musicPage.expandAlbum' : 'musicPage.collapseAlbum') | translate" (click)="toggleAlbum(albumCollapseKey(artist.key, album.key))">
+                        <tui-icon [icon]="collapsedAlbums().has(albumCollapseKey(artist.key, album.key)) ? '@tui.chevron-down' : '@tui.chevron-up'" />
+                        {{ album.title }} <span class="jk-caption">{{ album.tracks.length }}</span>
+                      </button>
+                      @if (!collapsedAlbums().has(albumCollapseKey(artist.key, album.key))) {
+                        <div class="streamer-track-list">
+                          @for (item of album.tracks; track item.track.videoId) {
+                            <article class="streamer-track-row">
+                              <span class="streamer-track-index jk-caption">{{ item.playlistIndex + 1 }}</span>
+                              @if (appSettings.showMusicAlbumCovers() && item.track.thumbnail) { <img class="streamer-track-cover" [alt]="item.track.album || item.track.title" [src]="item.track.thumbnail" loading="lazy" /> }
+                              <div class="streamer-track-meta"><strong>{{ item.track.title }}</strong><span class="jk-caption">{{ item.track.author }}@if (item.track.album) { · {{ item.track.album }} }</span></div>
+                              <button type="button" appearance="flat" size="s" tuiButton [disabled]="!!queueingTrackId()" (click)="playStreamerTrack(item.track, item.playlistIndex)"><tui-icon icon="@tui.play" />{{ 'musicPage.playTrack' | translate }}</button>
+                              @if (item.track.links[0]; as sourceLink) { <a class="jk-link" [href]="sourceLink" target="_blank" rel="noopener">{{ 'musicPage.openSource' | translate }}</a> }
+                              <button type="button" appearance="flat" size="s" tuiButton (click)="toggleFavorite(item.track.videoId)"><tui-icon [icon]="isFavorite(item.track.videoId) ? '@tui.heart' : '@tui.heart-plus'" /> {{ isFavorite(item.track.videoId) ? ('musicPage.unfavorite' | translate) : ('musicPage.favorite' | translate) }}</button>
+                              <button type="button" appearance="flat" size="s" tuiButton (click)="removeStreamerTrack(item.track.videoId)" [attr.aria-label]="'attrs.125' | translate"><tui-icon icon="@tui.trash-2" /></button>
+                            </article>
+                          }
+                        </div>
+                      }
                     </div>
                   }
                 }

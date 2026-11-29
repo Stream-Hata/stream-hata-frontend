@@ -178,8 +178,13 @@
 	width: 100%;
 }
 
-.streamer-artist-toggle span { margin-left: auto; color: var(--text-tertiary); }
+.streamer-artist-toggle span,
+.streamer-album-toggle span { margin-left: auto; color: var(--text-tertiary); }
 
+.streamer-album-toggle {
+	justify-content: flex-start;
+	width: 100%;
+}
 
 .streamer-album-group {
 	padding-left: var(--space-sm);

@@ -120,6 +120,7 @@ export default class MusicPage {
 	readonly streamerTrackLink = signal('');
 	readonly streamerPlaylistCollapsed = signal(false);
 	readonly collapsedArtists = signal<ReadonlySet<string>>(new Set());
+	readonly collapsedAlbums = signal<ReadonlySet<string>>(new Set());
 	readonly sortField = signal<'artist' | 'album'>('artist');
 	readonly sortAscending = signal(true);
 	readonly queueingTrackId = signal<string | null>(null);
@@ -200,6 +201,20 @@ export default class MusicPage {
 			next.add(key);
 		}
 		this.collapsedArtists.set(next);
+	}
+
+	albumCollapseKey(artistKey: string, albumKey: string): string {
+		return `${artistKey}:${albumKey}`;
+	}
+
+	toggleAlbum(key: string): void {
+		const next = new Set(this.collapsedAlbums());
+		if (next.has(key)) {
+			next.delete(key);
+		} else {
+			next.add(key);
+		}
+		this.collapsedAlbums.set(next);
 	}
 
 	playTrack(track: Track): void {

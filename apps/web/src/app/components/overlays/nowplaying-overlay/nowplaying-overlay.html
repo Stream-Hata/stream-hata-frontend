@@ -59,6 +59,9 @@
         @if (searchingAudio()) {
           <span class="nowplaying-error">{{ 'nowPlayingOverlay.2' | translate }}</span>
         }
+        @if (sourceRepairFailed()) {
+          <span class="nowplaying-error">{{ 'musicPage.sourceRepairFailed' | translate }}</span>
+        }
         @if (videoError() && track.kind !== 'audio') {
           <span class="nowplaying-error">{{ 'nowPlayingOverlay.1' | translate }}</span>
         }

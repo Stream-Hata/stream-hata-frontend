@@ -2631,6 +2631,8 @@ export const RU = {
 	'musicPage.sortAlbum': 'Сортировать по альбому',
 	'musicPage.collapseArtist': 'Свернуть исполнителя',
 	'musicPage.expandArtist': 'Развернуть исполнителя',
+	'musicPage.collapseAlbum': 'Свернуть альбом',
+	'musicPage.expandAlbum': 'Развернуть альбом',
 	'musicPage.sourceRepairFailed': 'Не удалось сохранить рабочую ссылку',
 	'musicPage.toTelegram': 'В Telegram',
 	'musicPage.adding': 'Добавляем…',

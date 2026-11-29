@@ -112,6 +112,7 @@ export class NowPlayingOverlay {
 	readonly forceAudio = signal(false);
 	private repairedSourceFor = '';
 	readonly searchingAudio = signal(false);
+	readonly sourceRepairFailed = signal(false);
 	private audioFallbacks: string[] = [];
 	private audioFallbackIndex = -1;
 	private resolvingYandexId = '';
@@ -280,6 +281,7 @@ export class NowPlayingOverlay {
 			this.activeAudioUrl.set('');
 			this.forceAudio.set(false);
 			this.repairedSourceFor = '';
+			this.sourceRepairFailed.set(false);
 			this.searchingAudio.set(false);
 			this.audioFallbacks = [];
 			this.audioFallbackIndex = -1;
@@ -421,11 +423,13 @@ export class NowPlayingOverlay {
 		this.playbackStarted.set(true);
 		const track = this.current();
 		const recovered = this.audioFallbacks[this.audioFallbackIndex];
-		if (this.forceAudio() && track && recovered && this.repairedSourceFor !== `${track.videoId}|${recovered}`) {
+		if (track && recovered && this.repairedSourceFor !== `${track.videoId}|${recovered}`) {
 			this.repairedSourceFor = `${track.videoId}|${recovered}`;
 			this.music.replaceSource(track.videoId, recovered).subscribe({
+				next: () => this.sourceRepairFailed.set(false),
 				error: () => {
 					this.repairedSourceFor = '';
+					this.sourceRepairFailed.set(true);
 				},
 			});
 		}
