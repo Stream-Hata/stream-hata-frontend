@@ -12,7 +12,7 @@ export const desktopGuard: CanActivateFn = async () => {
 		'__TAURI_INTERNALS__' in window;
 
 	if (!desktop) {
-		return router.parseUrl('/games');
+		return router.parseUrl('/');
 	}
 
 	const profile = await firstValueFrom(
