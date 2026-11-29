@@ -102,8 +102,16 @@ export default class AppShell {
 	readonly unlockPin = signal('');
 	readonly unlockError = signal('');
 	readonly routeTransition = signal(false);
-	get supportsViewTransitions(): boolean {
-		return !this.desktop && typeof document !== 'undefined' && typeof document.startViewTransition === 'function';
+	readonly showScrollToTop = signal(false);
+
+	onMainScroll(event: Event): void {
+		this.showScrollToTop.set((event.currentTarget as HTMLElement).scrollTop > 480);
+	}
+
+	scrollToTop(): void {
+		const scrollContainer = document.querySelector<HTMLElement>('.main-scroll');
+		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		scrollContainer?.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
 	}
 
 	private readonly url = toSignal(

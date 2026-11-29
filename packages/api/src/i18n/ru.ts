@@ -604,6 +604,7 @@ export const RU = {
 	'nav.admin': 'Админка',
 	'shell.search': 'Поиск...',
 	'shell.searchLabel': 'Поиск по панели',
+	'shell.scrollToTop': 'Прокрутить вверх',
 	'shell.notifications': 'Уведомления',
 	'shell.profile': 'Профиль',
 	'shell.offline': 'Стрим не обнаружен',

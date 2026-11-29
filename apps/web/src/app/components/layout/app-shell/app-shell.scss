@@ -203,7 +203,6 @@
 	min-height: 0;
 	scrollbar-gutter: stable;
 	overscroll-behavior: contain;
-	view-transition-name: route-content;
 }
 
 .topbar {
@@ -299,17 +298,50 @@
 }
 
 .page-route-enter {
-	animation: page-route-enter 220ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+	animation: page-route-enter 240ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+	will-change: opacity, transform;
 }
 
 @keyframes page-route-enter {
 	from {
 		opacity: 0;
+		transform: translate3d(0, 10px, 0);
 	}
 
 	to {
 		opacity: 1;
+		transform: translate3d(0, 0, 0);
 	}
+}
+
+.scroll-to-top {
+	position: fixed;
+	right: max(24px, env(safe-area-inset-right));
+	bottom: max(24px, env(safe-area-inset-bottom));
+	z-index: 120;
+	width: 48px;
+	min-width: 48px;
+	height: 48px;
+	padding: 0;
+	border-radius: 50%;
+	box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+}
+
+.scroll-to-top-enter {
+	animation: scroll-top-enter 180ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.scroll-to-top-leave {
+	animation: scroll-top-leave 130ms ease-in both;
+}
+
+@keyframes scroll-top-enter {
+	from { opacity: 0; transform: translateY(6px) scale(0.96); }
+	to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes scroll-top-leave {
+	to { opacity: 0; transform: translateY(4px) scale(0.96); }
 }
 
 .backdrop {
@@ -317,7 +349,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.page-route-enter {
+	.page-route-enter,
+	.scroll-to-top-enter,
+	.scroll-to-top-leave {
 		animation-duration: 1ms;
 	}
 }

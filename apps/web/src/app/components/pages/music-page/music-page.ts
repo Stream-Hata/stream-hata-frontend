@@ -131,7 +131,7 @@ export default class MusicPage {
 	readonly streamerPlaylistCollapsed = signal(false);
 	readonly collapsedArtists = signal<ReadonlySet<string>>(new Set());
 	readonly collapsedAlbums = signal<ReadonlySet<string>>(new Set());
-	readonly sortField = signal<'artist' | 'album'>('artist');
+	readonly sortField = signal<'artist' | 'album' | 'year'>('artist');
 	readonly sortAscending = signal(true);
 	readonly queueingTrackId = signal<string | null>(null);
 	readonly queueError = signal('');
@@ -153,8 +153,18 @@ export default class MusicPage {
 		const direction = this.sortAscending() ? 1 : -1;
 		const field = this.sortField();
 		return tracks.sort((left, right) => {
-			const primary = (field === 'artist' ? left.author : left.album).localeCompare(field === 'artist' ? right.author : right.album, this.i18n.language());
-			const secondary = (field === 'artist' ? left.album : left.author).localeCompare(field === 'artist' ? right.album : right.author, this.i18n.language());
+			const primary = field === 'year'
+				? left.year - right.year
+				: (field === 'artist' ? left.author : left.album).localeCompare(
+					field === 'artist' ? right.author : right.album,
+					this.i18n.language(),
+				);
+			const secondary = field === 'year'
+				? left.author.localeCompare(right.author, this.i18n.language())
+				: (field === 'artist' ? left.album : left.author).localeCompare(
+					field === 'artist' ? right.album : right.author,
+					this.i18n.language(),
+				);
 			return direction * (primary || secondary || left.title.localeCompare(right.title, this.i18n.language()));
 		});
 	});
@@ -194,7 +204,7 @@ export default class MusicPage {
 
 	readonly favoriteTracks = computed(() => this.data().favorites ?? []);
 
-	toggleTrackSort(field: 'artist' | 'album'): void {
+	toggleTrackSort(field: 'artist' | 'album' | 'year'): void {
 		if (this.sortField() === field) {
 			this.sortAscending.update((value) => !value);
 		} else {

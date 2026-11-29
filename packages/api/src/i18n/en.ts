@@ -602,6 +602,7 @@ export const EN = {
 	'nav.admin': 'Admin',
 	'shell.search': 'Search...',
 	'shell.searchLabel': 'Search the panel',
+	'shell.scrollToTop': 'Scroll to top',
 	'shell.notifications': 'Notifications',
 	'shell.profile': 'Profile',
 	'shell.offline': 'Stream is offline',
