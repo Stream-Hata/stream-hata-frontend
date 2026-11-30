@@ -36,7 +36,11 @@ const FEATURE_LABELS: Record<string, TranslationKey> = {
 		@for (item of items(); track item.id) {
 			<aside class="feature-status-notice" role="status">
 				<strong>{{ i18n.t('status.notice') }} {{ item.label }}</strong>
-				<span>{{ item.stages.join(' · ') }}</span>
+				<ul>
+					@for (stage of item.stages; track stage.label) {
+						<li><strong>{{ stage.label }}:</strong> {{ stage.description }}</li>
+					}
+				</ul>
 			</aside>
 		}
 	`,
@@ -52,6 +56,7 @@ const FEATURE_LABELS: Record<string, TranslationKey> = {
 			font: var(--font-caption, 12px/1.45 sans-serif);
 		}
 		.feature-status-notice strong { color: var(--text-primary, #fff); font-weight: 600; }
+		.feature-status-notice ul { display: grid; gap: 3px; margin: 0; padding-inline-start: 18px; }
 	`,
 })
 export class FeatureStatusNotice {
@@ -62,7 +67,14 @@ export class FeatureStatusNotice {
 		const stages = this.status.stagesFor(id);
 		if (!stages.length) return [];
 		const labelKey = FEATURE_LABELS[id];
-		return [{ id, label: labelKey ? this.i18n.t(labelKey) : id, stages: stages.map((stage) => this.i18n.t(`status.${stage}` as TranslationKey)) }];
+		return [{
+			id,
+			label: labelKey ? this.i18n.t(labelKey) : id,
+			stages: stages.map((stage) => ({
+				label: this.i18n.t(`status.${stage}` as TranslationKey),
+				description: this.i18n.t(`status.${stage}.description` as TranslationKey),
+			})),
+		}];
 	}));
 
 	constructor() {
