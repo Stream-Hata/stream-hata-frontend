@@ -91,14 +91,18 @@ export class NowPlayingOverlay {
 		const requested = requestTracks.filter(
 			(track) => !this.completedTracks.has(this.completedTrackKey(track)),
 		);
-		if (selected && this.streamerPlaylist().some((track) => track.videoId === selected)) {
-			return [...this.streamerPlaylist(), ...requested];
+		const streamerTracks = this.streamerPlaylist();
+		if (selected && streamerTracks.some((track) => track.videoId === selected)) {
+			return [...streamerTracks, ...requested];
 		}
 		const selectedRequest = requestTracks.find((track) => track.videoId === selected);
 		if (selectedRequest) {
 			return [selectedRequest, ...requested.filter((track) => track.videoId !== selectedRequest.videoId)];
 		}
-		return requested.length ? requested : this.streamerPlaylist();
+		if (serverTrack) {
+			return [serverTrack, ...requested, ...streamerTracks];
+		}
+		return requested.length ? requested : streamerTracks;
 	});
 
 	private readonly restoredPlayback = this.storedPlayback();
@@ -131,6 +135,7 @@ export class NowPlayingOverlay {
 	private resolvingYandexId = '';
 	private readonly yandexAudioCache = new Map<string, string[]>();
 	private lastControlRevision: number | null = null;
+	private readonly remotePlaybackLoaded = signal(false);
 	readonly thumbnailUrl = computed(() => {
 		const track = this.current();
 		const videoId = track ? this.sourceVideoId(track) : this.currentId();
@@ -190,6 +195,12 @@ export class NowPlayingOverlay {
 			const remote = this.remotePlayback();
 			if (!remote) return;
 			this.serverCurrent.set(remote.track);
+			if (!this.remotePlaybackLoaded()) {
+				this.remotePlaybackLoaded.set(true);
+				this.lastControlRevision = remote.commandRevision;
+				if (remote.track) this.currentId.set(remote.track.videoId);
+				return;
+			}
 			if (this.lastControlRevision === null) {
 				this.lastControlRevision = remote.commandRevision;
 				return;
@@ -294,6 +305,7 @@ export class NowPlayingOverlay {
 		effect(() => {
 			const videoId = this.currentId();
 			this.reloadKey();
+			if (!this.remotePlaybackLoaded()) return;
 			const restorePosition = !this.restoredPositionApplied && videoId === this.restoredPlayback.id;
 			this.restoredPositionApplied = true;
 			this.mediaCurrentTime.set(restorePosition ? this.restoredPlayback.time : 0);

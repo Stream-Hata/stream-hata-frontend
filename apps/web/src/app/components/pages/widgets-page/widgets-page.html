@@ -22,14 +22,6 @@
         <p class="widget-token-error" role="alert">{{ tokenError() }}</p>
       }
     </div>
-    <div class="widget-actions">
-      <button type="button" appearance="primary" tuiButton [disabled]="tokenBusy()" (click)="createWidgetToken()">
-        {{ widgetToken() ? 'Обновить токен' : 'Создать токен' }}
-      </button>
-      @if (widgetToken()) {
-        <button type="button" appearance="flat" tuiButton [disabled]="tokenBusy()" (click)="revokeWidgetToken()">{{ 'common.withdraw' | translate }}</button>
-      }
-    </div>
   </section>
 
   <div class="widgets-grid">

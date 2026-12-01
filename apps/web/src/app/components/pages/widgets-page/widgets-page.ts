@@ -73,8 +73,14 @@ export default class WidgetsPage {
 		this.twitch.login().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
 			next: (profile) => {
 				if (!profile.valid || !profile.user?.twitchId) return;
-				this.channelId.set(profile.user.twitchId);
-				this.widgetToken.set(this.readWidgetToken(profile.user.twitchId));
+				const channelId = profile.user.twitchId;
+				this.channelId.set(channelId);
+				const token = this.readWidgetToken(channelId);
+				if (token) {
+					this.widgetToken.set(token);
+					return;
+				}
+				this.createWidgetToken();
 			},
 			error: () => this.tokenError.set('Войди в Twitch, чтобы настроить доступ OBS.'),
 		});
