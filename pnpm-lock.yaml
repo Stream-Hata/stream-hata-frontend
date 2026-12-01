@@ -77,6 +77,9 @@ importers:
       '@taiga-ui/styles':
         specifier: ^5.24.0
         version: 5.24.0(@taiga-ui/design-tokens@0.320.0)
+      '@tauri-apps/plugin-global-shortcut':
+        specifier: ^2.4.1
+        version: 2.4.1
       '@types/luxon':
         specifier: ^3.7.5
         version: 3.7.5
@@ -2789,6 +2792,12 @@ packages:
     resolution: {integrity: sha512-QxhVjPwZ74/ToAQsDX6SjnXHUvbrr+Skke9vcEb6nygElT21j4/g6oqUj0btypSYi7yE1khdXzXUZTKiuX6GBQ==}
     peerDependencies:
       '@taiga-ui/design-tokens': ~0.320.0
+
+  '@tauri-apps/api@2.13.0':
+    resolution: {integrity: sha512-O0uLpOZcFxbHMtkSv8sE6WNTuoUu4pOHtKQn0R6GPAFNJaOgaFa+LrR3emw1jRWA9ebVC8PZUS3Q2p881yFNrA==}
+
+  '@tauri-apps/plugin-global-shortcut@2.4.1':
+    resolution: {integrity: sha512-NVCoQ0ShDFncsj9f8iAzhRBTnsJj5sf60vOjcV6emeQHzmEFd6+RXH+fUHHuJAbEYP4mdT2vGlvVOG7tMr/e8g==}
 
   '@tiptap/core@3.32.0':
     resolution: {integrity: sha512-Ghh2h02GKSqzytQGcLV4espYOG4EHxjj0MsrUB2Vnr47xmlZYRf6r7k2J09H+JpBdaGrWwrTkyBEi5i3c3yy2Q==}
@@ -8741,6 +8750,12 @@ snapshots:
     dependencies:
       '@taiga-ui/design-tokens': 0.320.0
 
+  '@tauri-apps/api@2.13.0': {}
+
+  '@tauri-apps/plugin-global-shortcut@2.4.1':
+    dependencies:
+      '@tauri-apps/api': 2.13.0
+
   '@tiptap/core@3.32.0(@tiptap/pm@3.32.0)':
     dependencies:
       '@tiptap/pm': 3.32.0
@@ -9197,7 +9212,7 @@ snapshots:
 
   '@vue/compiler-core@3.5.42':
     dependencies:
-      '@babel/parser': 7.29.8
+      '@babel/parser': 7.29.14
       '@vue/shared': 3.5.42
       entities: 7.0.1
       estree-walker: 2.0.2
@@ -9210,7 +9225,7 @@ snapshots:
 
   '@vue/compiler-sfc@3.5.42':
     dependencies:
-      '@babel/parser': 7.29.8
+      '@babel/parser': 7.29.14
       '@vue/compiler-core': 3.5.42
       '@vue/compiler-dom': 3.5.42
       '@vue/compiler-ssr': 3.5.42

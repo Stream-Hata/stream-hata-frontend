@@ -68,6 +68,7 @@ export interface WidgetConfig {
 	donation?: DonationWidgetConfig;
 	showVideo?: boolean;
 	showControls?: boolean;
+	showLabel?: boolean;
 	juryShowProgress?: boolean;
 	juryShowTimer?: boolean;
 	juryShowChannel?: boolean;

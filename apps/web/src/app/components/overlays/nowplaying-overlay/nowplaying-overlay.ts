@@ -13,7 +13,7 @@ import {
 	untracked,
 	ViewChild,
 } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { DomSanitizer } from '@angular/platform-browser';
 import { MediaService } from '@api/media.service';
 import { MusicService } from '@api/music.service';
@@ -60,6 +60,13 @@ export class NowPlayingOverlay {
 		{ initialValue: null as MusicListResponse | null },
 	);
 
+	readonly remotePlayback = toSignal(
+		timer(0, 1000).pipe(
+			switchMap(() => this.music.current(this.lastControlRevision ?? undefined).pipe(catchError(() => of(null)))),
+		),
+		{ initialValue: null },
+	);
+
 	readonly config = toSignal(
 		this.configService
 			.watch('nowplaying')
@@ -78,13 +85,19 @@ export class NowPlayingOverlay {
 	readonly streamerPlaylist = computed(() => this.state()?.streamerPlaylist?.tracks ?? []);
 	readonly playlist = computed(() => {
 		this.playbackRevision();
-		const selected = this.serverCurrent()?.videoId;
-		if (selected && this.streamerPlaylist().some((track) => track.videoId === selected)) {
-			return this.streamerPlaylist();
-		}
-		const requested = this.requestPlaylist().filter(
+		const serverTrack = this.serverCurrent();
+		const selected = serverTrack?.videoId;
+		const requestTracks = this.requestPlaylist();
+		const requested = requestTracks.filter(
 			(track) => !this.completedTracks.has(this.completedTrackKey(track)),
 		);
+		if (selected && this.streamerPlaylist().some((track) => track.videoId === selected)) {
+			return [...this.streamerPlaylist(), ...requested];
+		}
+		const selectedRequest = requestTracks.find((track) => track.videoId === selected);
+		if (selectedRequest) {
+			return [selectedRequest, ...requested.filter((track) => track.videoId !== selectedRequest.videoId)];
+		}
 		return requested.length ? requested : this.streamerPlaylist();
 	});
 
@@ -117,6 +130,7 @@ export class NowPlayingOverlay {
 	private audioFallbackIndex = -1;
 	private resolvingYandexId = '';
 	private readonly yandexAudioCache = new Map<string, string[]>();
+	private lastControlRevision: number | null = null;
 	readonly thumbnailUrl = computed(() => {
 		const track = this.current();
 		const videoId = track ? this.sourceVideoId(track) : this.currentId();
@@ -128,7 +142,9 @@ export class NowPlayingOverlay {
 
 	readonly showVideo = computed(() => this.config().config.showVideo !== false);
 	readonly showControls = computed(() => this.config().config.showControls !== false);
+	readonly showLabel = computed(() => this.config().config.showLabel !== false);
 	private lastVideoKey = '';
+	private playerReady = false;
 	private lastVideoUrl: SafeResourceUrl | null = null;
 	readonly videoUrl = computed<SafeResourceUrl | null>(() => {
 		const track = this.current();
@@ -170,15 +186,22 @@ export class NowPlayingOverlay {
 	});
 
 	constructor() {
-		this.music
-			.current()
-			.pipe(takeUntilDestroyed(this.destroyRef))
-			.subscribe({
-				next: ({ track }) => {
-					this.serverCurrent.set(track);
-				},
-				error: () => undefined,
-			});
+		effect(() => {
+			const remote = this.remotePlayback();
+			if (!remote) return;
+			this.serverCurrent.set(remote.track);
+			if (this.lastControlRevision === null) {
+				this.lastControlRevision = remote.commandRevision;
+				return;
+			}
+			for (const command of remote.commands) {
+				if (command.revision <= this.lastControlRevision) continue;
+				this.lastControlRevision = command.revision;
+				if (command.action === 'toggle') this.togglePlayback();
+				if (command.action === 'next') this.skipTrack();
+			}
+			this.lastControlRevision = Math.max(this.lastControlRevision, remote.commandRevision);
+		});
 
 		effect(() => {
 			const state = this.state();
@@ -195,7 +218,8 @@ export class NowPlayingOverlay {
 			const track = this.serverCurrent();
 			if (!state || !track || this.currentId() === track.videoId) return;
 			const current = this.playlist().find((item) => item.videoId === track.videoId);
-			if (current && !this.completedTracks.has(this.completedTrackKey(current))) {
+			if (current) {
+				this.forgetCompletedTrack(current);
 				this.finished.set(false);
 				this.currentId.set(track.videoId);
 				this.reloadKey.update((value) => value + 1);
@@ -274,6 +298,7 @@ export class NowPlayingOverlay {
 			this.restoredPositionApplied = true;
 			this.mediaCurrentTime.set(restorePosition ? this.restoredPlayback.time : 0);
 			this.videoSeekApplied = false;
+			this.playerReady = false;
 			this.persistCurrent(videoId, restorePosition ? this.restoredPlayback.time : 0);
 			this.music.setCurrent(videoId).subscribe({ error: () => undefined });
 			this.thumbnailFailed.set(false);
@@ -315,7 +340,11 @@ export class NowPlayingOverlay {
 
 	@HostListener('window:message', ['$event'])
 	onMessage(event: MessageEvent): void {
-		if (!event.origin.includes('youtube.com')) {
+		if (
+			!event.origin.includes('youtube.com') ||
+			event.source !== this.player?.nativeElement.contentWindow ||
+			!this.playerReady
+		) {
 			return;
 		}
 
@@ -338,6 +367,8 @@ export class NowPlayingOverlay {
 
 	onVideoLoad(event: Event): void {
 		const frame = event.target as HTMLIFrameElement;
+		if (frame !== this.player?.nativeElement) return;
+		this.playerReady = true;
 
 		this.listenToPlayer(frame);
 		setTimeout(() => this.listenToPlayer(frame), 1000);
@@ -635,6 +666,8 @@ export class NowPlayingOverlay {
 			}
 			this.finished.set(true);
 			this.currentId.set(null);
+			this.serverCurrent.set(null);
+			this.music.setCurrent(null).subscribe({ error: () => undefined });
 			this.playbackRevision.update((value) => value + 1);
 			this.clearEndTimer();
 			setTimeout(() => {
@@ -775,6 +808,16 @@ export class NowPlayingOverlay {
 		if (!track) return;
 
 		this.completedTracks.add(this.completedTrackKey(track));
+		this.playbackRevision.update((value) => value + 1);
+		try {
+			localStorage.setItem('nsh.nowplaying.completed', JSON.stringify([...this.completedTracks].slice(-1000)));
+		} catch {
+			// storage may be unavailable
+		}
+	}
+
+	private forgetCompletedTrack(track: Track): void {
+		if (!this.completedTracks.delete(this.completedTrackKey(track))) return;
 		this.playbackRevision.update((value) => value + 1);
 		try {
 			localStorage.setItem('nsh.nowplaying.completed', JSON.stringify([...this.completedTracks].slice(-1000)));

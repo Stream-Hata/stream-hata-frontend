@@ -9,6 +9,13 @@ export interface AudioSearchSource {
 	durationSeconds: number;
 }
 
+export type MusicControlAction = 'toggle' | 'next';
+
+export interface MusicPlaybackCommand {
+	revision: number;
+	action: MusicControlAction;
+}
+
 @Injectable({ providedIn: 'root' })
 export class MusicService {
 	private readonly http = inject(HttpClient);
@@ -50,8 +57,19 @@ export class MusicService {
 		});
 	}
 
-	current() {
-		return this.http.get<{ track: Track | null }>('rgg-sync/music/current');
+	current(afterRevision?: number) {
+		return this.http.get<{
+			track: Track | null;
+			commandRevision: number;
+			commandAction: MusicControlAction | '';
+			commands: MusicPlaybackCommand[];
+		}>('rgg-sync/music/current', {
+			params: afterRevision === undefined ? {} : { after: afterRevision },
+		});
+	}
+
+	control(action: MusicControlAction) {
+		return this.http.post<{ ok: boolean; commandRevision: number }>('rgg-sync/music/control', { action });
 	}
 
 	setCurrent(videoId: string | null) {

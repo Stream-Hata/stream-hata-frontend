@@ -31,6 +31,8 @@ interface PersistedSettings {
 	idleCharacter: 'warrant' | 'cat' | 'custom';
 	customCharacter: string;
 	showMusicAlbumCovers: boolean;
+	musicPauseHotkey: string;
+	musicNextHotkey: string;
 }
 
 const STORAGE_KEY = 'nsh.app-settings';
@@ -51,6 +53,8 @@ const DEFAULTS: PersistedSettings = {
 	idleCharacter: 'warrant',
 	customCharacter: '',
 	showMusicAlbumCovers: false,
+	musicPauseHotkey: 'Ctrl+Alt+P',
+	musicNextHotkey: 'Ctrl+Alt+ArrowRight',
 };
 
 const ACCENT_BACKGROUND = '#0F0817';
@@ -112,6 +116,8 @@ export class AppSettingsService {
 	readonly idleCharacter = signal(DEFAULTS.idleCharacter);
 	readonly customCharacter = signal(DEFAULTS.customCharacter);
 	readonly showMusicAlbumCovers = signal(DEFAULTS.showMusicAlbumCovers);
+	readonly musicPauseHotkey = signal(DEFAULTS.musicPauseHotkey);
+	readonly musicNextHotkey = signal(DEFAULTS.musicNextHotkey);
 	readonly accentContrast = computed(() =>
 		contrastRatio(this.accent(), ACCENT_BACKGROUND).toFixed(1),
 	);
@@ -152,6 +158,8 @@ export class AppSettingsService {
 			idleCharacter: this.idleCharacter(),
 			customCharacter: this.customCharacter(),
 			showMusicAlbumCovers: this.showMusicAlbumCovers(),
+			musicPauseHotkey: this.musicPauseHotkey(),
+			musicNextHotkey: this.musicNextHotkey(),
 		};
 	}
 
@@ -317,6 +325,8 @@ export class AppSettingsService {
 			this.idleCharacter.set(parsed.idleCharacter ?? DEFAULTS.idleCharacter);
 			this.customCharacter.set(parsed.customCharacter ?? DEFAULTS.customCharacter);
 			this.showMusicAlbumCovers.set(parsed.showMusicAlbumCovers ?? DEFAULTS.showMusicAlbumCovers);
+			this.musicPauseHotkey.set(parsed.musicPauseHotkey ?? DEFAULTS.musicPauseHotkey);
+			this.musicNextHotkey.set(parsed.musicNextHotkey ?? DEFAULTS.musicNextHotkey);
 		} catch {
 			// ignore broken storage
 		}

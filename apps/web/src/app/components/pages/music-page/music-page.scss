@@ -18,6 +18,56 @@
 	font: var(--font-caption);
 }
 
+.music-shortcuts-card {
+	display: flex;
+	gap: var(--space-md);
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: var(--space-lg);
+	padding: var(--space-lg);
+}
+
+.music-shortcuts-card h2,
+.music-shortcuts-card p {
+	margin: 0;
+}
+
+.music-shortcuts-actions {
+	display: flex;
+	gap: var(--space-sm);
+	flex-wrap: wrap;
+	justify-content: flex-end;
+}
+
+.music-shortcuts-actions button {
+	display: inline-flex;
+	gap: var(--space-sm);
+	align-items: center;
+}
+
+.music-shortcuts-actions kbd {
+	padding: 2px 6px;
+	border: 1px solid var(--border-normal);
+	border-radius: var(--radius-sm);
+	font: var(--font-caption);
+}
+
+@media (width <= 760px) {
+	.music-shortcuts-card {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.music-shortcuts-actions {
+		justify-content: stretch;
+	}
+
+	.music-shortcuts-actions button {
+		justify-content: space-between;
+		width: 100%;
+	}
+}
+
 .table-wrap {
 	overflow: hidden;
 	border: 1px solid var(--border-normal);

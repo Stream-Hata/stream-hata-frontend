@@ -3,6 +3,7 @@ import type { MusicListResponse, Track } from '@shared/types/music';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { AppSettingsService } from '@api/app-settings.service';
+import { DesktopHotkeysService } from '@api/desktop-hotkeys.service';
 import { I18nService } from '@api/i18n.service';
 import { MusicService } from '@api/music.service';
 import { saveTextFile } from '@shared/helpers/save-file';
@@ -121,6 +122,7 @@ const EMPTY: MusicListResponse = {
 export default class MusicPage {
 	private readonly service = inject(MusicService);
 	readonly appSettings = inject(AppSettingsService);
+	readonly hotkeys = inject(DesktopHotkeysService);
 	private readonly i18n = inject(I18nService);
 	private readonly destroyRef = inject(DestroyRef);
 	private readonly refresh = signal(0);
@@ -238,7 +240,18 @@ export default class MusicPage {
 	}
 
 	playTrack(track: Track): void {
-		this.service.setCurrent(track.videoId).subscribe({ next: () => this.refresh.update((value) => value + 1) });
+		this.queueingTrackId.set(track.videoId);
+		this.queueError.set('');
+		this.service.setCurrent(track.videoId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+			next: () => {
+				this.queueingTrackId.set(null);
+				this.refresh.update((value) => value + 1);
+			},
+			error: () => {
+				this.queueingTrackId.set(null);
+				this.queueError.set(this.i18n.t('musicPage.playError'));
+			},
+		});
 	}
 
 	playStreamerTrack(track: Track, index: number): void {

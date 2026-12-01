@@ -1,8 +1,11 @@
 <div class="overlay-stage">
-  <span class="nowplaying-kicker">NOW PLAYING</span>
+  @if (showLabel()) {
+    <span class="nowplaying-kicker">{{ 'nowPlayingOverlay.title' | translate }}</span>
+  }
   <article class="nowplaying-card">
     @if (current(); as track) {
       @if (track.kind === 'audio' || track.kind === 'yandex' || forceAudio()) {
+        @for (mediaTrackId of [track.videoId]; track mediaTrackId) {
         <audio
           class="nowplaying-media nowplaying-media-audio"
           autoplay
@@ -16,8 +19,10 @@
           (error)="handleMediaError($event)"
           (loadedmetadata)="onMediaMetadata($event)"
           tuiMedia
-        ></audio>
+          ></audio>
+        }
       } @else if (track.kind === 'video') {
+        @for (mediaTrackId of [track.videoId]; track mediaTrackId) {
         <video
           class="nowplaying-media"
           autoplay
@@ -32,19 +37,22 @@
           (error)="handleMediaError($event)"
           (loadedmetadata)="onMediaMetadata($event)"
           tuiMedia
-        ></video>
+          ></video>
+        }
       } @else if (!forceAudio() && videoUrl(); as video) {
-        <iframe
-          id="nowplaying-player"
-          class="nowplaying-video"
-          title="Now playing"
-          referrerpolicy="strict-origin-when-cross-origin"
-          #player
-          [class.nowplaying-video-hidden]="!showVideo() || videoError()"
-          [src]="video"
-          (load)="onVideoLoad($event)"
-          allow="autoplay; encrypted-media"
-        ></iframe>
+        @for (playerTrackId of [currentId()]; track playerTrackId) {
+          <iframe
+            id="nowplaying-player"
+            class="nowplaying-video"
+            title="Now playing"
+            referrerpolicy="strict-origin-when-cross-origin"
+            #player
+            [class.nowplaying-video-hidden]="!showVideo() || videoError()"
+            [src]="video"
+            (load)="onVideoLoad($event)"
+            allow="autoplay; encrypted-media"
+          ></iframe>
+        }
       }
       @if ((track.kind === 'audio' || track.kind === 'yandex' || !showVideo() || videoError()) && (track.thumbnail || thumbnailUrl()) && !thumbnailFailed()) {
         <img alt=""
@@ -83,15 +91,15 @@
       }
     </article>
     @if (current()) {
-      <div class="nowplaying-controls">
-        @if (showControls()) {
+      @if (showControls()) {
+        <div class="nowplaying-controls">
           <button class="nowplaying-control" type="button" (click)="togglePlayback()">
             {{ paused() ? '▶ Играть' : '❚❚ Пауза' }}
           </button>
-        }
-        <button class="nowplaying-control nowplaying-skip" type="button" (click)="skipTrack()">
-          {{ 'nowPlayingOverlay.3' | translate }}
-        </button>
-      </div>
+          <button class="nowplaying-control nowplaying-skip" type="button" (click)="skipTrack()">
+            {{ 'nowPlayingOverlay.3' | translate }}
+          </button>
+        </div>
+      }
     }
   </div>

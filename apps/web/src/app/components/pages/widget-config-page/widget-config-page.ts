@@ -36,6 +36,7 @@ import { AlertPreview } from '../../widgets/alert-preview/alert-preview';
 import { DonationConfig } from '../../widgets/donation-config/donation-config';
 import { HotbarConfig } from '../../widgets/hotbar-config/hotbar-config';
 import { HotbarPreview } from '../../widgets/hotbar-preview/hotbar-preview';
+import { NowPlayingLabelSetting } from '../../widgets/now-playing-label-setting/now-playing-label-setting';
 import { RouletteConfigForm } from '../../widgets/roulette-config/roulette-config';
 
 const STYLE_LABELS: Record<string, string> = {
@@ -88,6 +89,7 @@ const KIND_TITLES: Record<string, string> = {
 		DonationConfig,
 		HotbarConfig,
 		HotbarPreview,
+		NowPlayingLabelSetting,
 		RouletteConfigForm,
 		Timer,
 		TranslatePipe,
@@ -148,6 +150,7 @@ export default class WidgetConfigPage {
 		durationSeconds: new FormControl(10, { nonNullable: true }),
 		showVideo: new FormControl(true, { nonNullable: true }),
 		showControls: new FormControl(true, { nonNullable: true }),
+		showLabel: new FormControl(true, { nonNullable: true }),
 		juryYeaColor: new FormControl('#22c55e', { nonNullable: true }),
 		juryNeiColor: new FormControl('#ef4444', { nonNullable: true }),
 		juryShowTimer: new FormControl(true, { nonNullable: true }),
