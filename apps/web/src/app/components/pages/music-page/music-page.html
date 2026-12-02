@@ -1,4 +1,4 @@
-<div class="jk-page">
+<div class="jk-page music-page-shell">
   <header class="jk-page-header">
     <div class="jk-page-header-text">
       <h1 class="jk-h1">{{ 'wheel.lot.music' | translate }}</h1>
@@ -16,11 +16,48 @@
     </div>
   </header>
 
+  <div
+    class="music-sticky-actions"
+    [class.music-sticky-actions-visible]="musicToolsPinned()"
+    [attr.inert]="musicToolsPinned() ? null : ''"
+    [attr.aria-hidden]="!musicToolsPinned()"
+  >
+    <button
+      type="button"
+      appearance="flat"
+      iconStart="@tui.search"
+      tuiButton
+      [attr.aria-label]="'attrs.127' | translate"
+      [attr.aria-expanded]="stickySearchOpen()"
+      (click)="toggleStickySearch()"
+    >
+      {{ 'attrs.127' | translate }}
+    </button>
+    @if (stickySearchOpen()) {
+      <tui-textfield class="music-sticky-search">
+        <input tuiInput type="search" [attr.aria-label]="'attrs.127' | translate" [placeholder]="'attrs.169' | translate" [value]="filter()" (input)="filter.set($any($event.target).value)" />
+      </tui-textfield>
+    }
+    <button
+      type="button"
+      appearance="primary"
+      iconStart="@tui.plus"
+      tuiButton
+      (click)="scrollToTrackEntry()"
+    >
+      {{ 'musicPage.addTrack' | translate }}
+    </button>
+  </div>
+
   <app-unstable-badge featureId="music-playback-controls" />
   <app-feature-status-notice [featureIds]="['music-playback-controls', 'music-hotkeys']" />
 
-  <section class="jk-card now-playing-card" aria-live="polite">
-    <div class="now-playing-art" aria-hidden="true">
+  <section class="jk-card now-playing-card" aria-live="polite"
+    [class.now-playing-card--compact]="appSettings.musicPlayerCompact()"
+    [class.now-playing-card--without-cover]="!appSettings.musicPlayerShowCover()">
+    <div class="now-playing-art"
+      [class.now-playing-art--hidden]="!appSettings.musicPlayerShowCover()"
+      [attr.aria-hidden]="!appSettings.musicPlayerShowCover()">
       @if (playback()?.track?.thumbnail; as cover) {
         <img [src]="cover" alt="{{ playback()?.track?.title ?? '' }}" />
       } @else {
@@ -36,7 +73,9 @@
           {{ (playbackPaused() ? 'musicPage.pausedStatus' : 'musicPage.playingStatus') | translate }}
         </span>
         <span class="jk-caption">{{ currentTrack.author || ('musicPage.unknownArtist' | translate) }}</span>
-        @if (currentTrack.album) { <span class="jk-caption">{{ currentTrack.album }}</span> }
+        @if (currentTrack.album && appSettings.musicPlayerShowAlbum()) {
+          <span class="jk-caption">{{ currentTrack.album }}</span>
+        }
         <span class="jk-caption">{{ 'musicPage.remotePlaybackHint' | translate }}</span>
         @if (playbackDuration() > 0) {
           <div class="now-playing-progress">
@@ -230,7 +269,7 @@
 
     <app-unstable-badge featureId="viewer-playlists" />
     <app-feature-status-notice [featureIds]="['viewer-playlists']" />
-    <section class="add-row">
+    <section class="add-row music-add-track">
       <tui-textfield class="add-input">
         <tui-icon icon="@tui.music" />
         <input
@@ -258,7 +297,7 @@
         }
       </section>
 
-      <section class="add-row">
+      <section class="add-row music-library-search-trigger">
         <tui-textfield class="add-input">
           <tui-icon icon="@tui.search" />
           <input aria-label="{{ 'attrs.127' | translate }}" placeholder="{{ 'attrs.169' | translate }}" type="search" [value]="filter()" (input)="filter.set($any($event.target).value)" tuiInput />

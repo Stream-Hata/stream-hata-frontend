@@ -8,7 +8,7 @@ import type {
 	TwitchReward,
 	TwitchRewardsState,
 } from '@shared/types/automation';
-import { Component, computed, DestroyRef, effect, inject, Injector, signal } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, effect, inject, Injector, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { AppSettingsService } from '@api/app-settings.service';
@@ -178,6 +178,8 @@ export default class CommandsPage {
 	);
 
 	readonly commandQuery = signal('');
+	readonly commandToolsPinned = signal(false);
+	readonly stickySearchOpen = signal(false);
 	readonly filteredCommands = computed(() => {
 		const query = this.commandQuery().trim().toLocaleLowerCase();
 		const list = this.commands().commands;
@@ -669,6 +671,25 @@ export default class CommandsPage {
 	private triggersLoaded = false;
 
 	constructor() {
+		afterNextRender(() => {
+			const scroller = document.querySelector<HTMLElement>('.main-scroll');
+			if (!scroller) return;
+
+			const syncPinnedState = (): void => {
+				const trigger = document.querySelector<HTMLElement>('.commands-search-trigger');
+				if (this.tab() !== 'commands' || !trigger) {
+					this.commandToolsPinned.set(false);
+					return;
+				}
+				this.commandToolsPinned.set(
+					trigger.getBoundingClientRect().bottom <= scroller.getBoundingClientRect().top + 8,
+				);
+			};
+
+			scroller.addEventListener('scroll', syncPinnedState, { passive: true });
+			this.destroyRef.onDestroy(() => scroller.removeEventListener('scroll', syncPinnedState));
+			syncPinnedState();
+		});
 		effect(() => {
 			const list = this.triggers().triggers;
 
@@ -679,6 +700,32 @@ export default class CommandsPage {
 				);
 			}
 		});
+	}
+
+	selectTab(tab: 'commands' | 'timers' | 'triggers' | 'rewards' | 'variables' | 'telegram'): void {
+		this.tab.set(tab);
+		if (tab !== 'commands') {
+			this.commandToolsPinned.set(false);
+			this.stickySearchOpen.set(false);
+		}
+		requestAnimationFrame(() => {
+			const scroller = document.querySelector<HTMLElement>('.main-scroll');
+			const trigger = document.querySelector<HTMLElement>('.commands-search-trigger');
+			if (!scroller || !trigger || tab !== 'commands') return;
+			this.commandToolsPinned.set(
+				trigger.getBoundingClientRect().bottom <= scroller.getBoundingClientRect().top + 8,
+			);
+		});
+	}
+
+	toggleStickySearch(): void {
+		const open = !this.stickySearchOpen();
+		this.stickySearchOpen.set(open);
+		if (open) {
+			requestAnimationFrame(() =>
+				document.querySelector<HTMLInputElement>('.command-sticky-search input')?.focus(),
+			);
+		}
 	}
 
 	updateTrigger(index: number, field: 'command' | 'aliases', event: Event): void {

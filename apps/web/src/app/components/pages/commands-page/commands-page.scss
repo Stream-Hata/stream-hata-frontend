@@ -276,7 +276,7 @@ html[data-tauri] .switch-hit input[tuiSwitch] {
 
 .automation-nav {
 	position: sticky;
-	top: calc(var(--layout-header) + var(--space-md));
+	top: 0;
 	display: grid;
 	gap: 4px;
 	padding: var(--space-xs);
@@ -339,7 +339,50 @@ html[data-tauri] .switch-hit input[tuiSwitch] {
 }
 
 .automation-shell > .jk-page-header {
+	position: static;
+	top: auto;
 	grid-column: 1 / -1;
+}
+
+.commands-sticky-actions {
+	position: sticky;
+	top: 0;
+	z-index: 45;
+	grid-column: 1 / -1;
+	display: flex;
+	gap: var(--space-xs);
+	align-items: center;
+	min-height: 56px;
+	padding: var(--space-xs);
+	border-bottom: 1px solid var(--border-divider);
+	border-radius: var(--radius-lg);
+	background: color-mix(in srgb, var(--surface-base) 94%, transparent);
+	backdrop-filter: blur(14px);
+	box-shadow: 0 12px 26px -22px rgb(0 0 0 / 65%);
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	transition:
+		opacity var(--motion-fast) var(--ease-standard),
+		transform var(--motion-fast) var(--ease-standard),
+		visibility var(--motion-fast);
+	transform: translateY(-8px);
+}
+
+.commands-sticky-actions-visible {
+	opacity: 1;
+	visibility: visible;
+	pointer-events: auto;
+	transform: translateY(0);
+}
+
+.command-sticky-search {
+	flex: 1;
+	min-width: min(220px, 42vw);
+}
+
+.command-tools-mode .automation-nav {
+	top: 64px;
 }
 
 .automation-shell > .automation-grid,
@@ -359,13 +402,26 @@ html[data-tauri] .switch-hit input[tuiSwitch] {
 		grid-column: 1;
 	}
 
+	.commands-sticky-actions {
+		border-radius: var(--radius-md);
+	}
+
+	.command-sticky-search {
+		min-width: 0;
+	}
+
 	.automation-nav {
-		position: static;
+		position: sticky;
+		top: 0;
 		display: flex;
 		gap: 4px;
 		overflow-x: auto;
 		padding: 4px;
 		scrollbar-width: thin;
+	}
+
+	.command-tools-mode .automation-nav {
+		top: 64px;
 	}
 
 	.automation-nav-item {

@@ -1,7 +1,7 @@
 import type { HttpErrorResponse } from '@angular/common/http';
 import type { MusicControlAction } from '@api/music.service';
 import type { MusicListResponse, Track } from '@shared/types/music';
-import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { AppSettingsService } from '@api/app-settings.service';
 import { DesktopHotkeysService } from '@api/desktop-hotkeys.service';
@@ -140,6 +140,8 @@ export default class MusicPage {
 	readonly queueingTrackId = signal<string | null>(null);
 	readonly queueError = signal('');
 	readonly filter = signal('');
+	readonly musicToolsPinned = signal(false);
+	readonly stickySearchOpen = signal(false);
 	readonly adding = signal(false);
 	readonly error = signal<string | null>(null);
 	readonly telegramSent = signal(false);
@@ -338,6 +340,43 @@ export default class MusicPage {
 					this.queueError.set(this.i18n.t('musicPage.queueError'));
 				},
 			});
+	}
+
+	constructor() {
+		afterNextRender(() => {
+			const scroller = document.querySelector<HTMLElement>('.main-scroll');
+			if (!scroller) return;
+
+			const syncPinnedState = (): void => {
+				const trigger = document.querySelector<HTMLElement>('.music-library-search-trigger');
+				if (!trigger) {
+					this.musicToolsPinned.set(false);
+					return;
+				}
+				this.musicToolsPinned.set(
+					trigger.getBoundingClientRect().bottom <= scroller.getBoundingClientRect().top + 8,
+				);
+			};
+
+			scroller.addEventListener('scroll', syncPinnedState, { passive: true });
+			this.destroyRef.onDestroy(() => scroller.removeEventListener('scroll', syncPinnedState));
+			syncPinnedState();
+		});
+	}
+
+	toggleStickySearch(): void {
+		const open = !this.stickySearchOpen();
+		this.stickySearchOpen.set(open);
+		if (open) {
+			requestAnimationFrame(() =>
+				document.querySelector<HTMLInputElement>('.music-sticky-search input')?.focus(),
+			);
+		}
+	}
+
+	scrollToTrackEntry(): void {
+		const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+		document.querySelector<HTMLElement>('.music-add-track')?.scrollIntoView({ behavior, block: 'center' });
 	}
 
 	readonly data = toSignal(

@@ -31,6 +31,9 @@ interface PersistedSettings {
 	idleCharacter: 'warrant' | 'cat' | 'custom';
 	customCharacter: string;
 	showMusicAlbumCovers: boolean;
+	musicPlayerCompact: boolean;
+	musicPlayerShowCover: boolean;
+	musicPlayerShowAlbum: boolean;
 	musicPauseHotkey: string;
 	musicNextHotkey: string;
 	musicRewindHotkey: string;
@@ -55,6 +58,9 @@ const DEFAULTS: PersistedSettings = {
 	idleCharacter: 'warrant',
 	customCharacter: '',
 	showMusicAlbumCovers: false,
+	musicPlayerCompact: false,
+	musicPlayerShowCover: true,
+	musicPlayerShowAlbum: true,
 	musicPauseHotkey: 'Ctrl+Alt+P',
 	musicNextHotkey: 'Ctrl+Alt+N',
 	musicRewindHotkey: 'Ctrl+Alt+R',
@@ -120,6 +126,9 @@ export class AppSettingsService {
 	readonly idleCharacter = signal(DEFAULTS.idleCharacter);
 	readonly customCharacter = signal(DEFAULTS.customCharacter);
 	readonly showMusicAlbumCovers = signal(DEFAULTS.showMusicAlbumCovers);
+	readonly musicPlayerCompact = signal(DEFAULTS.musicPlayerCompact);
+	readonly musicPlayerShowCover = signal(DEFAULTS.musicPlayerShowCover);
+	readonly musicPlayerShowAlbum = signal(DEFAULTS.musicPlayerShowAlbum);
 	readonly musicPauseHotkey = signal(DEFAULTS.musicPauseHotkey);
 	readonly musicNextHotkey = signal(DEFAULTS.musicNextHotkey);
 	readonly musicRewindHotkey = signal(DEFAULTS.musicRewindHotkey);
@@ -164,6 +173,9 @@ export class AppSettingsService {
 			idleCharacter: this.idleCharacter(),
 			customCharacter: this.customCharacter(),
 			showMusicAlbumCovers: this.showMusicAlbumCovers(),
+			musicPlayerCompact: this.musicPlayerCompact(),
+			musicPlayerShowCover: this.musicPlayerShowCover(),
+			musicPlayerShowAlbum: this.musicPlayerShowAlbum(),
 			musicPauseHotkey: this.musicPauseHotkey(),
 			musicNextHotkey: this.musicNextHotkey(),
 			musicRewindHotkey: this.musicRewindHotkey(),
@@ -333,6 +345,9 @@ export class AppSettingsService {
 			this.idleCharacter.set(parsed.idleCharacter ?? DEFAULTS.idleCharacter);
 			this.customCharacter.set(parsed.customCharacter ?? DEFAULTS.customCharacter);
 			this.showMusicAlbumCovers.set(parsed.showMusicAlbumCovers ?? DEFAULTS.showMusicAlbumCovers);
+			this.musicPlayerCompact.set(parsed.musicPlayerCompact ?? DEFAULTS.musicPlayerCompact);
+			this.musicPlayerShowCover.set(parsed.musicPlayerShowCover ?? DEFAULTS.musicPlayerShowCover);
+			this.musicPlayerShowAlbum.set(parsed.musicPlayerShowAlbum ?? DEFAULTS.musicPlayerShowAlbum);
 			this.musicPauseHotkey.set(parsed.musicPauseHotkey ?? DEFAULTS.musicPauseHotkey);
 			this.musicNextHotkey.set(
 				parsed.musicNextHotkey === 'Ctrl+Alt+ArrowRight'

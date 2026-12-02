@@ -144,6 +144,23 @@
                   <input type="checkbox" tuiSwitch [checked]="appSettings.showMusicAlbumCovers()" (change)="appSettings.showMusicAlbumCovers.set($any($event.target).checked)" [attr.aria-label]="i18n.t('settings.musicAlbumCovers')" />
                 </div>
 
+                <header class="cfg-head">
+                  <h3 class="cfg-title">{{ i18n.t('settings.musicPlayerAppearance') }}</h3>
+                  <p class="jk-caption">{{ i18n.t('settings.musicPlayerAppearanceHint') }}</p>
+                </header>
+                <div class="cfg-row">
+                  <span class="cfg-label">{{ i18n.t('settings.musicPlayerCompact') }}</span>
+                  <input type="checkbox" tuiSwitch [checked]="appSettings.musicPlayerCompact()" (change)="appSettings.musicPlayerCompact.set($any($event.target).checked)" [attr.aria-label]="i18n.t('settings.musicPlayerCompact')" />
+                </div>
+                <div class="cfg-row">
+                  <span class="cfg-label">{{ i18n.t('settings.musicPlayerShowCover') }}</span>
+                  <input type="checkbox" tuiSwitch [checked]="appSettings.musicPlayerShowCover()" (change)="appSettings.musicPlayerShowCover.set($any($event.target).checked)" [attr.aria-label]="i18n.t('settings.musicPlayerShowCover')" />
+                </div>
+                <div class="cfg-row">
+                  <span class="cfg-label">{{ i18n.t('settings.musicPlayerShowAlbum') }}</span>
+                  <input type="checkbox" tuiSwitch [checked]="appSettings.musicPlayerShowAlbum()" (change)="appSettings.musicPlayerShowAlbum.set($any($event.target).checked)" [attr.aria-label]="i18n.t('settings.musicPlayerShowAlbum')" />
+                </div>
+
                 <div class="cfg-row">
                   <span class="cfg-label">{{ i18n.t('settings.density') }}</span>
                   <tui-segmented

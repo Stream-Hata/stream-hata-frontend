@@ -3,7 +3,8 @@
 }
 
 .profile-page {
-	max-width: 760px;
+	width: 100%;
+	max-width: 1160px;
 }
 
 .profile-card {
@@ -11,6 +12,8 @@
 	gap: var(--space-lg);
 	align-items: center;
 	padding: var(--space-xl);
+	border-color: color-mix(in srgb, var(--accent-primary) 16%, var(--border-divider));
+	background: linear-gradient(135deg, color-mix(in srgb, var(--accent-primary) 7%, var(--surface-elevated-1)), var(--surface-elevated-1) 58%);
 }
 
 .profile-info {
@@ -33,7 +36,10 @@
 .info-card {
 	display: flex;
 	flex-direction: column;
+	min-width: 0;
 	padding: var(--space-md) var(--space-xl);
+	border-color: var(--border-divider);
+	background: var(--surface-elevated-1);
 }
 
 .info-row {
@@ -55,6 +61,20 @@
 }
 
 @media (width <= 760px) {
+	.profile-page > .jk-card {
+		padding: var(--space-sm);
+	}
+
+	.profile-account {
+		flex-basis: 100%;
+		padding: var(--space-sm);
+	}
+
+	.profile-tabs {
+		overflow-x: auto;
+		width: 100%;
+	}
+
 	.profile-card {
 		flex-direction: column;
 		align-items: flex-start;
@@ -110,8 +130,9 @@ img.jk-avatar {
 }
 
 .profile-accounts {
-	gap: var(--space-xl);
+	gap: var(--space-md);
 	flex-wrap: wrap;
+	align-items: stretch;
 	justify-content: space-between;
 }
 
@@ -121,15 +142,30 @@ img.jk-avatar {
 	flex: 1 1 360px;
 	align-items: center;
 	min-width: 0;
+	padding: var(--space-md);
+	border: 1px solid var(--border-divider);
+	border-radius: var(--radius-lg);
+	background: color-mix(in srgb, var(--surface-base) 70%, transparent);
 }
 
 .profile-segmented {
 	align-self: flex-start;
+	max-width: 100%;
+}
+
+.profile-tabs {
+	width: fit-content;
+	max-width: 100%;
+}
+
+.profile-page > .jk-card {
+	min-width: 0;
+	padding: var(--space-lg);
 }
 
 .profile-info-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
 	gap: var(--space-md);
 }
 

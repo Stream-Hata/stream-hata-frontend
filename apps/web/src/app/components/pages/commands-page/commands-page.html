@@ -1,4 +1,4 @@
-<div class="jk-page automation-shell">
+<div class="jk-page automation-shell" [class.command-tools-mode]="tab() === 'commands'">
   <header class="jk-page-header">
     <div class="jk-page-header-text">
       <h1 class="jk-h1">{{ ('commands.title' | translate) }}</h1>
@@ -29,7 +29,7 @@
       tuiButton
       [class.selected]="tab() === 'commands'"
       [attr.aria-pressed]="tab() === 'commands'"
-      (click)="tab.set('commands')"
+      (click)="selectTab('commands')"
     >
       <tui-icon icon="@tui.terminal" />
       <span>{{ 'commands.commands' | translate }}</span>
@@ -42,7 +42,7 @@
       tuiButton
       [class.selected]="tab() === 'timers'"
       [attr.aria-pressed]="tab() === 'timers'"
-      (click)="tab.set('timers')"
+      (click)="selectTab('timers')"
     >
       <tui-icon icon="@tui.clock-3" />
       <span>{{ 'commands.timers' | translate }}</span>
@@ -55,7 +55,7 @@
       tuiButton
       [class.selected]="tab() === 'triggers'"
       [attr.aria-pressed]="tab() === 'triggers'"
-      (click)="tab.set('triggers')"
+      (click)="selectTab('triggers')"
     >
       <tui-icon icon="@tui.zap" />
       <span>{{ 'commands.triggers' | translate }}</span>
@@ -68,7 +68,7 @@
       tuiButton
       [class.selected]="tab() === 'rewards'"
       [attr.aria-pressed]="tab() === 'rewards'"
-      (click)="tab.set('rewards')"
+      (click)="selectTab('rewards')"
     >
       <tui-icon icon="@tui.gift" />
       <span>{{ 'commands.rewards' | translate }}</span>
@@ -81,7 +81,7 @@
       tuiButton
       [class.selected]="tab() === 'variables'"
       [attr.aria-pressed]="tab() === 'variables'"
-      (click)="tab.set('variables')"
+      (click)="selectTab('variables')"
     >
       <tui-icon icon="@tui.variable" />
       <span>{{ 'commands.variables' | translate }}</span>
@@ -94,7 +94,7 @@
       tuiButton
       [class.selected]="tab() === 'telegram'"
       [attr.aria-pressed]="tab() === 'telegram'"
-      (click)="tab.set('telegram')"
+      (click)="selectTab('telegram')"
     >
       <tui-icon icon="@tui.send" />
       <span>Telegram</span>
@@ -103,6 +103,39 @@
   </nav>
 
   @if (tab() === 'commands') {
+    <div
+      class="commands-sticky-actions"
+      [class.commands-sticky-actions-visible]="commandToolsPinned()"
+      [attr.inert]="commandToolsPinned() ? null : ''"
+      [attr.aria-hidden]="!commandToolsPinned()"
+    >
+      <button
+        type="button"
+        appearance="flat"
+        iconStart="@tui.search"
+        tuiButton
+        [attr.aria-label]="'commands.search' | translate"
+        [attr.aria-expanded]="stickySearchOpen()"
+        (click)="toggleStickySearch()"
+      >
+        {{ 'commands.search' | translate }}
+      </button>
+      @if (stickySearchOpen()) {
+        <tui-textfield class="command-sticky-search">
+          <input tuiInput type="search" [attr.aria-label]="'commands.search' | translate" [placeholder]="'commands.search' | translate" [value]="commandQuery()" (input)="commandQuery.set(value($event))" />
+        </tui-textfield>
+      }
+      <a
+        routerLink="/app/commands/editor"
+        [queryParams]="{ type: 'command' }"
+        appearance="primary"
+        iconStart="@tui.plus"
+        tuiButton
+      >
+        {{ 'commands.create' | translate }}
+      </a>
+    </div>
+
     <div class="automation-grid single-column">
       <section class="automation-main">
         <div class="commands-heading">
@@ -113,7 +146,7 @@
           <span class="commands-total" tuiBadge>{{ commands().commands.length }}</span>
         </div>
 
-        <div class="commands-toolbar">
+        <div class="commands-toolbar commands-search-trigger">
           <tui-textfield class="command-search">
             <input
               tuiInput

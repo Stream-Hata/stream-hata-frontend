@@ -61,7 +61,7 @@ export default class ProfilePage {
 	readonly profileLoading = this.profileData.loading;
 
 	readonly connected = computed(() => Boolean(this.twitch()?.valid));
-	readonly name = computed(() => this.twitch()?.user?.displayName ?? 'Канал не подключён');
+	readonly name = computed(() => this.twitch()?.user?.displayName ?? this.i18n.t('profile.accountUnconnected'));
 	readonly login = computed(() => this.twitch()?.user?.username ?? '—');
 	readonly initials = computed(() => this.name().slice(0, 2).toUpperCase());
 	readonly followers = computed(() => this.twitch()?.state?.followers ?? 0);
@@ -140,11 +140,11 @@ export default class ProfilePage {
 	});
 
 	readonly achievementLabels = computed(() =>
-		this.achievementGames().map((name) => (name === 'all' ? 'Все игры' : name)),
+		this.achievementGames().map((name) => (name === 'all' ? this.i18n.t('profile.allGames') : name)),
 	);
 
 	readonly achievementGameLabel = computed(() =>
-		this.achievementGame() === 'all' ? 'Все игры' : this.achievementGame(),
+		this.achievementGame() === 'all' ? this.i18n.t('profile.allGames') : this.achievementGame(),
 	);
 
 	readonly filteredAchievements = computed(() => {
@@ -189,14 +189,14 @@ export default class ProfilePage {
 
 	readonly role = computed(() => {
 		const labels: Record<string, string> = {
-			owner: 'Владелец',
-			admin: 'Админ',
-			moderator: 'Модератор',
-			vip: 'VIP',
-			viewer: 'Зритель',
+			owner: this.i18n.t('profile.roleOwner'),
+			admin: this.i18n.t('profile.roleAdmin'),
+			moderator: this.i18n.t('profile.roleModerator'),
+			vip: this.i18n.t('profile.roleVip'),
+			viewer: this.i18n.t('profile.roleViewer'),
 		};
 
-		return labels[this.rolesService.role()];
+		return labels[this.rolesService.role()] ?? this.i18n.t('profile.roleViewer');
 	});
 
 	readonly streamTitle = computed(() => this.twitch()?.steam?.title || '—');
@@ -206,15 +206,15 @@ export default class ProfilePage {
 	readonly streamTags = computed(() => this.twitch()?.steam?.tags || '');
 
 	achievementDate(timestamp: number): string {
-		return timestamp ? new Date(timestamp * 1000).toLocaleDateString('ru-RU') : '—';
+		return timestamp ? new Date(timestamp * 1000).toLocaleDateString(this.i18n.language() === 'en' ? 'en-US' : 'ru-RU') : '—';
 	}
 
 	setAchievementGame(label: string): void {
-		this.achievementGame.set(label === 'Все игры' ? 'all' : label);
+		this.achievementGame.set(label === this.i18n.t('profile.allGames') ? 'all' : label);
 	}
 
 	readonly steamGameCount = computed(() => this.steam()?.gameCount ?? this.steamLibrary().length);
-	readonly steamGameCountLabel = computed(() => `${this.steamGameCount()} игр в библиотеке`);
+	readonly steamGameCountLabel = computed(() => `${this.steamGameCount()} ${this.i18n.t('profile.gamesCountShort')}`);
 
 	linkSteam(): void {
 		this.steamService.link();
