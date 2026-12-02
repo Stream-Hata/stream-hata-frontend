@@ -158,6 +158,8 @@ export default class MusicPage {
 		this.playback()?.playbackPosition.durationSeconds ?? this.playback()?.track?.durationSeconds ?? 0,
 	);
 
+	readonly playbackPaused = computed(() => this.playback()?.playbackPosition.paused ?? true);
+
 	readonly playbackSeconds = computed(() => {
 		this.playbackClock();
 		const position = this.playback()?.playbackPosition;

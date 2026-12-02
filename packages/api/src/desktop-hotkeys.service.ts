@@ -16,6 +16,7 @@ export class DesktopHotkeysService {
 	private readonly twitch = inject(TwitchService);
 	private started = false;
 	private registeredMusicShortcuts: string[] = [];
+	private shortcutQueue: Promise<void> = Promise.resolve();
 
 	start(): void {
 		if (this.started) {
@@ -122,7 +123,13 @@ export class DesktopHotkeysService {
 		return [...modifiers, key].join('+');
 	}
 
-	private async syncGlobalShortcuts(): Promise<void> {
+	private syncGlobalShortcuts(): Promise<void> {
+		const task = this.shortcutQueue.then(() => this.applyGlobalShortcuts());
+		this.shortcutQueue = task.catch(() => undefined);
+		return task;
+	}
+
+	private async applyGlobalShortcuts(): Promise<void> {
 		const internals = window as unknown as { __TAURI_INTERNALS__?: { invoke?: unknown } };
 		if (typeof internals.__TAURI_INTERNALS__?.invoke !== 'function') return;
 		this.hotkeyError.set('');
@@ -173,7 +180,13 @@ export class DesktopHotkeysService {
 		return error instanceof Error ? error.message : String(error);
 	}
 
-	private async releaseGlobalShortcuts(): Promise<void> {
+	private releaseGlobalShortcuts(): Promise<void> {
+		const task = this.shortcutQueue.then(() => this.applyReleaseGlobalShortcuts());
+		this.shortcutQueue = task.catch(() => undefined);
+		return task;
+	}
+
+	private async applyReleaseGlobalShortcuts(): Promise<void> {
 		try {
 			const plugin = await import('@tauri-apps/plugin-global-shortcut');
 			await this.unregisterGlobalShortcuts(plugin);
@@ -186,10 +199,8 @@ export class DesktopHotkeysService {
 	private async unregisterGlobalShortcuts(
 		plugin: typeof import('@tauri-apps/plugin-global-shortcut'),
 	): Promise<void> {
-		for (const shortcut of [...this.registeredMusicShortcuts]) {
-			await plugin.unregister(shortcut);
-			this.registeredMusicShortcuts = this.registeredMusicShortcuts.filter((item) => item !== shortcut);
-		}
+		await plugin.unregisterAll();
+		this.registeredMusicShortcuts = [];
 	}
 
 	private isEditableTarget(target: EventTarget | null): boolean {

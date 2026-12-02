@@ -209,7 +209,6 @@
 
         <div class="main-scroll" (scroll)="onMainScroll($event)">
           <main class="page" [class.page-route-enter]="routeTransition()">
-            <app-page-guide [route]="url()" [pageTitle]="title()" />
             <router-outlet />
           </main>
           @if (showScrollToTop()) {

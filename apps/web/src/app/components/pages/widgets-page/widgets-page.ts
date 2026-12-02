@@ -75,11 +75,6 @@ export default class WidgetsPage {
 				if (!profile.valid || !profile.user?.twitchId) return;
 				const channelId = profile.user.twitchId;
 				this.channelId.set(channelId);
-				const token = this.readWidgetToken(channelId);
-				if (token) {
-					this.widgetToken.set(token);
-					return;
-				}
 				this.createWidgetToken();
 			},
 			error: () => this.tokenError.set('Войди в Twitch, чтобы настроить доступ OBS.'),
@@ -109,14 +104,6 @@ export default class WidgetsPage {
 
 	private tokenStorageKey(channelId: string): string {
 		return `${WIDGET_TOKEN_KEY}:${channelId}`;
-	}
-
-	private readWidgetToken(channelId: string): string {
-		try {
-			return localStorage.getItem(this.tokenStorageKey(channelId)) ?? '';
-		} catch {
-			return '';
-		}
 	}
 
 	createWidgetToken(): void {

@@ -31,9 +31,13 @@
       <span class="jk-label">{{ 'musicPage.nowPlaying' | translate }}</span>
       @if (playback()?.track; as currentTrack) {
         <strong>{{ currentTrack.title }}</strong>
-        <span class="now-playing-tag"><tui-icon icon="@tui.volume-2" />{{ 'musicPage.nowPlaying' | translate }}</span>
+        <span class="now-playing-tag">
+          <tui-icon [icon]="playbackPaused() ? '@tui.pause' : '@tui.volume-2'" />
+          {{ (playbackPaused() ? 'musicPage.pausedStatus' : 'musicPage.playingStatus') | translate }}
+        </span>
         <span class="jk-caption">{{ currentTrack.author || ('musicPage.unknownArtist' | translate) }}</span>
         @if (currentTrack.album) { <span class="jk-caption">{{ currentTrack.album }}</span> }
+        <span class="jk-caption">{{ 'musicPage.remotePlaybackHint' | translate }}</span>
         @if (playbackDuration() > 0) {
           <div class="now-playing-progress">
             <span class="jk-caption">{{ formatPlaybackTime(seekValue()) }}</span>
@@ -51,16 +55,17 @@
         @if (playbackError()) { <span class="add-error" role="alert">{{ playbackError() }}</span> }
       </div>
       <div class="now-playing-actions">
-        <button type="button" appearance="secondary" tuiButton [disabled]="playbackCommandBusy()" (click)="controlPlayback('toggle')">
-          <tui-icon icon="@tui.pause" />{{ 'musicPage.pauseResume' | translate }}
+        <button type="button" appearance="secondary" tuiButton [disabled]="playbackCommandBusy() || !playback()?.track" (click)="controlPlayback('toggle')">
+          <tui-icon [icon]="playbackPaused() ? '@tui.play' : '@tui.pause'" />
+          {{ (playbackPaused() ? 'musicPage.resumeTrack' : 'musicPage.pauseTrack') | translate }}
         </button>
-        <button type="button" appearance="flat" tuiButton [disabled]="playbackCommandBusy()" (click)="controlPlayback('rewind')">
+        <button type="button" appearance="flat" tuiButton [disabled]="playbackCommandBusy() || !playback()?.track" (click)="controlPlayback('rewind')">
           <tui-icon icon="@tui.rewind" />{{ 'musicPage.rewind' | translate }}
         </button>
-        <button type="button" appearance="flat" tuiButton [disabled]="playbackCommandBusy()" (click)="controlPlayback('undo-rewind')">
+        <button type="button" appearance="flat" tuiButton [disabled]="playbackCommandBusy() || !playback()?.track" (click)="controlPlayback('undo-rewind')">
           <tui-icon icon="@tui.undo-2" />{{ 'musicPage.undoRewind' | translate }}
         </button>
-        <button type="button" appearance="primary" tuiButton [disabled]="playbackCommandBusy()" (click)="controlPlayback('next')">
+        <button type="button" appearance="primary" tuiButton [disabled]="playbackCommandBusy() || !playback()?.track" (click)="controlPlayback('next')">
           <tui-icon icon="@tui.skip-forward" />{{ 'musicPage.skipTrack' | translate }}
         </button>
       </div>

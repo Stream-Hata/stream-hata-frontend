@@ -78,13 +78,21 @@
 	box-shadow: 0 18px 36px -24px rgb(0 0 0 / 55%);
 }
 
+.games-page .games-sticky {
+	top: calc(var(--layout-header) + 0.625rem);
+}
+
+html[data-tauri] .games-page .games-sticky {
+	top: 0.625rem;
+}
+
 html[data-tauri] .games-sticky {
 	top: 0;
 }
 
 .games-page .jk-page-header {
 	position: static;
-	margin: 0 0 var(--space-md);
+	margin: 0 0 var(--space-xl);
 	padding: 0;
 	background: transparent;
 	backdrop-filter: none;

@@ -96,6 +96,7 @@
               <button
                 size="s"
                 type="button"
+                [disabled]="!widgetToken() || tokenBusy()"
                 [tuiButtonCopy]="overlayUrl('hotbar')"
                 appearance="flat"
                 tuiButton
@@ -136,6 +137,7 @@
                 <button
                   size="s"
                   type="button"
+                  [disabled]="!widgetToken() || tokenBusy()"
                   [tuiButtonCopy]="overlayUrl('roulette')"
                   appearance="flat"
                   tuiButton
@@ -175,6 +177,7 @@
                   <button
                     size="s"
                     type="button"
+                    [disabled]="!widgetToken() || tokenBusy()"
                     [tuiButtonCopy]="overlayUrl('jury')"
                     appearance="flat"
                     tuiButton
@@ -215,6 +218,7 @@
                     <button
                       size="s"
                       type="button"
+                      [disabled]="!widgetToken() || tokenBusy()"
                       [tuiButtonCopy]="overlayUrl('timer')"
                       appearance="flat"
                       tuiButton
@@ -254,6 +258,7 @@
                       <button
                         size="s"
                         type="button"
+                        [disabled]="!widgetToken() || tokenBusy()"
                         [tuiButtonCopy]="overlayUrl('alerts')"
                         appearance="flat"
                         tuiButton
@@ -305,6 +310,7 @@
                         <button
                           size="s"
                           type="button"
+                          [disabled]="!widgetToken() || tokenBusy()"
                           [tuiButtonCopy]="overlayUrl('events')"
                           appearance="flat"
                           tuiButton
@@ -347,6 +353,7 @@
                           <button
                             size="s"
                             type="button"
+                            [disabled]="!widgetToken() || tokenBusy()"
                             [tuiButtonCopy]="overlayUrl('audio')"
                             appearance="flat"
                             tuiButton
@@ -386,6 +393,7 @@
                             <button
                               size="s"
                               type="button"
+                              [disabled]="!widgetToken() || tokenBusy()"
                               [tuiButtonCopy]="overlayUrl('wheel')"
                               appearance="flat"
                               tuiButton
@@ -428,6 +436,7 @@
                               <button
                                 size="s"
                                 type="button"
+                                [disabled]="!widgetToken() || tokenBusy()"
                                 [tuiButtonCopy]="overlayUrl('dice')"
                                 appearance="flat"
                                 tuiButton
@@ -464,7 +473,7 @@
 
                               <div class="widget-actions">
                                 <a routerLink="/app/widgets/coinflip/config" tuiLink>{{ i18n.t('common.configure') }}</a>
-                                <button size="s" type="button" [tuiButtonCopy]="overlayUrl('coinflip')" appearance="flat" tuiButton>
+                                <button size="s" type="button" [disabled]="!widgetToken() || tokenBusy()" [tuiButtonCopy]="overlayUrl('coinflip')" appearance="flat" tuiButton>
                                   {{ 'settings.detail.copyUrl' | translate }}
                                 </button>
                               </div>
@@ -499,7 +508,7 @@
 
                                 <div class="widget-actions">
                                   <a routerLink="/app/widgets/random/config" tuiLink>{{ i18n.t('common.configure') }}</a>
-                                  <button size="s" type="button" [tuiButtonCopy]="overlayUrl('random')" appearance="flat" tuiButton>
+                                  <button size="s" type="button" [disabled]="!widgetToken() || tokenBusy()" [tuiButtonCopy]="overlayUrl('random')" appearance="flat" tuiButton>
                                     {{ 'settings.detail.copyUrl' | translate }}
                                   </button>
                                 </div>
@@ -538,6 +547,7 @@
                                     <button
                                       size="s"
                                       type="button"
+                                      [disabled]="!widgetToken() || tokenBusy()"
                                       [tuiButtonCopy]="overlayUrl('chat')"
                                       appearance="flat"
                                       tuiButton
@@ -580,6 +590,7 @@
                                       <button
                                         size="s"
                                         type="button"
+                                        [disabled]="!widgetToken() || tokenBusy()"
                                         [tuiButtonCopy]="overlayUrl('points')"
                                         appearance="flat"
                                         tuiButton
@@ -622,6 +633,7 @@
                                         <button
                                           size="s"
                                           type="button"
+                                          [disabled]="!widgetToken() || tokenBusy()"
                                           [tuiButtonCopy]="overlayUrl('music')"
                                           appearance="flat"
                                           tuiButton
@@ -664,6 +676,7 @@
                                           <button
                                             size="s"
                                             type="button"
+                                            [disabled]="!widgetToken() || tokenBusy()"
                                             [tuiButtonCopy]="overlayUrl('nowplaying')"
                                             appearance="flat"
                                             tuiButton
@@ -706,6 +719,7 @@
                                             <button
                                               size="s"
                                               type="button"
+                                              [disabled]="!widgetToken() || tokenBusy()"
                                               [tuiButtonCopy]="overlayUrl('streaks')"
                                               appearance="flat"
                                               tuiButton

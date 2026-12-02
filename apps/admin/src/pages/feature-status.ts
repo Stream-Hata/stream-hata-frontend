@@ -35,7 +35,6 @@ const FEATURE_LABELS: Record<string, TranslationKey> = {
 	'steam-auth': 'admin.featureStatus.steamAuth',
 	'music-playback-controls': 'admin.featureStatus.musicPlaybackControls',
 	'music-hotkeys': 'admin.featureStatus.musicHotkeys',
-	'page-guides': 'admin.featureStatus.pageGuides',
 	'webgl-custom-backgrounds': 'admin.featureStatus.webglCustomBackgrounds',
 	'sitePage': 'admin.featureStatus.sitePage',
 };
