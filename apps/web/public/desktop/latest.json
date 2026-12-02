@@ -1,15 +1,15 @@
 {
-  "version": "1.2.5",
-  "notes": "StreamHata 1.2.5",
-  "pub_date": "2026-11-28T22:54:34.344607Z",
+  "version": "1.2.7",
+  "notes": "StreamHata 1.2.7",
+  "pub_date": "2026-12-02T11:40:12.508585Z",
   "platforms": {
     "linux-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVROXlEMXFPWnlndXljTlNTSG5tbDI2QmdQdWpqQmhNTmVlY0l3Uyt5aTY5SXArUmlOa3lyQ2s2aWV2YkhlZmpzY09mbFZhaXpJUmtFYU4wTHhudEtISVMrMmNiZXNLckFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTA2MTMxCWZpbGU6TmFtZWxlc3MgU3RyZWFtSGF0YV8xLjIuNV9hbWQ2NC5BcHBJbWFnZQl2ZXJzaW9uOjEuMi41CmRiZFByRVpNYnNVSWMwRk1kcUtoVkV4QU1BZVgwNXR4YlFSeThVYlFhY2VtS1FSYWN2UUF6cVZmaFFTVGZVaGU3YlpjYXY4U0VqWkJMMW01UmcrSUFBPT0K",
-      "url": "https://github.com/Stream-Hata/streamhata-desktop/releases/download/v1.2.5/Nameless.StreamHata_1.2.5_amd64.AppImage"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVROXlEMXFPWnlndS9pc1RVNGZTWjBCOXBYTWV6ZjJraFROUlNNNEtadEhHMFFFUjQ3akN2enNXbjh0Smw0NUFoSXBBTjd4TkhIY2FGRnZFRTZ6aVUwOE04SlNCdjZ6MXd3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MjExNDU4CWZpbGU6TmFtZWxlc3MgU3RyZWFtSGF0YV8xLjIuN19hbWQ2NC5BcHBJbWFnZQl2ZXJzaW9uOjEuMi43CllSd2RKaVphU2E4dS82QXIwajRDSk5SL0VYWmhNdjNDd0pBRk1NU2prczM1NW5hRVFsalJHOGtqc01UZENQWHp6YTZrckdQamk5NkcvVHV3eUhoSUNnPT0K",
+      "url": "https://github.com/Stream-Hata/streamhata-desktop/releases/download/v1.2.7/Nameless.StreamHata_1.2.7_amd64.AppImage"
     },
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVROXlEMXFPWnlndS9WYnBsTysxYVEvT3lWRWZrLzQ5djMzRW1ERzcyZmhYT3FHMDNSQmU3RUxJQi90bGR4d3Z5eWo2UmVoTFBmM1JEelRLQmtPeGVCNmpOdFpBTktNaHdVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTA2NDI1CWZpbGU6TmFtZWxlc3MgU3RyZWFtSGF0YV8xLjIuNV94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4yLjUKZ1FrTTROcGZOdTdNMHNwYmU5WDBPb0UzNlNFWWJTVW1Va29EVnFWSC9vM3RTQmUrb3hZMFlHQ3Z3ZVJDUHpsTDhqVVlmcDlWNkFXdzJEM1RhdXU4RHc9PQo=",
-      "url": "https://github.com/Stream-Hata/streamhata-desktop/releases/download/v1.2.5/Nameless.StreamHata_1.2.5_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVROXlEMXFPWnlndXpEVk15cmU1TmFXV3kwSDVlV1IyclIwMlBURHRzTmtsV2FDODY1cDlRdEpjRTJPWkN5MDd3QURGWmtzWk9YQzA3Nml0TkI1U2tNSzVZT0hyV0tUaHdjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MjExNTY4CWZpbGU6TmFtZWxlc3MgU3RyZWFtSGF0YV8xLjIuN194NjQtc2V0dXAuZXhlCXZlcnNpb246MS4yLjcKN1U1d2w0dXBrMmpiNkl6T3VwZlVjTnFWSXU1M3JEWkoxdnVMVkJnSXlzQStVM1l3Qm5EL1pKUHhZL3BPRjNtY1dsbTh4RXpsVFc5OXE0TDN4dGMwRGc9PQo=",
+      "url": "https://github.com/Stream-Hata/streamhata-desktop/releases/download/v1.2.7/Nameless.StreamHata_1.2.7_x64-setup.exe"
     }
   }
 }

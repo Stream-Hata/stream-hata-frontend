@@ -80,6 +80,7 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy
           chmod 600 ~/.ssh/deploy
+          echo "Deploy key fingerprint: $(ssh-keygen -lf ~/.ssh/deploy -E sha256 | awk '{print $2}')"
           ssh-keyscan -p "$port" "$PRIMARY_HOST" >> ~/.ssh/known_hosts
           ssh-keyscan -p "$port" streamhata.rdpctd.dev >> ~/.ssh/known_hosts
 
@@ -90,9 +91,9 @@ jobs:
           stage=streamhata-web-$GITHUB_SHA
           deploy() {
             host="$1"
-            ssh -p "$port" -i ~/.ssh/deploy -o IdentitiesOnly=yes -o IdentityAgent=none -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$SSH_USER@$host" "mkdir -p '/tmp/$stage'"
+            ssh -p "$port" -i ~/.ssh/deploy -o IdentitiesOnly=yes -o IdentityAgent=none -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$SSH_USER@$host" "mkdir -p '/tmp/$stage'" || return $?
             rsync -az --delete -e "ssh -p $port -i ~/.ssh/deploy -o IdentitiesOnly=yes -o IdentityAgent=none -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" \
-              dist/nameless-streamhata/browser/ "$SSH_USER@$host:/tmp/$stage/"
+              dist/nameless-streamhata/browser/ "$SSH_USER@$host:/tmp/$stage/" || return $?
             cat > "$RUNNER_TEMP/deploy-root.sh" <<EOF
           set -euo pipefail
           rsync -az --delete "/tmp/$stage/" /var/www/streamhata/browser/
@@ -100,7 +101,7 @@ jobs:
           systemctl reload nginx
           rm -rf "/tmp/$stage"
           EOF
-            ssh -p "$port" -i ~/.ssh/deploy -o IdentitiesOnly=yes -o IdentityAgent=none -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts "$SSH_USER@$host" "bash -s" < "$RUNNER_TEMP/deploy-root.sh"
+            ssh -p "$port" -i ~/.ssh/deploy -o IdentitiesOnly=yes -o IdentityAgent=none -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts "$SSH_USER@$host" "bash -s" < "$RUNNER_TEMP/deploy-root.sh" || return $?
           }
 
           if ! deploy "$PRIMARY_HOST"; then

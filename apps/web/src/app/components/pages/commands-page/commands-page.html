@@ -1,4 +1,4 @@
-<div class="jk-page">
+<div class="jk-page automation-shell">
   <header class="jk-page-header">
     <div class="jk-page-header-text">
       <h1 class="jk-h1">{{ ('commands.title' | translate) }}</h1>
@@ -6,122 +6,160 @@
     </div>
 
     <div class="jk-page-actions">
-      <a routerLink="/app/commands/editor" appearance="primary" tuiButton>{{
-        ('commands.editor' | translate)
-      }}</a>
-    <button type="button" appearance="flat" (click)="exportCommands()" tuiButton>
-      {{ 'commandsStatic.2' | translate }}
-    </button>
+      <a
+        routerLink="/app/commands/editor"
+        [queryParams]="{ type: 'command' }"
+        appearance="primary"
+        iconStart="@tui.plus"
+        tuiButton
+      >
+        {{ 'commands.create' | translate }}
+      </a>
+      <button type="button" appearance="flat" iconStart="@tui.download" (click)="exportCommands()" tuiButton>
+        {{ 'commandsStatic.2' | translate }}
+      </button>
+    </div>
+  </header>
+
+  <nav class="automation-nav" [attr.aria-label]="('commands.title' | translate)">
     <button
       type="button"
-      [class.active-tab]="tab() === 'commands'"
+      class="automation-nav-item"
+      appearance="flat"
+      tuiButton
+      [class.selected]="tab() === 'commands'"
+      [attr.aria-pressed]="tab() === 'commands'"
       (click)="tab.set('commands')"
-      appearance="jkit-tint"
-      tuiButton
     >
-      {{ ('commands.commands' | translate) }}
+      <tui-icon icon="@tui.terminal" />
+      <span>{{ 'commands.commands' | translate }}</span>
+      <span class="automation-nav-count" tuiBadge>{{ commands().commands.length }}</span>
     </button>
     <button
       type="button"
-      [class.active-tab]="tab() === 'timers'"
+      class="automation-nav-item"
+      appearance="flat"
+      tuiButton
+      [class.selected]="tab() === 'timers'"
+      [attr.aria-pressed]="tab() === 'timers'"
       (click)="tab.set('timers')"
-      appearance="jkit-tint-cyan"
-      tuiButton
     >
-      {{ ('commands.timers' | translate) }}
+      <tui-icon icon="@tui.clock-3" />
+      <span>{{ 'commands.timers' | translate }}</span>
+      <span class="automation-nav-count" tuiBadge>{{ timers().timers.length }}</span>
     </button>
     <button
       type="button"
-      [class.active-tab]="tab() === 'triggers'"
+      class="automation-nav-item"
+      appearance="flat"
+      tuiButton
+      [class.selected]="tab() === 'triggers'"
+      [attr.aria-pressed]="tab() === 'triggers'"
       (click)="tab.set('triggers')"
-      appearance="jkit-tint"
-      tuiButton
     >
-      {{ ('commands.triggers' | translate) }}
+      <tui-icon icon="@tui.zap" />
+      <span>{{ 'commands.triggers' | translate }}</span>
+      <span class="automation-nav-count" tuiBadge>{{ triggerDraft().length }}</span>
     </button>
     <button
       type="button"
-      [class.active-tab]="tab() === 'rewards'"
+      class="automation-nav-item"
+      appearance="flat"
+      tuiButton
+      [class.selected]="tab() === 'rewards'"
+      [attr.aria-pressed]="tab() === 'rewards'"
       (click)="tab.set('rewards')"
-      appearance="jkit-tint-cyan"
-      tuiButton
     >
-      {{ ('commands.rewards' | translate) }}
+      <tui-icon icon="@tui.gift" />
+      <span>{{ 'commands.rewards' | translate }}</span>
+      <span class="automation-nav-count" tuiBadge>{{ twitchRewards().rewards.length }}</span>
     </button>
     <button
       type="button"
-      [class.active-tab]="tab() === 'variables'"
+      class="automation-nav-item"
+      appearance="flat"
+      tuiButton
+      [class.selected]="tab() === 'variables'"
+      [attr.aria-pressed]="tab() === 'variables'"
       (click)="tab.set('variables')"
-      appearance="jkit-tint"
-      tuiButton
     >
-      {{ ('commands.variables' | translate) }}
+      <tui-icon icon="@tui.variable" />
+      <span>{{ 'commands.variables' | translate }}</span>
+      <span class="automation-nav-count" tuiBadge>{{ customVariables().variables.length }}</span>
     </button>
     <button
       type="button"
-      [class.active-tab]="tab() === 'telegram'"
-      (click)="tab.set('telegram')"
-      appearance="jkit-tint-cyan"
+      class="automation-nav-item"
+      appearance="flat"
       tuiButton
+      [class.selected]="tab() === 'telegram'"
+      [attr.aria-pressed]="tab() === 'telegram'"
+      (click)="tab.set('telegram')"
     >
-      Telegram
+      <tui-icon icon="@tui.send" />
+      <span>Telegram</span>
+      <span class="automation-nav-count" tuiBadge>{{ telegramCommands().commands.length }}</span>
     </button>
-  </div>
-</header>
+  </nav>
 
-@if (tab() === 'commands') {
-  <div class="automation-grid single-column">
-    <section class="automation-main">
-      <h2 class="jk-h4">{{ ('commands.commands' | translate) }}</h2>
+  @if (tab() === 'commands') {
+    <div class="automation-grid single-column">
+      <section class="automation-main">
+        <div class="commands-heading">
+          <div>
+            <h2 class="jk-h4">{{ 'commands.commands' | translate }}</h2>
+            <p class="jk-caption">{{ 'commands.manageHint' | translate }}</p>
+          </div>
+          <span class="commands-total" tuiBadge>{{ commands().commands.length }}</span>
+        </div>
 
-      @if (commands().commands.length) {
-        <div class="table-wrap">
-          <table tuiTable>
-            <thead tuiThead>
-              <tr>
-                <th tuiTh>{{ ('commands.rewardCommand' | translate) }}</th>
-                <th tuiTh>{{ ('commands.tableResponse' | translate) }}</th>
-                <th tuiTh>{{ ('commands.tableCooldown' | translate) }}</th>
-                <th tuiTh>{{ ('commands.tableAccess' | translate) }}</th>
-                <th tuiTh>{{ ('commands.tableEnabled' | translate) }}</th>
-                <th tuiTh class="col-actions">
-                  <span class="sr-only">{{ ('commands.actions' | translate) }}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody tuiTbody>
-              @for (command of commands().commands; track command.id) {
-                <tr>
-                  <td tuiTd class="name-cell">
-                    !{{ command.name }}
-                    @if (command.aliases.length) {
-                      <span class="jk-caption"> · {{ command.aliases.join(', ') }}</span>
-                    }
-                  </td>
-                  <td tuiTd class="response-cell">{{ command.response }}</td>
-                  <td tuiTd>
-                    {{ command.cooldownSeconds }}{{ ('commands.secondsShort' | translate) }}
-                  </td>
-                  <td tuiTd>
-                    <span appearance="neutral" tuiBadge>{{ levelLabel(command.userLevel) }}</span>
-                  </td>
-                  <td tuiTd>
-                    <div class="switch-hit">
-                      <div class="switch-hit">
-                        <input
-                          type="checkbox"
-                          class="accent-switch"
-                          [checked]="commandEnabled(command)"
-                          tuiSwitch
-                          />
-                          <span
-                            class="switch-hit-area"
-                            (click)="toggleCommand(command); $event.preventDefault()"
-                          ></span>
-                        </div>
-                      </div>
-                    </td>
-                    <td tuiTd class="col-actions">
+        <div class="commands-toolbar">
+          <tui-textfield class="command-search">
+            <input
+              tuiInput
+              type="search"
+              [attr.aria-label]="('commands.search' | translate)"
+              [placeholder]="('commands.search' | translate)"
+              [value]="commandQuery()"
+              (input)="commandQuery.set(value($event))"
+              />
+            </tui-textfield>
+          </div>
+
+          @if (filteredCommands().length) {
+            <div class="command-list">
+              @for (command of filteredCommands(); track command.id) {
+                <article class="command-card" [class.command-disabled]="!commandEnabled(command)">
+                  <div class="command-card-main">
+                    <div class="command-card-title">
+                      <code class="command-name">!{{ command.name }}</code>
+                      @if (command.aliases.length) {
+                        <span class="command-aliases">{{ command.aliases.join(' · ') }}</span>
+                      }
+                    </div>
+                    <p class="command-response">{{ command.response || '—' }}</p>
+                  </div>
+
+                  <div class="command-card-footer">
+                    <div class="command-meta">
+                      <span class="command-meta-item">
+                        <tui-icon icon="@tui.clock-3" />
+                        {{ command.cooldownSeconds }}{{ 'commands.secondsShort' | translate }}
+                      </span>
+                      <span appearance="neutral" tuiBadge>{{ levelLabel(command.userLevel) }}</span>
+                      <span class="command-usage">
+                        {{ command.counter }} {{ 'commands.usageCount' | translate }}
+                      </span>
+                    </div>
+
+                    <div class="command-card-actions">
+                      <label class="command-toggle">
+                        <span class="switch-hit">
+                          <input type="checkbox" class="accent-switch" [checked]="commandEnabled(command)" tuiSwitch />
+                          <span class="switch-hit-area" (click)="toggleCommand(command); $event.preventDefault()"></span>
+                        </span>
+                        <span>{{ commandEnabled(command) ? ('commands.enabled' | translate) : ('commands.disabled' | translate) }}</span>
+                      </label>
                       <button
                         size="s"
                         type="button"
@@ -150,57 +188,125 @@
                         iconStart="@tui.trash-2"
                         tuiIconButton
                       ></button>
-                    </td>
-                  </tr>
-                }
-                @for (trigger of triggerDraft(); track trigger.action; let index = $index) {
-                  <tr>
-                    <td tuiTd class="name-cell">{{ trigger.command }}</td>
-                    <td tuiTd>{{ trigger.description }}</td>
-                    <td tuiTd class="response-cell">{{ trigger.aliases.join(', ') }}</td>
-                    <td tuiTd>
-                      {{ trigger.enabled ? ('commands.yes' | translate) : ('commands.no' | translate) }}
-                    </td>
-                    <td tuiTd>
-                      <div class="switch-hit">
-                        <div class="switch-hit">
-                          <input
-                            type="checkbox"
-                            class="accent-switch"
-                            [checked]="trigger.enabled"
-                            tuiSwitch
-                            />
-                          <span
-                            class="switch-hit-area"
-                            (click)="toggleTrigger(index); $event.preventDefault()"
-                            ></span>
-                          </div>
-                        </div>
-                      </td>
-                      <td tuiTd class="col-actions">
-                      <a
-                        size="s"
-                        [attr.aria-label]="('commands.configure' | translate)"
-                        [routerLink]="['/app/commands/editor']"
-                        [queryParams]="{ type: 'trigger', id: trigger.action }"
-                        appearance="flat"
-                        iconStart="@tui.pencil"
-                        tuiIconButton
-                        ></a>
-                      </td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
+                    </div>
+                  </div>
+                </article>
+              }
+            </div>
+          } @else if (commands().commands.length) {
+            <div class="automation-empty">
+              <tui-icon icon="@tui.search-x" />
+              <strong>{{ 'commands.noResults' | translate }}</strong>
+              <button type="button" appearance="flat" tuiButton (click)="commandQuery.set('')">
+                {{ 'commands.clearSearch' | translate }}
+              </button>
             </div>
           } @else {
-            <div class="jk-card jk-empty">
+            <div class="automation-empty automation-empty-create">
               <span class="jk-empty-icon"><tui-icon icon="@tui.terminal" /></span>
-              <span class="jk-h4">{{ ('commands.empty' | translate) }}</span>
-              <span class="jk-body-sm jk-muted">{{ ('commands.emptyHint' | translate) }}</span>
+              <strong>{{ 'commands.empty' | translate }}</strong>
+              <span class="jk-body-sm jk-muted">{{ 'commands.emptyHint' | translate }}</span>
+              <a
+                routerLink="/app/commands/editor"
+                [queryParams]="{ type: 'command' }"
+                appearance="primary"
+                iconStart="@tui.plus"
+                tuiButton
+              >
+                {{ 'commands.create' | translate }}
+              </a>
             </div>
           }
         </section>
+      </div>
+    } @else if (tab() === 'timers') {
+      <div class="automation-grid timer-layout">
+        <section class="automation-main">
+          <div class="commands-heading">
+            <div>
+              <h2 class="jk-h4">{{ 'commands.timers' | translate }}</h2>
+              <p class="jk-caption">{{ 'commands.timerHint' | translate }}</p>
+            </div>
+            <button type="button" appearance="primary" iconStart="@tui.plus" tuiButton (click)="resetTimerForm()">
+              {{ 'commands.timerNew' | translate }}
+            </button>
+          </div>
+
+          @if (timers().timers.length) {
+            <div class="timer-list">
+              @for (item of timers().timers; track item.id) {
+                <article class="timer-card" [class.command-disabled]="!timerEnabled(item)">
+                  <div class="timer-card-icon"><tui-icon icon="@tui.clock-3" /></div>
+                  <div class="timer-card-main">
+                    <div class="timer-card-title">
+                      <h3>{{ item.name }}</h3>
+                      <span appearance="neutral" tuiBadge>{{ formatInterval(item.intervalSeconds) }}</span>
+                    </div>
+                    <p>{{ item.messages.length }} {{ 'commands.timerMessages' | translate }}</p>
+                    <span class="timer-preview">{{ item.messages[0] || '—' }}</span>
+                  </div>
+                  <div class="timer-card-actions">
+                    <label class="command-toggle">
+                      <span class="switch-hit">
+                        <input type="checkbox" class="accent-switch" [checked]="timerEnabled(item)" tuiSwitch />
+                        <span class="switch-hit-area" (click)="toggleTimer(item); $event.preventDefault()"></span>
+                      </span>
+                      <span>{{ timerEnabled(item) ? ('commands.enabled' | translate) : ('commands.disabled' | translate) }}</span>
+                    </label>
+                    <button size="s" type="button" [attr.aria-label]="('commands.edit' | translate)" (click)="editTimer(item)" appearance="flat" iconStart="@tui.pencil" tuiIconButton></button>
+                    <button class="danger-action" size="s" type="button" [attr.aria-label]="('commands.delete' | translate)" (click)="removeTimer(item.id)" appearance="flat" iconStart="@tui.trash-2" tuiIconButton></button>
+                  </div>
+                </article>
+              }
+            </div>
+          } @else {
+            <div class="automation-empty automation-empty-create">
+              <span class="jk-empty-icon"><tui-icon icon="@tui.clock-3" /></span>
+              <strong>{{ 'commands.timerEmpty' | translate }}</strong>
+              <span class="jk-body-sm jk-muted">{{ 'commands.timerHint' | translate }}</span>
+            </div>
+          }
+        </section>
+
+        <aside class="jk-card editor timer-editor">
+          <div class="editor-heading">
+            <span class="editor-heading-icon"><tui-icon icon="@tui.clock-3" /></span>
+            <div>
+              <h2 class="jk-h4">{{ timerEditingId() ? ('commands.timerEdit' | translate) : ('commands.timerNew' | translate) }}</h2>
+              <p class="jk-caption">{{ 'commands.timerEditorHint' | translate }}</p>
+            </div>
+          </div>
+          <label class="jk-label">{{ 'commands.timerName' | translate }}</label>
+          <tui-textfield><input tuiInput type="text" [value]="timerName()" (input)="timerName.set(value($event))" /></tui-textfield>
+          <label class="jk-label">{{ 'commands.timerMessagesLabel' | translate }}</label>
+          <tui-textfield><textarea tuiTextarea rows="6" [value]="timerText()" (input)="timerText.set(value($event))"></textarea></tui-textfield>
+          <span class="jk-caption">{{ 'commands.timerMessagesHint' | translate }}</span>
+          <label class="jk-label">{{ 'commands.timerInterval' | translate }}</label>
+          <tui-textfield><input tuiInput type="number" min="1" [value]="timerInterval()" (input)="timerInterval.set(+value($event))" /></tui-textfield>
+          <label class="editor-option">
+            <span class="switch-hit">
+              <input type="checkbox" class="accent-switch" [checked]="timerActiveOnly()" tuiSwitch />
+              <span class="switch-hit-area" (click)="timerActiveOnly.set(!timerActiveOnly()); $event.preventDefault()"></span>
+            </span>
+            <span>{{ 'commands.timerActiveOnly' | translate }}</span>
+          </label>
+          <label class="editor-option">
+            <span class="switch-hit">
+              <input type="checkbox" class="accent-switch" [checked]="timerRandom()" tuiSwitch />
+              <span class="switch-hit-area" (click)="timerRandom.set(!timerRandom()); $event.preventDefault()"></span>
+            </span>
+            <span>{{ 'commands.timerRandom' | translate }}</span>
+          </label>
+          @if (error(); as message) {
+            <p class="error-text">{{ message }}</p>
+          }
+          <div class="editor-actions">
+            <button type="button" appearance="primary" tuiButton (click)="saveTimer()">{{ 'commands.timerSave' | translate }}</button>
+            @if (timerEditingId()) {
+              <button type="button" appearance="flat" tuiButton (click)="resetTimerForm()">{{ 'commands.cancel' | translate }}</button>
+            }
+          </div>
+        </aside>
       </div>
     } @else if (tab() === 'rewards') {
       <div class="automation-grid">

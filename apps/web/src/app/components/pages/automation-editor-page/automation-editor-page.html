@@ -1,364 +1,246 @@
-<div class="jk-page">
+<div class="jk-page automation-editor-page">
   <header class="jk-page-header">
     <div class="jk-page-header-text">
+      <a class="editor-back-link" routerLink="/app/commands" appearance="flat" iconStart="@tui.arrow-left" tuiButton>
+        {{ 'common.back' | translate }}
+      </a>
       <h1 class="jk-h1">{{ 'automationPage.7' | translate }}</h1>
       <p class="jk-caption">{{ 'automationPage.4' | translate }}</p>
     </div>
     <div class="jk-page-actions">
-      <a routerLink="/app/commands" tuiButton appearance="flat">{{ 'common.back' | translate }}</a>
-      <button type="button" tuiButton appearance="primary" (click)="save()">{{ 'commands.triggerSave' | translate }}</button>
+      <button type="button" tuiButton appearance="primary" iconStart="@tui.check" (click)="save()">
+        {{ 'commands.triggerSave' | translate }}
+      </button>
     </div>
   </header>
 
   <section class="jk-card editor">
-    <span class="jk-label">{{ 'events.type' | translate }}</span>
-    <tui-textfield tuiChevron>
-      <input
-        [readonly]="true"
-        [value]="types()[typeIndex()].label"
-        [style.color]="accent()"
-        tuiInput
-        tuiSelectLike
-        />
-      <tui-data-list-wrapper
-        *tuiDropdown
-        [itemContent]="accentOption"
-        [items]="types().map((t) => t.label)"
-        (itemClick)="setType(types().map((t) => t.label).indexOf($event))"
-        ></tui-data-list-wrapper>
-      </tui-textfield>
-
-      @if (type() === 'command') {
-        <span class="jk-label">{{ 'commands.name' | translate }}</span>
-      <tui-textfield
-        ><input
-          tuiInput
-          [value]="commandName()"
-          (input)="commandName.set($any($event.target).value)"
-          /></tui-textfield>
-        <span class="jk-label">{{ 'commands.action' | translate }}</span>
+    <div class="editor-context">
+      <div class="editor-context-icon"><tui-icon icon="@tui.sliders-horizontal" /></div>
+      <div>
+        <strong>{{ types()[typeIndex()].label }}</strong>
+        <p>{{ 'automationPage.4' | translate }}</p>
+      </div>
+      <div class="editor-type-picker">
+        <span class="jk-label">{{ 'events.type' | translate }}</span>
         <tui-textfield tuiChevron>
           <input
             [readonly]="true"
-            [value]="actionLabels()[actions.indexOf(commandAction())]"
+            [value]="types()[typeIndex()].label"
             [style.color]="accent()"
             tuiInput
             tuiSelectLike
             />
-        <tui-data-list-wrapper
-          *tuiDropdown
-          [itemContent]="accentOption"
-          [items]="actionLabels()"
-          (itemClick)="setCommandAction($event)"
+          <tui-data-list-wrapper
+            *tuiDropdown
+            [itemContent]="accentOption"
+            [items]="types().map((t) => t.label)"
+            (itemClick)="setType(types().map((t) => t.label).indexOf($event))"
             ></tui-data-list-wrapper>
           </tui-textfield>
-          <span class="jk-label">{{ 'automationPage.3' | translate }}</span>
-          <tui-textfield>
-            <textarea tuiTextarea rows="6" [value]="commandValue()" (input)="commandValue.set($any($event.target).value)"></textarea>
-          </tui-textfield>
-          <label
-            class="file-upload"
-            tuiInputFiles
-            (dragover)="$event.preventDefault()"
-            (drop)="onFileDrop($event, commandValueFile)"
-          >
-            <input
-              accept=".txt,text/plain"
-              type="file"
-              tuiInputFiles
-              [formControl]="commandValueFile"
-              />
-              <span>{{ (commandValueFile.value | fileName) || 'Загрузить текст в значение' }}</span>
-            </label>
-            @if (actionHint()) {
-              <span class="jk-caption">{{ actionHint() }}</span>
-            }
-            @if (commandAction() === 'random' || commandAction() === 'random.number') {
-              <div class="range-editor">
-                <span class="jk-label">От {{ commandRangeFrom() }}</span>
-                <input
-                  type="range"
-                  min="0"
-                  max="1000"
-                  [value]="commandRangeFrom()"
-                  (input)="updateCommandRange('from', +$any($event.target).value)"
-                  />
-                  <span class="jk-label">До {{ commandRangeTo() }}</span>
-                  <input
-                    type="range"
-                    min="0"
-                    max="1000"
-                    [value]="commandRangeTo()"
-                    (input)="updateCommandRange('to', +$any($event.target).value)"
-                    />
-                  </div>
-                }
-                <span class="jk-label">{{ 'commands.reply' | translate }}</span>
-                <tui-textfield>
-                  <textarea tuiTextarea rows="6" [value]="commandReply()" (input)="commandReply.set($any($event.target).value)"></textarea>
-                </tui-textfield>
-                <label
-                  class="file-upload"
-                  tuiInputFiles
-                  (dragover)="$event.preventDefault()"
-                  (drop)="onFileDrop($event, commandReplyFile)"
-                >
-                  <input
-                    accept=".txt,text/plain"
-                    type="file"
-                    tuiInputFiles
-                    [formControl]="commandReplyFile"
-                    />
-                    <span>{{ (commandReplyFile.value | fileName) || 'Загрузить текст в ответ' }}</span>
-                  </label>
-                  <div class="switch">
-                    <span class="switch-hit">
-                      <input type="checkbox" class="accent-switch" [checked]="commandLineBreaks()" tuiSwitch />
-          <span
-            class="switch-hit-area"
-            (click)="commandLineBreaks.set(!commandLineBreaks()); $event.preventDefault()"
-                      ></span>
-                    </span>
-                    Построчно
-                  </div>
-      <span class="jk-caption"
-                  >{{ 'automationPage.1' | translate }}</span
-                >
-                <div class="switch">
-                  <span class="switch-hit">
-                    <input
-                      type="checkbox"
-                      class="accent-switch"
-                      [checked]="commandSingleMessage()"
-                      tuiSwitch
-                      />
-          <span
-            class="switch-hit-area"
-            (click)="commandSingleMessage.set(!commandSingleMessage()); $event.preventDefault()"
-                      ></span>
-                    </span>
-                    {{ 'automationPage.5' | translate }}
-                  </div>
-                  <span class="jk-label">{{ 'automationPage.2' | translate }}</span>
-                  <tui-textfield tuiChevron>
-                    <input
-                      [readonly]="true"
-                      value="{{ 'attrs.201' | translate }}"
-                      [style.color]="accent()"
-                      tuiInput
-                      tuiSelectLike
-                      />
-        <tui-data-list-wrapper
-          *tuiDropdown
-          [itemContent]="accentOption"
-          [items]="variableItems()"
-          (itemClick)="insertVariable($event)"
-                      ></tui-data-list-wrapper>
-                    </tui-textfield>
-                    <span class="jk-label">{{ 'automationPage.8' | translate }}</span>
-                    <tui-textfield>
-        <textarea
-          tuiTextarea
-          rows="4"
-          [value]="commandLimitReply()"
-          (input)="commandLimitReply.set($any($event.target).value)"
-          placeholder="{{ 'attrs.173' | translate }}"
-                      ></textarea>
-                    </tui-textfield>
-      <span class="jk-caption"
-                    >{{ 'automationPage.6' | translate }}</span
-                  >
-                  <span class="jk-label">{{ 'commands.triggerAliases' | translate }}</span>
-      <tui-textfield
-                  ><input
-                    tuiInput
-                    [value]="commandAliases()"
-                    (input)="commandAliases.set($any($event.target).value)"
-                    /></tui-textfield>
-                  <div class="row">
-                    <div>
-                      <span class="jk-label">{{ 'commands.cooldown' | translate }}</span
-                      ><tui-textfield
-                    ><input
-                    tuiInput
-                    type="number"
-                    [value]="commandCooldown()"
-                    (input)="commandCooldown.set(+$any($event.target).value)"
-                    /></tui-textfield>
-                </div>
+        </div>
+      </div>
+
+      @if (type() === 'command') {
+        <div class="editor-layout">
+          <div class="editor-column">
+            <section class="editor-section">
+              <header class="editor-section-heading">
+                <span class="editor-section-number">01</span>
                 <div>
-                  <span class="jk-label">{{ 'commands.tableAccess' | translate }}</span
-                  ><tui-textfield tuiChevron
-                ><input
-                [readonly]="true"
-                [value]="levelLabels()[levels.indexOf(commandLevel())]"
-                [style.color]="accent()"
-                tuiInput
-                tuiSelectLike /><tui-data-list-wrapper
-                *tuiDropdown
-                [itemContent]="accentOption"
-                [items]="levelLabels()"
-                (itemClick)="setCommandLevel($event)"
-              ></tui-data-list-wrapper
-            ></tui-textfield>
+                  <h2>{{ 'automationPage.commandBasics' | translate }}</h2>
+                  <p>{{ 'automationPage.commandBasicsHint' | translate }}</p>
+                </div>
+              </header>
+
+              <label class="jk-label" for="automation-command-name">{{ 'commands.name' | translate }}</label>
+              <tui-textfield>
+                <input id="automation-command-name" tuiInput type="text" [value]="commandName()" (input)="commandName.set($any($event.target).value)" />
+              </tui-textfield>
+
+              <label class="jk-label" for="automation-command-action">{{ 'commands.action' | translate }}</label>
+              <tui-textfield tuiChevron>
+                <input id="automation-command-action" [readonly]="true" [value]="actionLabels()[actions.indexOf(commandAction())]" [style.color]="accent()" tuiInput tuiSelectLike />
+                <tui-data-list-wrapper *tuiDropdown [itemContent]="accentOption" [items]="actionLabels()" (itemClick)="setCommandAction($event)"></tui-data-list-wrapper>
+              </tui-textfield>
+            </section>
+
+            <section class="editor-section">
+              <header class="editor-section-heading">
+                <span class="editor-section-number">02</span>
+                <div>
+                  <h2>{{ 'automationPage.commandResponse' | translate }}</h2>
+                  <p>{{ 'automationPage.commandResponseHint' | translate }}</p>
+                </div>
+              </header>
+
+              <label class="jk-label" for="automation-command-value">{{ 'automationPage.3' | translate }}</label>
+              <tui-textfield>
+                <textarea id="automation-command-value" tuiTextarea rows="7" [value]="commandValue()" (input)="commandValue.set($any($event.target).value)"></textarea>
+              </tui-textfield>
+              <label class="file-upload" tuiInputFiles (dragover)="$event.preventDefault()" (drop)="onFileDrop($event, commandValueFile)">
+                <input accept=".txt,text/plain" type="file" tuiInputFiles [formControl]="commandValueFile" />
+                <span>{{ (commandValueFile.value | fileName) || ('automationPage.uploadValue' | translate) }}</span>
+              </label>
+              @if (actionHint()) {
+                <span class="jk-caption">{{ actionHint() }}</span>
+              }
+              @if (commandAction() === 'random' || commandAction() === 'random.number') {
+                <div class="range-editor">
+                  <label for="command-range-from">{{ 'automationPage.rangeFrom' | translate }}: {{ commandRangeFrom() }}</label>
+                  <input id="command-range-from" type="range" min="0" max="1000" [value]="commandRangeFrom()" (input)="updateCommandRange('from', +$any($event.target).value)" />
+                  <label for="command-range-to">{{ 'automationPage.rangeTo' | translate }}: {{ commandRangeTo() }}</label>
+                  <input id="command-range-to" type="range" min="0" max="1000" [value]="commandRangeTo()" (input)="updateCommandRange('to', +$any($event.target).value)" />
+                </div>
+              }
+            </section>
+          </div>
+
+          <div class="editor-column">
+            <section class="editor-section">
+              <header class="editor-section-heading">
+                <span class="editor-section-number">03</span>
+                <div>
+                  <h2>{{ 'automationPage.commandRules' | translate }}</h2>
+                  <p>{{ 'automationPage.commandRulesHint' | translate }}</p>
+                </div>
+              </header>
+
+              <label class="jk-label" for="automation-command-aliases">{{ 'commands.triggerAliases' | translate }}</label>
+              <tui-textfield>
+                <input id="automation-command-aliases" tuiInput type="text" [value]="commandAliases()" (input)="commandAliases.set($any($event.target).value)" />
+              </tui-textfield>
+
+              <div class="editor-row">
+                <div class="editor-field">
+                  <label class="jk-label" for="automation-command-cooldown">{{ 'commands.cooldown' | translate }}</label>
+                  <tui-textfield><input id="automation-command-cooldown" tuiInput type="number" min="0" [value]="commandCooldown()" (input)="commandCooldown.set(+$any($event.target).value)" /></tui-textfield>
+                </div>
+                <div class="editor-field">
+                  <label class="jk-label" for="automation-command-level">{{ 'commands.tableAccess' | translate }}</label>
+                  <tui-textfield tuiChevron>
+                    <input id="automation-command-level" [readonly]="true" [value]="levelLabels()[levels.indexOf(commandLevel())]" [style.color]="accent()" tuiInput tuiSelectLike />
+                    <tui-data-list-wrapper *tuiDropdown [itemContent]="accentOption" [items]="levelLabels()" (itemClick)="setCommandLevel($event)"></tui-data-list-wrapper>
+                  </tui-textfield>
+                </div>
+              </div>
+
+              <label class="jk-label" for="automation-command-limit-reply">{{ 'automationPage.8' | translate }}</label>
+              <tui-textfield>
+                <textarea id="automation-command-limit-reply" tuiTextarea rows="3" [value]="commandLimitReply()" (input)="commandLimitReply.set($any($event.target).value)" placeholder="{{ 'attrs.173' | translate }}"></textarea>
+              </tui-textfield>
+              <span class="jk-caption">{{ 'automationPage.6' | translate }}</span>
+
+              <label class="jk-label" for="automation-command-reply">{{ 'commands.reply' | translate }}</label>
+              <tui-textfield>
+                <textarea id="automation-command-reply" tuiTextarea rows="4" [value]="commandReply()" (input)="commandReply.set($any($event.target).value)"></textarea>
+              </tui-textfield>
+              <label class="file-upload" tuiInputFiles (dragover)="$event.preventDefault()" (drop)="onFileDrop($event, commandReplyFile)">
+                <input accept=".txt,text/plain" type="file" tuiInputFiles [formControl]="commandReplyFile" />
+                <span>{{ (commandReplyFile.value | fileName) || ('automationPage.uploadReply' | translate) }}</span>
+              </label>
+            </section>
+
+            <section class="editor-section editor-options">
+              <header class="editor-section-heading">
+                <span class="editor-section-number">04</span>
+                <div>
+                  <h2>{{ 'automationPage.commandOptions' | translate }}</h2>
+                  <p>{{ 'automationPage.commandOptionsHint' | translate }}</p>
+                </div>
+              </header>
+
+              <label class="jk-label" for="automation-variable-insert">{{ 'automationPage.2' | translate }}</label>
+              <tui-textfield tuiChevron>
+                <input id="automation-variable-insert" [readonly]="true" value="{{ 'attrs.201' | translate }}" [style.color]="accent()" tuiInput tuiSelectLike />
+                <tui-data-list-wrapper *tuiDropdown [itemContent]="accentOption" [items]="variableItems()" (itemClick)="insertVariable($event)"></tui-data-list-wrapper>
+              </tui-textfield>
+
+              <label class="editor-option">
+                <span class="switch-hit"><input type="checkbox" class="accent-switch" [checked]="commandLineBreaks()" tuiSwitch /><span class="switch-hit-area" (click)="commandLineBreaks.set(!commandLineBreaks()); $event.preventDefault()"></span></span>
+                <span>{{ 'automationPage.lineByLine' | translate }}</span>
+              </label>
+              <p class="jk-caption">{{ 'automationPage.1' | translate }}</p>
+
+              <label class="editor-option">
+                <span class="switch-hit"><input type="checkbox" class="accent-switch" [checked]="commandSingleMessage()" tuiSwitch /><span class="switch-hit-area" (click)="commandSingleMessage.set(!commandSingleMessage()); $event.preventDefault()"></span></span>
+                <span>{{ 'automationPage.5' | translate }}</span>
+              </label>
+              <label class="editor-option">
+                <span class="switch-hit"><input type="checkbox" class="accent-switch" [checked]="commandEnabled()" tuiSwitch /><span class="switch-hit-area" (click)="commandEnabled.set(!commandEnabled()); $event.preventDefault()"></span></span>
+                <span>{{ 'commands.rewardEnabled' | translate }}</span>
+              </label>
+            </section>
           </div>
         </div>
-        <div class="switch">
-        <span class="switch-hit"
-          ><input
-            type="checkbox"
-            class="accent-switch"
-            [checked]="commandEnabled()"
-            tuiSwitch /><span
-            class="switch-hit-area"
-            (click)="commandEnabled.set(!commandEnabled()); $event.preventDefault()"
-          ></span
-        ></span>
-        {{ 'commands.rewardEnabled' | translate }}
-      </div>
-    }
-
-    @if (type() === 'trigger') {
-      <span class="jk-label">{{ 'commands.action' | translate }}</span>
-      <tui-textfield tuiChevron>
-        <input
-          [readonly]="true"
-          [value]="triggerActionLabels()[triggerActions.indexOf(triggerAction())]"
-          [style.color]="accent()"
-          tuiInput
-          tuiSelectLike
-          />
-        <tui-data-list-wrapper
-          *tuiDropdown
-          [itemContent]="accentOption"
-          [items]="triggerActionLabels()"
-          (itemClick)="setTriggerAction($event)"
-          ></tui-data-list-wrapper>
-        </tui-textfield>
-        <span class="jk-label">{{ 'commands.rewardCommand' | translate }}</span>
-      <tui-textfield
-        ><input
-          tuiInput
-          [value]="triggerCommand()"
-          (input)="triggerCommand.set($any($event.target).value)"
-          /></tui-textfield>
-        <span class="jk-label">{{ 'automationPage.8' | translate }}</span>
-        <tui-textfield>
-        <textarea
-          tuiTextarea
-          rows="4"
-          [value]="commandLimitReply()"
-          (input)="commandLimitReply.set($any($event.target).value)"
-          placeholder="{{ 'attrs.173' | translate }}"
-          ></textarea>
-        </tui-textfield>
-      <span class="jk-caption"
-        >{{ 'automationPage.6' | translate }}</span
-      >
-      <span class="jk-label">{{ 'commands.triggerAliases' | translate }}</span>
-      <tui-textfield
-      ><input
-        tuiInput
-        [value]="triggerAliases()"
-        (input)="triggerAliases.set($any($event.target).value)"
-        /></tui-textfield>
-      <div class="switch">
-        <span class="switch-hit"
-        ><input
-          type="checkbox"
-          class="accent-switch"
-          [checked]="triggerEnabled()"
-          tuiSwitch /><span
-          class="switch-hit-area"
-          (click)="triggerEnabled.set(!triggerEnabled()); $event.preventDefault()"
-        ></span
-      ></span>
-      {{ 'settings.detail.enabled' | translate }}
-    </div>
-  }
-
-  @if (type() === 'variable') {
-    <span class="jk-label">{{ 'commands.name' | translate }}</span>
-      <tui-textfield
-    ><input
-      tuiInput
-      [value]="variableName()"
-      (input)="variableName.set($any($event.target).value)"
-      /></tui-textfield>
-    <span class="jk-label">{{ 'commands.variableValue' | translate }}</span>
-    @if (variableValueMultiline()) {
-      <tui-textfield>
-          <textarea
-            tuiTextarea
-            rows="6"
-            [value]="variableValue()"
-            (input)="variableValue.set($any($event.target).value)"
-        ></textarea>
-      </tui-textfield>
-    } @else {
-        <tui-textfield
-      ><input
-        tuiInput
-        [value]="variableValue()"
-        (input)="variableValue.set($any($event.target).value)"
-        /></tui-textfield>
-    }
-    <label
-      class="file-upload"
-      tuiInputFiles
-      (dragover)="$event.preventDefault()"
-      (drop)="onFileDrop($event, variableFile)"
-    >
-      <input accept=".txt,text/plain" type="file" tuiInputFiles [formControl]="variableFile" />
-      <span>{{ (variableFile.value | fileName) || 'Загрузить текст в значение' }}</span>
-    </label>
-    <span class="jk-label">{{ 'commands.action' | translate }}</span>
-    <tui-textfield tuiChevron>
-      <input
-        [readonly]="true"
-        [value]="variableActionLabels()[variableActionValues.indexOf(variableAction())]"
-        [style.color]="accent()"
-        tuiInput
-        tuiSelectLike
-        />
-        <tui-data-list-wrapper
-          *tuiDropdown
-          [itemContent]="accentOption"
-          [items]="variableActionLabels()"
-          (itemClick)="setVariableAction($event)"
-        ></tui-data-list-wrapper>
-      </tui-textfield>
-      @if (variableHint()) {
-        <span class="jk-caption">{{ variableHint() }}</span>
       }
-      @if (variableAction() === 'random' || variableAction() === 'random.number') {
-        <div class="range-editor">
-          <span class="jk-label">От {{ variableRangeFrom() }}</span>
-          <input
-            type="range"
-            min="0"
-            max="1000"
-            [value]="variableRangeFrom()"
-            (input)="updateVariableRange('from', +$any($event.target).value)"
-            />
-            <span class="jk-label">До {{ variableRangeTo() }}</span>
-            <input
-              type="range"
-              min="0"
-              max="1000"
-              [value]="variableRangeTo()"
-              (input)="updateVariableRange('to', +$any($event.target).value)"
-              />
-            </div>
-          }
-        }
 
-        @if (error()) {
-          <p class="error-text">{{ error() }}</p>
-        }
-      </section>
-    </div>
+      @if (type() === 'trigger') {
+        <div class="editor-layout">
+          <section class="editor-section">
+            <header class="editor-section-heading"><span class="editor-section-number">01</span><div><h2>{{ 'commands.triggersTitle' | translate }}</h2><p>{{ 'automationPage.triggerHint' | translate }}</p></div></header>
+            <label class="jk-label" for="automation-trigger-action">{{ 'commands.action' | translate }}</label>
+            <tui-textfield tuiChevron>
+              <input id="automation-trigger-action" [readonly]="true" [value]="triggerActionLabels()[triggerActions.indexOf(triggerAction())]" [style.color]="accent()" tuiInput tuiSelectLike />
+              <tui-data-list-wrapper *tuiDropdown [itemContent]="accentOption" [items]="triggerActionLabels()" (itemClick)="setTriggerAction($event)"></tui-data-list-wrapper>
+            </tui-textfield>
+            <label class="jk-label" for="automation-trigger-command">{{ 'commands.rewardCommand' | translate }}</label>
+            <tui-textfield><input id="automation-trigger-command" tuiInput type="text" [value]="triggerCommand()" (input)="triggerCommand.set($any($event.target).value)" /></tui-textfield>
+            <label class="jk-label" for="automation-trigger-limit-reply">{{ 'automationPage.8' | translate }}</label>
+            <tui-textfield><textarea id="automation-trigger-limit-reply" tuiTextarea rows="4" [value]="commandLimitReply()" (input)="commandLimitReply.set($any($event.target).value)" placeholder="{{ 'attrs.173' | translate }}"></textarea></tui-textfield>
+            <span class="jk-caption">{{ 'automationPage.6' | translate }}</span>
+            <label class="jk-label" for="automation-trigger-aliases">{{ 'commands.triggerAliases' | translate }}</label>
+            <tui-textfield><input id="automation-trigger-aliases" tuiInput type="text" [value]="triggerAliases()" (input)="triggerAliases.set($any($event.target).value)" /></tui-textfield>
+            <label class="editor-option">
+              <span class="switch-hit"><input type="checkbox" class="accent-switch" [checked]="triggerEnabled()" tuiSwitch /><span class="switch-hit-area" (click)="triggerEnabled.set(!triggerEnabled()); $event.preventDefault()"></span></span>
+              <span>{{ 'settings.detail.enabled' | translate }}</span>
+            </label>
+          </section>
+        </div>
+      }
+
+      @if (type() === 'variable') {
+        <div class="editor-layout">
+          <section class="editor-section">
+            <header class="editor-section-heading"><span class="editor-section-number">01</span><div><h2>{{ 'commands.variableNew' | translate }}</h2><p>{{ 'automationPage.variableHint' | translate }}</p></div></header>
+            <label class="jk-label" for="automation-variable-name">{{ 'commands.name' | translate }}</label>
+            <tui-textfield><input id="automation-variable-name" tuiInput type="text" [value]="variableName()" (input)="variableName.set($any($event.target).value)" /></tui-textfield>
+            <label class="jk-label" [attr.for]="variableValueMultiline() ? 'automation-variable-value-multiline' : 'automation-variable-value-single'">{{ 'commands.variableValue' | translate }}</label>
+            @if (variableValueMultiline()) {
+              <tui-textfield><textarea id="automation-variable-value-multiline" tuiTextarea rows="6" [value]="variableValue()" (input)="variableValue.set($any($event.target).value)"></textarea></tui-textfield>
+            } @else {
+              <tui-textfield><input id="automation-variable-value-single" tuiInput type="text" [value]="variableValue()" (input)="variableValue.set($any($event.target).value)" /></tui-textfield>
+            }
+            <label class="file-upload" tuiInputFiles (dragover)="$event.preventDefault()" (drop)="onFileDrop($event, variableFile)">
+              <input accept=".txt,text/plain" type="file" tuiInputFiles [formControl]="variableFile" />
+              <span>{{ (variableFile.value | fileName) || ('automationPage.uploadValue' | translate) }}</span>
+            </label>
+            <label class="jk-label" for="automation-variable-action">{{ 'commands.action' | translate }}</label>
+            <tui-textfield tuiChevron>
+              <input id="automation-variable-action" [readonly]="true" [value]="variableActionLabels()[variableActionValues.indexOf(variableAction())]" [style.color]="accent()" tuiInput tuiSelectLike />
+              <tui-data-list-wrapper *tuiDropdown [itemContent]="accentOption" [items]="variableActionLabels()" (itemClick)="setVariableAction($event)"></tui-data-list-wrapper>
+            </tui-textfield>
+            @if (variableHint()) {
+              <span class="jk-caption">{{ variableHint() }}</span>
+            }
+            @if (variableAction() === 'random' || variableAction() === 'random.number') {
+              <div class="range-editor">
+                <label for="variable-range-from">{{ 'automationPage.rangeFrom' | translate }}: {{ variableRangeFrom() }}</label>
+                <input id="variable-range-from" type="range" min="0" max="1000" [value]="variableRangeFrom()" (input)="updateVariableRange('from', +$any($event.target).value)" />
+                <label for="variable-range-to">{{ 'automationPage.rangeTo' | translate }}: {{ variableRangeTo() }}</label>
+                <input id="variable-range-to" type="range" min="0" max="1000" [value]="variableRangeTo()" (input)="updateVariableRange('to', +$any($event.target).value)" />
+              </div>
+            }
+          </section>
+        </div>
+      }
+
+      @if (error()) {
+        <p class="error-text" role="alert">{{ error() }}</p>
+      }
+    </section>
 
     <ng-template #accentOption let-item>
       <span [style.color]="accent()">{{ item }}</span>
     </ng-template>
+  </div>

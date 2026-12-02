@@ -177,6 +177,22 @@ export default class CommandsPage {
 		{ initialValue: { commands: [] as ChatCommand[] } },
 	);
 
+	readonly commandQuery = signal('');
+	readonly filteredCommands = computed(() => {
+		const query = this.commandQuery().trim().toLocaleLowerCase();
+		const list = this.commands().commands;
+
+		if (!query) {
+			return list;
+		}
+
+		return list.filter((command) =>
+			[command.name, command.response, ...command.aliases].some((value) =>
+				value.toLocaleLowerCase().includes(query),
+			),
+		);
+	});
+
 	readonly twitchRewards = toSignal(
 		merge(timer(0, 15000), toObservable(this.refresh)).pipe(
 			switchMap(() =>

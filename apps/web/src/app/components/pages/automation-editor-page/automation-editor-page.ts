@@ -10,7 +10,7 @@ import { I18nService } from '@api/i18n.service';
 import { TriggersService } from '@api/ops.services';
 import { FileNamePipe } from '@shared/pipes/file-name.pipe';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
-import { TuiButton, TuiDropdown, TuiInput, TuiSelectLike, TuiTextfield } from '@taiga-ui/core';
+import { TuiButton, TuiDropdown, TuiIcon, TuiInput, TuiSelectLike, TuiTextfield } from '@taiga-ui/core';
 import {
 	TuiChevron,
 	TuiDataListWrapper,
@@ -403,6 +403,7 @@ const VARIABLE_ACTION_LABELS = [
 		TuiChevron,
 		TuiDataListWrapper,
 		TuiDropdown,
+		TuiIcon,
 		TuiInput,
 		TuiInputFiles,
 		TuiInputFilesDirective,
