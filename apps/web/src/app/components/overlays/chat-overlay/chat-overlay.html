@@ -1,7 +1,10 @@
 <div class="overlay-stage">
-  <article class="chat-card" [class.no-animation]="!animated()">
+  <article class="chat-card" [class.no-animation]="!animated() || animationStyle() === 'none'" [class.fade-animation]="animationStyle() === 'fade'" [style]="cardStyle()">
     @for (row of rows(); track row.id) {
       <div class="chat-line">
+        @if (showTimestamps()) {
+          <time class="chat-time">{{ row.time }}</time>
+        }
         <span class="chat-badges">
           @for (badge of row.badges; track badge.set_id + badge.version) {
             @if (badgeUrl(badge.set_id, badge.version); as url) {

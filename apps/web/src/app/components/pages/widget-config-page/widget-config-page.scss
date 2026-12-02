@@ -59,6 +59,12 @@
 	width: 200px;
 }
 
+.scene-background-actions {
+	display: flex;
+	gap: var(--space-xs);
+	flex-wrap: wrap;
+}
+
 .cfg-slider {
 	flex-shrink: 0;
 	width: 180px;

@@ -57,6 +57,10 @@ const ACTIONS = [
 	'points.redeem',
 	'music.add',
 	'music.current',
+	'music.toggle',
+	'music.next',
+	'music.rewind',
+	'music.undo-rewind',
 	'lastmusic',
 	'wheel',
 	'games.slots',
@@ -132,6 +136,10 @@ const ACTION_LABELS = [
 	'Купить награду',
 	'Добавить музыку',
 	'Текущая музыка',
+	'Пауза / продолжить музыку',
+	'Следующий трек',
+	'Перемотать на 10 секунд назад',
+	'Отменить перемотку',
 	'Ссылка на музыку',
 	'Колесо',
 	'Слоты',
@@ -284,6 +292,10 @@ const TRIGGER_LABELS: Record<string, string> = {
 	'points.redeem': 'Купить награду',
 	'music.add': 'Добавить музыку',
 	'music.current': 'Текущая музыка',
+	'music.toggle': 'Пауза / продолжить музыку',
+	'music.next': 'Следующий трек',
+	'music.rewind': 'Перемотать на 10 секунд назад',
+	'music.undo-rewind': 'Отменить перемотку',
 	'lastmusic': 'Ссылка на музыку',
 	'wheel': 'Колесо',
 	'games.slots': 'Слоты',
@@ -650,6 +662,14 @@ export default class AutomationEditorPage {
 
 	private hintFor(action: string): string {
 		switch (action) {
+			case 'music.toggle':
+				return this.i18n.t('automation.hint.musicToggle');
+			case 'music.next':
+				return this.i18n.t('automation.hint.musicNext');
+			case 'music.rewind':
+				return this.i18n.t('automation.hint.musicRewind');
+			case 'music.undo-rewind':
+				return this.i18n.t('automation.hint.musicUndoRewind');
 			case 'dice':
 				return this.i18n.t('automation.hint.dice');
 			case 'dice.name':

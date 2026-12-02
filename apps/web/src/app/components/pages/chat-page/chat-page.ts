@@ -19,6 +19,43 @@ import { UserProfileDialog } from '../../chat/user-profile-dialog/user-profile-d
 import { FeatureStatusNotice } from '../../ui/feature-status-notice';
 import { UnstableBadge } from '../../ui/unstable-badge/unstable-badge';
 
+interface ChatMessageStyle {
+	layout: 'classic' | 'bubble';
+	density: 'comfortable' | 'compact';
+	fontSize: 'small' | 'normal' | 'large';
+	showTimestamps: boolean;
+	showBadges: boolean;
+	highlightMentions: boolean;
+}
+
+const CHAT_STYLE_KEY = 'streamhata.chat-message-style.v1';
+const DEFAULT_CHAT_STYLE: ChatMessageStyle = {
+	layout: 'classic',
+	density: 'comfortable',
+	fontSize: 'normal',
+	showTimestamps: true,
+	showBadges: true,
+	highlightMentions: true,
+};
+
+function readChatMessageStyle(): ChatMessageStyle {
+	try {
+		const saved = localStorage.getItem(CHAT_STYLE_KEY);
+		if (!saved) return DEFAULT_CHAT_STYLE;
+		const value = JSON.parse(saved) as Partial<ChatMessageStyle>;
+		return {
+			layout: value.layout === 'bubble' ? 'bubble' : 'classic',
+			density: value.density === 'compact' ? 'compact' : 'comfortable',
+			fontSize: value.fontSize === 'small' || value.fontSize === 'large' ? value.fontSize : 'normal',
+			showTimestamps: value.showTimestamps !== false,
+			showBadges: value.showBadges !== false,
+			highlightMentions: value.highlightMentions !== false,
+		};
+	} catch {
+		return DEFAULT_CHAT_STYLE;
+	}
+}
+
 const BADGE_IMAGES: Record<string, string> = {
 	broadcaster: '5527c58c-fb7d-422d-b71b-f309dcb85cc1',
 	moderator: '3267646d-33f0-4b17-b3df-f923a41db1d0',
@@ -58,7 +95,9 @@ export default class ChatPage {
 	readonly target = signal(this.route.snapshot.queryParamMap.get('target') ?? '');
 	readonly sending = signal(false);
 	readonly sendError = signal('');
-	readonly autoTranslation = signal(true);
+	readonly autoTranslation = signal(false);
+	readonly messageStyle = signal<ChatMessageStyle>(readChatMessageStyle());
+	readonly appearanceOpen = signal(false);
 	readonly translationSaving = signal(false);
 
 	readonly messages = toSignal(
@@ -92,7 +131,10 @@ export default class ChatPage {
 	private readonly messageInput = viewChild<ElementRef<HTMLInputElement>>('messageInput');
 
 	constructor() {
-		this.service.translationSetting().subscribe({ next: ({ enabled }) => this.autoTranslation.set(enabled) });
+		this.service.translationSetting().subscribe({
+			next: ({ enabled }) => this.autoTranslation.set(enabled),
+			error: () => this.autoTranslation.set(false),
+		});
 		effect(() => {
 			this.messages();
 
@@ -122,6 +164,22 @@ export default class ChatPage {
 				this.autoTranslation.set(previous);
 				this.translationSaving.set(false);
 			},
+		});
+	}
+
+	toggleAppearance(): void {
+		this.appearanceOpen.update((open) => !open);
+	}
+
+	setMessageStyle<K extends keyof ChatMessageStyle>(key: K, value: ChatMessageStyle[K]): void {
+		this.messageStyle.update((current) => {
+			const next = { ...current, [key]: value };
+			try {
+				localStorage.setItem(CHAT_STYLE_KEY, JSON.stringify(next));
+			} catch {
+				// Keep the current session usable when browser storage is unavailable.
+			}
+			return next;
 		});
 	}
 

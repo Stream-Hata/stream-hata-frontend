@@ -13,13 +13,14 @@ import {
 	untracked,
 	ViewChild,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { DomSanitizer } from '@angular/platform-browser';
 import { MediaService } from '@api/media.service';
 import { MusicService } from '@api/music.service';
 import { WidgetConfigService } from '@api/widgets.service';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiMedia } from '@taiga-ui/cdk';
+import { TuiIcon } from '@taiga-ui/core';
 import { catchError, of, switchMap, timer } from 'rxjs';
 
 interface PlayerInfo { playerState?: number; currentTime?: number; duration?: number }
@@ -27,7 +28,7 @@ interface PlayerMessage { event?: string; info?: number | PlayerInfo }
 
 @Component({
 	selector: 'app-nowplaying-overlay',
-	imports: [TuiMedia, TranslatePipe],
+	imports: [TuiIcon, TuiMedia, TranslatePipe],
 	styleUrl: './nowplaying-overlay.scss',
 	templateUrl: './nowplaying-overlay.html',
 })
@@ -132,6 +133,7 @@ export class NowPlayingOverlay {
 	readonly sourceRepairFailed = signal(false);
 	private audioFallbacks: string[] = [];
 	private audioFallbackIndex = -1;
+	private lastSeek: { videoId: string; time: number } | null = null;
 	private resolvingYandexId = '';
 	private readonly yandexAudioCache = new Map<string, string[]>();
 	private lastControlRevision: number | null = null;
@@ -210,6 +212,9 @@ export class NowPlayingOverlay {
 				this.lastControlRevision = command.revision;
 				if (command.action === 'toggle') this.togglePlayback();
 				if (command.action === 'next') this.skipTrack();
+				if (command.action === 'rewind') this.rewindAudio();
+				if (command.action === 'undo-rewind') this.undoRewind();
+				if (command.action === 'seek') this.seekTo(command.positionSeconds ?? 0);
 			}
 			this.lastControlRevision = Math.max(this.lastControlRevision, remote.commandRevision);
 		});
@@ -337,14 +342,14 @@ export class NowPlayingOverlay {
 			if (track?.kind === 'yandex') this.resolveYandexTrack(track);
 		});
 
-		const heartbeat = setInterval(() => {
+		timer(0, 5000).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
 			if (this.currentId() && this.playbackStarted()) {
 				this.persistCurrent(this.currentId());
+				this.reportPlaybackPosition();
 			}
-		}, 5000);
+		});
 
 		this.destroyRef.onDestroy(() => {
-			clearInterval(heartbeat);
 			this.clearEndTimer();
 			this.clearGestureTimer();
 		});
@@ -480,11 +485,13 @@ export class NowPlayingOverlay {
 		this.needsGesture.set(false);
 		this.clearGestureTimer();
 		this.scheduleEnd();
+		this.reportPlaybackPosition();
 	}
 
 	onMediaPause(): void {
 		this.paused.set(true);
 		this.clearEndTimer();
+		this.reportPlaybackPosition();
 	}
 
 	onMediaMetadata(event: Event): void {
@@ -702,6 +709,48 @@ export class NowPlayingOverlay {
 		this.mediaCurrentTime.set(Number.isFinite(value) ? value : 0);
 	}
 
+	rewindAudio(): void {
+		const track = this.current();
+		if (!track) return;
+		const currentTime = this.media?.nativeElement.currentTime ?? this.mediaCurrentTime();
+		this.lastSeek = { videoId: track.videoId, time: currentTime };
+		this.seekTo(Math.max(0, currentTime - 10));
+	}
+
+	undoRewind(): void {
+		const track = this.current();
+		const previous = this.lastSeek;
+		if (!track || !previous || previous.videoId !== track.videoId) return;
+		this.seekTo(previous.time);
+		this.lastSeek = null;
+	}
+
+	private seekTo(seconds: number): void {
+		const duration = this.mediaDuration() || this.current()?.durationSeconds || seconds;
+		const bounded = Math.min(Math.max(0, seconds), duration);
+		this.mediaCurrentTime.set(bounded);
+		if (this.media?.nativeElement) {
+			this.media.nativeElement.currentTime = bounded;
+			this.reportPlaybackPosition();
+			return;
+		}
+		if (this.currentKind() === 'youtube') this.sendCommand('seekTo', [bounded, true]);
+		this.reportPlaybackPosition();
+	}
+
+	private reportPlaybackPosition(): void {
+		const track = this.current();
+		if (!track) return;
+		const positionSeconds = this.media?.nativeElement.currentTime ?? this.mediaCurrentTime();
+		const durationSeconds = this.mediaDuration() || track.durationSeconds;
+		this.music.reportProgress({
+			videoId: track.videoId,
+			positionSeconds,
+			durationSeconds,
+			paused: this.paused(),
+		}).subscribe({ error: () => undefined });
+	}
+
 	readonly elapsed = computed(() => this.formatTime(this.mediaCurrentTime()));
 
 	readonly duration = computed(() => this.formatTime(this.current()?.durationSeconds ?? 0));
@@ -760,11 +809,13 @@ export class NowPlayingOverlay {
 				this.paused.set(false);
 				this.scheduleEnd();
 			}
+			this.reportPlaybackPosition();
 		}
 
 		if (state === 2) {
 			this.paused.set(true);
 			this.clearEndTimer();
+			this.reportPlaybackPosition();
 		}
 	}
 

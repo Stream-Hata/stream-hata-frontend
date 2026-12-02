@@ -93,6 +93,12 @@
     @if (current()) {
       @if (showControls()) {
         <div class="nowplaying-controls">
+          <button class="nowplaying-control" type="button" (click)="rewindAudio()">
+            <tui-icon icon="@tui.rewind" />{{ 'nowPlayingOverlay.rewind' | translate }}
+          </button>
+          <button class="nowplaying-control" type="button" (click)="undoRewind()">
+            <tui-icon icon="@tui.undo-2" />{{ 'nowPlayingOverlay.undoRewind' | translate }}
+          </button>
           <button class="nowplaying-control" type="button" (click)="togglePlayback()">
             {{ paused() ? '▶ Играть' : '❚❚ Пауза' }}
           </button>

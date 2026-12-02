@@ -57,6 +57,18 @@ export class DiceOverlay implements AfterViewInit, OnDestroy {
 	readonly edgeColor = computed(() => this.config().config.diceEdgeColor || '#f5eaff');
 	readonly edgeWidth = computed(() => this.config().config.diceEdgeWidth ?? 1);
 	readonly edgeOpacity = computed(() => this.config().config.diceEdgeOpacity ?? 0.7);
+	readonly sceneBackground = computed(() => {
+		const value = this.config().config.gameSceneBackground?.trim();
+		if (!value) return 'none';
+		try {
+			const url = new URL(value, location.origin);
+			if (url.protocol !== 'https:' && url.origin !== location.origin) return 'none';
+			return `url("${url.href.replace(/["\\\n\r]/g, '')}")`;
+		} catch {
+			return 'none';
+		}
+	});
+
 	readonly textPosition = computed(() => this.config().config.gameTextPosition ?? 'top');
 	readonly textAlign = computed(() => this.config().config.gameTextAlign ?? 'center');
 	readonly outcome = computed(() => {

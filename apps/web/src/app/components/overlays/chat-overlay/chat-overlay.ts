@@ -1,6 +1,6 @@
 import type { WidgetConfig } from '@api/widgets.service';
 import type { EmotesResponse, LiveChatMessage } from '@shared/types/chat';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ChatLiveService } from '@api/chat-live.service';
 import { WidgetConfigService } from '@api/widgets.service';
@@ -30,6 +30,35 @@ const BADGE_LABELS: Record<string, string> = {
 };
 
 const VISIBLE_MESSAGE_LIMIT = 10;
+const CHAT_FONTS: Record<string, string> = {
+	system: 'var(--font-ui, system-ui, sans-serif)',
+	arial: 'Arial, sans-serif',
+	serif: 'Georgia, serif',
+	mono: 'ui-monospace, monospace',
+};
+const CHAT_CSS_SELECTORS = new Set(['.chat-card', '.chat-line', '.chat-author', '.chat-text', '.chat-mention', '.chat-emote', '.chat-badges']);
+
+function sanitizeChatCss(value: string): string {
+	if (value.length > 4000 || /url\s*\(|@|expression\s*\(|behavior\s*:|-moz-binding/i.test(value)) return '';
+	const css = value.replace(/\/\*[\s\S]*?\*\//g, '').trim();
+	const rule = /([^{}]+)\{([^{}]*)\}/g;
+	const output: string[] = [];
+	let cursor = 0;
+	let match: RegExpExecArray | null;
+	while (true) {
+		match = rule.exec(css);
+		if (!match) break;
+		if (css.slice(cursor, match.index).trim()) return '';
+		const selectors = match[1].split(',').map((selector) => selector.trim());
+		if (!selectors.length || selectors.some((selector) => !CHAT_CSS_SELECTORS.has(selector))) return '';
+		const declarations = match[2].trim();
+		if (/[{}<>]/.test(declarations)) return '';
+		output.push(`${selectors.map((selector) => `app-chat-overlay ${selector}`).join(',')}{${declarations}}`);
+		cursor = rule.lastIndex;
+	}
+	if (css.slice(cursor).trim()) return '';
+	return output.join('\n');
+}
 
 @Component({
 	imports: [TuiIcon, TranslatePipe],
@@ -46,7 +75,20 @@ export class ChatOverlay {
 	);
 
 	readonly animated = computed(() => this.config().config.chatAnimation !== false);
+	readonly animationStyle = computed(() => this.config().config.chatAnimationStyle ?? (this.animated() ? 'slide' : 'none'));
+	readonly showTimestamps = computed(() => this.config().config.showTimestamps !== false);
 	readonly channelMode = computed(() => this.config().config.chatChannelMode === 'original' ? 'original' : 'all');
+	readonly cardStyle = computed(() => {
+		const config = this.config().config;
+		const padding = Math.min(48, Math.max(0, Number(config.chatPadding ?? 16)));
+		const fontSize = Math.min(28, Math.max(10, Number(config.chatFontSize ?? 14)));
+		const family = CHAT_FONTS[config.chatFontFamily ?? 'system'] ?? CHAT_FONTS['system'];
+		return {
+			'--chat-padding': `${padding}px`,
+			'--chat-font-size': `${fontSize}px`,
+			'--chat-font-family': family,
+		};
+	});
 
 	private readonly messages = toSignal(
 		timer(0, 2000).pipe(
@@ -74,10 +116,29 @@ export class ChatOverlay {
 		{ initialValue: null as EmotesResponse | null },
 	);
 
+	constructor() {
+		effect(() => {
+			const styleId = 'streamhata-chat-widget-custom-css';
+			const css = sanitizeChatCss(this.config().config.chatCustomCss ?? '');
+			let style = document.getElementById(styleId) as HTMLStyleElement | null;
+			if (!css) {
+				style?.remove();
+				return;
+			}
+			if (!style) {
+				style = document.createElement('style');
+				style.id = styleId;
+				document.head.append(style);
+			}
+			style.textContent = css;
+		});
+	}
+
 	readonly rows = computed(() =>
 		this.messages().slice(-VISIBLE_MESSAGE_LIMIT).map((message) => ({
 			id: message.message_id,
 			author: message.author.display_name || message.author.login,
+			time: Number.isNaN(Date.parse(message.sent_at)) ? '' : new Date(message.sent_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
 			color: /^#[0-9a-f]{6}$/i.test(message.color?.trim() ?? '') ? message.color!.trim() : null,
 			badges: message.badges ?? [],
 			authorId: message.author.id,

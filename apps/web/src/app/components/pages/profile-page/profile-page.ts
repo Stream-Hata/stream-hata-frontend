@@ -23,6 +23,8 @@ import {
 } from '@taiga-ui/core';
 import { TuiBadge, TuiChevron, TuiDataListWrapper, TuiSegmented } from '@taiga-ui/kit';
 import { catchError, map, of, switchMap, timer } from 'rxjs';
+import { FeatureStatusNotice } from '../../ui/feature-status-notice';
+import { UnstableBadge } from '../../ui/unstable-badge/unstable-badge';
 
 @Component({
 	imports: [
@@ -39,6 +41,8 @@ import { catchError, map, of, switchMap, timer } from 'rxjs';
 		TuiSegmented,
 		TuiSelectLike,
 		TuiTextfield,
+		FeatureStatusNotice,
+		UnstableBadge,
 		TranslatePipe,
 	],
 	selector: 'app-profile-page',

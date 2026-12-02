@@ -84,6 +84,11 @@
                       </div>
                       </section>
 
+                      @if (kind() === 'chat') {
+                      <app-unstable-badge featureId="chat-widget-customization" />
+                      <app-feature-status-notice [featureIds]="['chat-widget-customization']" />
+                      }
+
                       @if (isGeneric()) {
                       <section class="cfg-section">
                       <header class="cfg-head">
@@ -104,6 +109,21 @@
                             }
 
                             @if (kind() === 'dice') {
+                            <app-unstable-badge featureId="webgl-custom-backgrounds" />
+                            <app-feature-status-notice [featureIds]="['webgl-custom-backgrounds']" />
+                            <div class="cfg-row cfg-row-column">
+                            <span class="cfg-label">{{ 'widgetConfig.sceneBackground' | translate }}</span>
+                            <input #sceneBackgroundInput hidden type="file" accept="image/avif,image/jpeg,image/png,image/webp" (change)="setDiceSceneBackground($event)" />
+                            <div class="scene-background-actions">
+                            <button type="button" appearance="secondary" tuiButton [disabled]="sceneBackgroundUploading()" (click)="sceneBackgroundInput.click()">
+                            {{ sceneBackgroundUploading() ? ('common.loading' | translate) : ('widgetConfig.uploadSceneBackground' | translate) }}
+                            </button>
+                            @if (genericForm.controls.gameSceneBackground.value) {
+                            <button type="button" appearance="flat" tuiButton (click)="genericForm.controls.gameSceneBackground.setValue('')">{{ 'common.delete' | translate }}</button>
+                            }
+                            </div>
+                            @if (sceneBackgroundError()) { <span class="error-text" role="alert">{{ sceneBackgroundError() }}</span> }
+                            </div>
                             <div class="cfg-row">
                             <span class="cfg-label">{{ 'widgetConfig.edgeOutline' | translate }}</span>
                             <tui-textfield class="cfg-control">
@@ -267,795 +287,824 @@
                                                 tuiSwitch
                                                 />
                                               </div>
+                                              <div class="cfg-row cfg-row-column">
+                                                <span class="cfg-label">{{ 'widgetConfig.chatAnimationStyle' | translate }}</span>
+                                                <tui-segmented [activeItemIndex]="chatAnimationIndex()" (activeItemIndexChange)="setChatAnimationStyle($event)">
+                                                  <button type="button">{{ 'widgetConfig.chatAnimationSlide' | translate }}</button>
+                                                  <button type="button">{{ 'widgetConfig.chatAnimationFade' | translate }}</button>
+                                                  <button type="button">{{ 'widgetConfig.chatAnimationNone' | translate }}</button>
+                                                </tui-segmented>
+                                              </div>
                                               <div class="cfg-row">
-                                                <span class="cfg-label">{{ i18n.t('chat.animation') }}</span>
-                                                <input
-                                                  type="checkbox"
-                                                  [attr.aria-label]="i18n.t('chat.animation')"
-                                                  [formControl]="genericForm.controls.chatAnimation"
-                                                  tuiSwitch
-                                                  />
+                                                <span class="cfg-label">{{ 'widgetConfig.chatPadding' | translate }}</span>
+                                                <tui-textfield class="cfg-control">
+                                                  <input tuiInputNumber [min]="0" [max]="48" [step]="2" [formControl]="genericForm.controls.chatPadding" />
+                                                </tui-textfield>
+                                              </div>
+                                              <div class="cfg-row">
+                                                <span class="cfg-label">{{ 'widgetConfig.chatFontSize' | translate }}</span>
+                                                <tui-textfield class="cfg-control">
+                                                  <input tuiInputNumber [min]="10" [max]="28" [step]="1" [formControl]="genericForm.controls.chatFontSize" />
+                                                </tui-textfield>
+                                              </div>
+                                              <div class="cfg-row cfg-row-column">
+                                                <span class="cfg-label">{{ 'widgetConfig.chatFontFamily' | translate }}</span>
+                                                <tui-segmented [activeItemIndex]="chatFontIndex()" (activeItemIndexChange)="setChatFont($event)">
+                                                  <button type="button">{{ 'widgetConfig.chatFontSystem' | translate }}</button>
+                                                  <button type="button">{{ 'widgetConfig.chatFontArial' | translate }}</button>
+                                                  <button type="button">{{ 'widgetConfig.chatFontSerif' | translate }}</button>
+                                                  <button type="button">{{ 'widgetConfig.chatFontMono' | translate }}</button>
+                                                </tui-segmented>
+                                              </div>
+                                              <div class="cfg-row cfg-row-column">
+                                                <div class="cfg-text">
+                                                  <span class="cfg-label">{{ 'widgetConfig.chatCustomCss' | translate }}</span>
+                                                  <span class="jk-caption">{{ 'widgetConfig.chatCustomCssHint' | translate }}</span>
                                                 </div>
-                                              }
+                                                <tui-textfield class="cfg-control">
+                                                  <textarea rows="5" maxlength="4000" [formControl]="genericForm.controls.chatCustomCss" tuiTextarea></textarea>
+                                                </tui-textfield>
+                                              </div>
+                                            }
 
-                                              @if (kind() === 'streaks') {
-                                                <div class="cfg-row">
-                                                  <span class="cfg-label">{{ 'widgetConfig.minStreak' | translate }}</span>
-                                                  <tui-textfield class="cfg-control">
+                                            @if (kind() === 'streaks') {
+                                              <div class="cfg-row">
+                                                <span class="cfg-label">{{ 'widgetConfig.minStreak' | translate }}</span>
+                                                <tui-textfield class="cfg-control">
+                                                  <input
+                                                    tuiInputNumber
+                                                    aria-label="Минимальный стрик"
+                                                    [min]="1"
+                                                    [formControl]="genericForm.controls.streakMin"
+                                                    /></tui-textfield>
+                                                    </div>
+                                                    <div class="cfg-row">
+                                                    <span class="cfg-label">{{ 'widgetConfig.streakEvery' | translate }}</span>
+                                                    <tui-textfield class="cfg-control">
                                                     <input
                                                       tuiInputNumber
-                                                      aria-label="Минимальный стрик"
+                                                      aria-label="{{ 'attrs.87' | translate }}"
                                                       [min]="1"
-                                                      [formControl]="genericForm.controls.streakMin"
+                                                      [formControl]="genericForm.controls.streakEvery"
                                                       /></tui-textfield>
                                                       </div>
                                                       <div class="cfg-row">
-                                                      <span class="cfg-label">{{ 'widgetConfig.streakEvery' | translate }}</span>
+                                                      <span class="cfg-label">{{ 'widgetConfig.durationSeconds' | translate }}</span>
                                                       <tui-textfield class="cfg-control">
                                                       <input
                                                         tuiInputNumber
-                                                        aria-label="{{ 'attrs.87' | translate }}"
-                                                        [min]="1"
-                                                        [formControl]="genericForm.controls.streakEvery"
+                                                        aria-label="{{ 'attrs.36' | translate }}"
+                                                        [min]="2"
+                                                        [formControl]="genericForm.controls.durationSeconds"
                                                         /></tui-textfield>
                                                         </div>
+                                                        }
+
+                                                        @if (kind() === 'audio') {
                                                         <div class="cfg-row">
-                                                        <span class="cfg-label">{{ 'widgetConfig.durationSeconds' | translate }}</span>
+                                                        <span class="cfg-label">{{ 'widgetConfig.soundDuration' | translate }}</span>
                                                         <tui-textfield class="cfg-control">
                                                         <input
                                                           tuiInputNumber
-                                                          aria-label="{{ 'attrs.36' | translate }}"
-                                                          [min]="2"
+                                                          aria-label="{{ 'attrs.31' | translate }}"
+                                                          [min]="1"
                                                           [formControl]="genericForm.controls.durationSeconds"
                                                           /></tui-textfield>
                                                           </div>
                                                           }
 
-                                                          @if (kind() === 'audio') {
+                                                          @if (kind() === 'wheel') {
                                                           <div class="cfg-row">
-                                                          <span class="cfg-label">{{ 'widgetConfig.soundDuration' | translate }}</span>
-                                                          <tui-textfield class="cfg-control">
+                                                          <span class="cfg-label">{{ 'widgetConfig.fullWheelSettings' | translate }}</span>
+                                                          <a size="s" appearance="jkit-tint" routerLink="/app/wheel" tuiButton>{{ 'widgetConfig.open' | translate }}</a>
+                                                          </div>
+                                                          }
+                                                          </section>
+                                                          }
+
+                                                          @if (kind() === 'hotbar') {
+                                                          <section class="cfg-section">
+                                                          <app-hotbar-config [config]="hotbarConfig()" (configChange)="setHotbarConfig($event)" />
+                                                          </section>
+                                                          }
+
+                                                          @if (kind() === 'roulette') {
+                                                          <section class="cfg-section">
+                                                          <app-roulette-config />
+                                                          </section>
+                                                          }
+
+                                                          @if (kind() === 'jury') {
+                                                          <section class="cfg-section">
+                                                          <header class="cfg-head">
+                                                          <h2 class="cfg-title">{{ 'jurySettings.main' | translate }}</h2>
+                                                          <p class="jk-caption">{{ 'widgetConfig.styleHint' | translate }}</p>
+                                                          </header>
+
+                                                          <div class="cfg-row">
+                                                          <span class="cfg-label">{{ 'jurySettings.style' | translate }}</span>
+                                                          <tui-textfield class="cfg-control" [tuiTextfieldCleaner]="false" tuiChevron>
                                                           <input
-                                                            tuiInputNumber
-                                                            aria-label="{{ 'attrs.31' | translate }}"
-                                                            [min]="1"
-                                                            [formControl]="genericForm.controls.durationSeconds"
-                                                            /></tui-textfield>
-                                                            </div>
-                                                            }
-
-                                                            @if (kind() === 'wheel') {
-                                                            <div class="cfg-row">
-                                                            <span class="cfg-label">{{ 'widgetConfig.fullWheelSettings' | translate }}</span>
-                                                            <a size="s" appearance="jkit-tint" routerLink="/app/wheel" tuiButton>{{ 'widgetConfig.open' | translate }}</a>
-                                                            </div>
-                                                            }
-                                                            </section>
-                                                            }
-
-                                                            @if (kind() === 'hotbar') {
-                                                            <section class="cfg-section">
-                                                            <app-hotbar-config [config]="hotbarConfig()" (configChange)="setHotbarConfig($event)" />
-                                                            </section>
-                                                            }
-
-                                                            @if (kind() === 'roulette') {
-                                                            <section class="cfg-section">
-                                                            <app-roulette-config />
-                                                            </section>
-                                                            }
-
-                                                            @if (kind() === 'jury') {
-                                                            <section class="cfg-section">
-                                                            <header class="cfg-head">
-                                                            <h2 class="cfg-title">{{ 'jurySettings.main' | translate }}</h2>
-                                                            <p class="jk-caption">{{ 'widgetConfig.styleHint' | translate }}</p>
-                                                            </header>
-
-                                                            <div class="cfg-row">
-                                                            <span class="cfg-label">{{ 'jurySettings.style' | translate }}</span>
-                                                            <tui-textfield class="cfg-control" [tuiTextfieldCleaner]="false" tuiChevron>
-                                                            <input
-                                                            type="text"
-                                                            aria-label="Стиль"
-                                                            [formControl]="juryStyleControl"
-                                                            tuiInput
-                                                            tuiSelectLike
-                                                            />
+                                                          type="text"
+                                                          aria-label="Стиль"
+                                                          [formControl]="juryStyleControl"
+                                                          tuiInput
+                                                          tuiSelectLike
+                                                          />
               <tui-data-list-wrapper
                 *tuiDropdown
                 [items]="juryStyleValues"
                 (itemClick)="juryStyle.set($event)"
-                                                            ></tui-data-list-wrapper>
-                                                          </tui-textfield>
-                                                        </div>
+                                                          ></tui-data-list-wrapper>
+                                                        </tui-textfield>
+                                                      </div>
 
-                                                        <div class="cfg-row">
-                                                          <span class="cfg-label">{{ 'jurySettings.theme' | translate }}</span>
-                                                          <tui-segmented
-                                                            [activeItemIndex]="themeIndex()"
-                                                            (activeItemIndexChange)="setTheme($event)"
-                                                          >
-                                                            <button type="button">{{ 'common.dark' | translate }}</button>
-                                                            <button type="button">{{ 'common.light' | translate }}</button>
-                                                          </tui-segmented>
-                                                        </div>
+                                                      <div class="cfg-row">
+                                                        <span class="cfg-label">{{ 'jurySettings.theme' | translate }}</span>
+                                                        <tui-segmented
+                                                          [activeItemIndex]="themeIndex()"
+                                                          (activeItemIndexChange)="setTheme($event)"
+                                                        >
+                                                          <button type="button">{{ 'common.dark' | translate }}</button>
+                                                          <button type="button">{{ 'common.light' | translate }}</button>
+                                                        </tui-segmented>
+                                                      </div>
 
-                                                        <div class="cfg-row">
-                                                          <span class="cfg-label">{{ 'settings.density' | translate }}</span>
-                                                          <tui-segmented
-                                                            [activeItemIndex]="densityIndex()"
-                                                            (activeItemIndexChange)="setDensity($event)"
-                                                          >
-                                                            <button type="button">S</button>
-                                                            <button type="button">M</button>
-                                                            <button type="button">L</button>
-                                                          </tui-segmented>
-                                                        </div>
-                                                      </section>
+                                                      <div class="cfg-row">
+                                                        <span class="cfg-label">{{ 'settings.density' | translate }}</span>
+                                                        <tui-segmented
+                                                          [activeItemIndex]="densityIndex()"
+                                                          (activeItemIndexChange)="setDensity($event)"
+                                                        >
+                                                          <button type="button">S</button>
+                                                          <button type="button">M</button>
+                                                          <button type="button">L</button>
+                                                        </tui-segmented>
+                                                      </div>
+                                                    </section>
 
-                                                      <section class="cfg-section">
-                                                        <header class="cfg-head">
-                                                          <h2 class="cfg-title">{{ 'widgetConfig.visibility' | translate }}</h2>
-                                                          <p class="jk-caption">{{ 'widgetConfig.visibilityHint' | translate }}</p>
-                                                        </header>
+                                                    <section class="cfg-section">
+                                                      <header class="cfg-head">
+                                                        <h2 class="cfg-title">{{ 'widgetConfig.visibility' | translate }}</h2>
+                                                        <p class="jk-caption">{{ 'widgetConfig.visibilityHint' | translate }}</p>
+                                                      </header>
+
+                                                      <div class="cfg-row">
+                                                        <div class="cfg-text">
+                                                          <span class="cfg-label">{{ 'widgetConfig.channelName' | translate }}</span>
+                                                          <span class="jk-caption">{{ 'widgetConfig.channelTitleLive' | translate }}</span>
+                                                        </div>
+                                                        <input
+                                                          aria-label="Название канала"
+                                                          type="checkbox"
+                                                          [formControl]="showChannelControl"
+                                                          tuiSwitch
+                                                          />
+                                                        </div>
 
                                                         <div class="cfg-row">
                                                           <div class="cfg-text">
-                                                            <span class="cfg-label">{{ 'widgetConfig.channelName' | translate }}</span>
-                                                            <span class="jk-caption">{{ 'widgetConfig.channelTitleLive' | translate }}</span>
+                                                            <span class="cfg-label">{{ 'widgetConfig.question' | translate }}</span>
+                                                            <span class="jk-caption">{{ 'widgetConfig.currentPollText' | translate }}</span>
                                                           </div>
                                                           <input
-                                                            aria-label="Название канала"
+                                                            aria-label="Вопрос"
                                                             type="checkbox"
-                                                            [formControl]="showChannelControl"
+                                                            [formControl]="showQuestionControl"
                                                             tuiSwitch
                                                             />
                                                           </div>
 
                                                           <div class="cfg-row">
                                                             <div class="cfg-text">
-                                                              <span class="cfg-label">{{ 'widgetConfig.question' | translate }}</span>
-                                                              <span class="jk-caption">{{ 'widgetConfig.currentPollText' | translate }}</span>
+                                                              <span class="cfg-label">{{ 'widgetConfig.authors' | translate }}</span>
+                                                              <span class="jk-caption">{{ 'widgetConfig.authorContext' | translate }}</span>
                                                             </div>
                                                             <input
-                                                              aria-label="Вопрос"
+                                                              aria-label="Авторы"
                                                               type="checkbox"
-                                                              [formControl]="showQuestionControl"
+                                                              [formControl]="showAuthorsControl"
                                                               tuiSwitch
                                                               />
                                                             </div>
 
                                                             <div class="cfg-row">
                                                               <div class="cfg-text">
-                                                                <span class="cfg-label">{{ 'widgetConfig.authors' | translate }}</span>
-                                                                <span class="jk-caption">{{ 'widgetConfig.authorContext' | translate }}</span>
+                                                                <span class="cfg-label">{{ 'widgetConfig.progress' | translate }}</span>
+                                                                <span class="jk-caption">{{ 'widgetConfig.voteBars' | translate }}</span>
                                                               </div>
                                                               <input
-                                                                aria-label="Авторы"
+                                                                aria-label="Прогресс"
                                                                 type="checkbox"
-                                                                [formControl]="showAuthorsControl"
+                                                                [formControl]="showProgressControl"
                                                                 tuiSwitch
                                                                 />
                                                               </div>
-
                                                               <div class="cfg-row">
                                                                 <div class="cfg-text">
-                                                                  <span class="cfg-label">{{ 'widgetConfig.progress' | translate }}</span>
-                                                                  <span class="jk-caption">{{ 'widgetConfig.voteBars' | translate }}</span>
+                                                                  <span class="cfg-label">{{ 'widgets.timer' | translate }}</span>
+                                                                  <span class="jk-caption">{{ 'widgetConfig.voteTimeLeft' | translate }}</span>
                                                                 </div>
                                                                 <input
-                                                                  aria-label="Прогресс"
+                                                                  aria-label="{{ 'attrs.112' | translate }}"
                                                                   type="checkbox"
-                                                                  [formControl]="showProgressControl"
+                                                                  [formControl]="genericForm.controls.juryShowTimer"
                                                                   tuiSwitch
                                                                   />
                                                                 </div>
                                                                 <div class="cfg-row">
-                                                                  <div class="cfg-text">
-                                                                    <span class="cfg-label">{{ 'widgets.timer' | translate }}</span>
-                                                                    <span class="jk-caption">{{ 'widgetConfig.voteTimeLeft' | translate }}</span>
-                                                                  </div>
-                                                                  <input
-                                                                    aria-label="{{ 'attrs.112' | translate }}"
-                                                                    type="checkbox"
-                                                                    [formControl]="genericForm.controls.juryShowTimer"
-                                                                    tuiSwitch
-                                                                    />
-                                                                  </div>
-                                                                  <div class="cfg-row">
-                                                                    <span class="cfg-label">{{ 'widgetConfig.yeaColor' | translate }}</span>
-                                                                    <tui-textfield class="cfg-control">
+                                                                  <span class="cfg-label">{{ 'widgetConfig.yeaColor' | translate }}</span>
+                                                                  <tui-textfield class="cfg-control">
+                                                                    <input
+                                                                      aria-label="{{ 'attrs.132' | translate }}"
+                                                                      [formControl]="genericForm.controls.juryYeaColor"
+                                                                      tuiInputColor
+                                                                      /></tui-textfield>
+                                                                      </div>
+                                                                      <div class="cfg-row">
+                                                                      <span class="cfg-label">{{ 'widgetConfig.neiColor' | translate }}</span>
+                                                                      <tui-textfield class="cfg-control">
                                                                       <input
-                                                                        aria-label="{{ 'attrs.132' | translate }}"
-                                                                        [formControl]="genericForm.controls.juryYeaColor"
+                                                                        aria-label="{{ 'attrs.133' | translate }}"
+                                                                        [formControl]="genericForm.controls.juryNeiColor"
                                                                         tuiInputColor
                                                                         /></tui-textfield>
                                                                         </div>
+                                                                        </section>
+
+                                                                        <section class="cfg-section">
+                                                                        <header class="cfg-head">
+                                                                        <h2 class="cfg-title">{{ 'widgetConfig.animation' | translate }}</h2>
+                                                                        <p class="jk-caption">{{ 'widgetConfig.animationHint' | translate }}</p>
+                                                                        </header>
+
                                                                         <div class="cfg-row">
-                                                                        <span class="cfg-label">{{ 'widgetConfig.neiColor' | translate }}</span>
-                                                                        <tui-textfield class="cfg-control">
+                                                                        <span class="cfg-label">{{ 'widgetConfig.animate' | translate }}</span>
                                                                         <input
-                                                                          aria-label="{{ 'attrs.133' | translate }}"
-                                                                          [formControl]="genericForm.controls.juryNeiColor"
-                                                                          tuiInputColor
-                                                                          /></tui-textfield>
-                                                                          </div>
-                                                                          </section>
+                                                                        aria-label="Анимировать"
+                                                                        type="checkbox"
+                                                                        [formControl]="animationControl"
+                                                                        tuiSwitch
+                                                                        />
+                                                                      </div>
 
-                                                                          <section class="cfg-section">
-                                                                          <header class="cfg-head">
-                                                                          <h2 class="cfg-title">{{ 'widgetConfig.animation' | translate }}</h2>
-                                                                          <p class="jk-caption">{{ 'widgetConfig.animationHint' | translate }}</p>
-                                                                          </header>
-
-                                                                          <div class="cfg-row">
-                                                                          <span class="cfg-label">{{ 'widgetConfig.animate' | translate }}</span>
-                                                                          <input
-                                                                          aria-label="Анимировать"
-                                                                          type="checkbox"
-                                                                          [formControl]="animationControl"
-                                                                          tuiSwitch
+                                                                      <div class="cfg-row">
+                                                                        <div class="cfg-text">
+                                                                          <span class="cfg-label">{{ 'widgetConfig.speed' | translate }}</span>
+                                                                          <span class="jk-caption">Длительность переходов · {{ speed() }}%</span>
+                                                                        </div>
+                                                                        <input
+                                                                          aria-label="{{ 'attrs.102' | translate }}"
+                                                                          class="cfg-slider"
+                                                                          max="100"
+                                                                          min="0"
+                                                                          type="range"
+                                                                          [value]="speed()"
+                                                                          (input)="speed.set(+$any($event.target).value)"
+                                                                          tuiSlider
                                                                           />
                                                                         </div>
+                                                                      </section>
+                                                                    } @else if (kind() === 'timer') {
+                                                                      <section class="cfg-section">
+                                                                        <header class="cfg-head">
+                                                                          <h2 class="cfg-title">{{ 'jurySettings.main' | translate }}</h2>
+                                                                          <p class="jk-caption">{{ 'widgetConfig.timerHint' | translate }}</p>
+                                                                        </header>
 
                                                                         <div class="cfg-row">
-                                                                          <div class="cfg-text">
-                                                                            <span class="cfg-label">{{ 'widgetConfig.speed' | translate }}</span>
-                                                                            <span class="jk-caption">Длительность переходов · {{ speed() }}%</span>
-                                                                          </div>
-                                                                          <input
-                                                                            aria-label="{{ 'attrs.102' | translate }}"
-                                                                            class="cfg-slider"
-                                                                            max="100"
-                                                                            min="0"
-                                                                            type="range"
-                                                                            [value]="speed()"
-                                                                            (input)="speed.set(+$any($event.target).value)"
-                                                                            tuiSlider
-                                                                            />
-                                                                          </div>
-                                                                        </section>
-                                                                      } @else if (kind() === 'timer') {
-                                                                        <section class="cfg-section">
-                                                                          <header class="cfg-head">
-                                                                            <h2 class="cfg-title">{{ 'jurySettings.main' | translate }}</h2>
-                                                                            <p class="jk-caption">{{ 'widgetConfig.timerHint' | translate }}</p>
-                                                                          </header>
+                                                                          <span class="cfg-label">{{ 'widgetConfig.mode' | translate }}</span>
+                                                                          <tui-segmented
+                                                                            [activeItemIndex]="timerModeIndex()"
+                                                                            (activeItemIndexChange)="setTimerMode($event)"
+                                                                          >
+                                                                            <button type="button">{{ 'common.countdown' | translate }}</button>
+                                                                            <button type="button">{{ 'common.countUp' | translate }}</button>
+                                                                          </tui-segmented>
+                                                                        </div>
 
+                                                                        @if (timerMode() === 'countdown') {
                                                                           <div class="cfg-row">
-                                                                            <span class="cfg-label">{{ 'widgetConfig.mode' | translate }}</span>
-                                                                            <tui-segmented
-                                                                              [activeItemIndex]="timerModeIndex()"
-                                                                              (activeItemIndexChange)="setTimerMode($event)"
-                                                                            >
-                                                                              <button type="button">{{ 'common.countdown' | translate }}</button>
-                                                                              <button type="button">{{ 'common.countUp' | translate }}</button>
-                                                                            </tui-segmented>
-                                                                          </div>
-
-                                                                          @if (timerMode() === 'countdown') {
-                                                                            <div class="cfg-row">
-                                                                              <span class="cfg-label">{{ 'wheel.lot.runtime' | translate }}</span>
-                                                                              <div class="cfg-duration">
+                                                                            <span class="cfg-label">{{ 'wheel.lot.runtime' | translate }}</span>
+                                                                            <div class="cfg-duration">
+                                                                              <input
+                                                                                type="number"
+                                                                                aria-label="{{ 'attrs.138' | translate }}"
+                                                                                class="jk-input cfg-duration-input"
+                                                                                max="23"
+                                                                                min="0"
+                                                                                [value]="hours()"
+                                                                                (input)="hours.set(+$any($event.target).value)"
+                                                                                tuiInput
+                                                                                />
+                                                                                <span class="cfg-duration-sep">:</span>
                                                                                 <input
                                                                                   type="number"
-                                                                                  aria-label="{{ 'attrs.138' | translate }}"
+                                                                                  aria-label="{{ 'attrs.62' | translate }}"
                                                                                   class="jk-input cfg-duration-input"
-                                                                                  max="23"
+                                                                                  max="59"
                                                                                   min="0"
-                                                                                  [value]="hours()"
-                                                                                  (input)="hours.set(+$any($event.target).value)"
+                                                                                  [value]="minutes()"
+                                                                                  (input)="minutes.set(+$any($event.target).value)"
                                                                                   tuiInput
                                                                                   />
                                                                                   <span class="cfg-duration-sep">:</span>
                                                                                   <input
                                                                                     type="number"
-                                                                                    aria-label="{{ 'attrs.62' | translate }}"
+                                                                                    aria-label="{{ 'attrs.99' | translate }}"
                                                                                     class="jk-input cfg-duration-input"
                                                                                     max="59"
                                                                                     min="0"
-                                                                                    [value]="minutes()"
-                                                                                    (input)="minutes.set(+$any($event.target).value)"
+                                                                                    [value]="seconds()"
+                                                                                    (input)="seconds.set(+$any($event.target).value)"
                                                                                     tuiInput
                                                                                     />
-                                                                                    <span class="cfg-duration-sep">:</span>
-                                                                                    <input
-                                                                                      type="number"
-                                                                                      aria-label="{{ 'attrs.99' | translate }}"
-                                                                                      class="jk-input cfg-duration-input"
-                                                                                      max="59"
-                                                                                      min="0"
-                                                                                      [value]="seconds()"
-                                                                                      (input)="seconds.set(+$any($event.target).value)"
-                                                                                      tuiInput
-                                                                                      />
-                                                                                    </div>
                                                                                   </div>
-                                                                                } @else {
-                                                                                  <div class="cfg-row">
-                                                                                    <span class="cfg-label">{{ 'widgetConfig.from' | translate }}</span>
-                                                                                    <div class="cfg-duration">
+                                                                                </div>
+                                                                              } @else {
+                                                                                <div class="cfg-row">
+                                                                                  <span class="cfg-label">{{ 'widgetConfig.from' | translate }}</span>
+                                                                                  <div class="cfg-duration">
+                                                                                    <input
+                                                                                      aria-label="{{ 'attrs.75' | translate }}"
+                                                                                      class="jk-input cfg-duration-input"
+                                                                                      [max]="23"
+                                                                                      [min]="0"
+                                                                                      [formControl]="countFromHoursControl"
+                                                                                      tuiInputNumber
+                                                                                      />
+                                                                                      <span class="cfg-duration-sep">:</span>
                                                                                       <input
-                                                                                        aria-label="{{ 'attrs.75' | translate }}"
+                                                                                        aria-label="{{ 'attrs.73' | translate }}"
                                                                                         class="jk-input cfg-duration-input"
-                                                                                        [max]="23"
+                                                                                        [max]="59"
                                                                                         [min]="0"
-                                                                                        [formControl]="countFromHoursControl"
+                                                                                        [formControl]="countFromMinutesControl"
                                                                                         tuiInputNumber
                                                                                         />
                                                                                         <span class="cfg-duration-sep">:</span>
                                                                                         <input
-                                                                                          aria-label="{{ 'attrs.73' | translate }}"
+                                                                                          aria-label="{{ 'attrs.74' | translate }}"
                                                                                           class="jk-input cfg-duration-input"
                                                                                           [max]="59"
                                                                                           [min]="0"
-                                                                                          [formControl]="countFromMinutesControl"
+                                                                                          [formControl]="countFromSecondsControl"
                                                                                           tuiInputNumber
                                                                                           />
-                                                                                          <span class="cfg-duration-sep">:</span>
-                                                                                          <input
-                                                                                            aria-label="{{ 'attrs.74' | translate }}"
-                                                                                            class="jk-input cfg-duration-input"
-                                                                                            [max]="59"
-                                                                                            [min]="0"
-                                                                                            [formControl]="countFromSecondsControl"
-                                                                                            tuiInputNumber
-                                                                                            />
-                                                                                          </div>
+                                                                                        </div>
+                                                                                      </div>
+
+                                                                                      <div class="cfg-row">
+                                                                                        <div class="cfg-text">
+                                                                                          <span class="cfg-label">{{ 'widgetConfig.limit' | translate }}</span>
+                                                                                          <span class="jk-caption">{{ 'widgetConfig.stopAtLimit' | translate }}</span>
+                                                                                        </div>
+                                                                                        <input
+                                                                                          aria-label="{{ 'attrs.79' | translate }}"
+                                                                                          type="checkbox"
+                                                                                          [formControl]="countUpLimitControl"
+                                                                                          tuiSwitch
+                                                                                          />
                                                                                         </div>
 
-                                                                                        <div class="cfg-row">
-                                                                                          <div class="cfg-text">
-                                                                                            <span class="cfg-label">{{ 'widgetConfig.limit' | translate }}</span>
-                                                                                            <span class="jk-caption">{{ 'widgetConfig.stopAtLimit' | translate }}</span>
-                                                                                          </div>
-                                                                                          <input
-                                                                                            aria-label="{{ 'attrs.79' | translate }}"
-                                                                                            type="checkbox"
-                                                                                            [formControl]="countUpLimitControl"
-                                                                                            tuiSwitch
-                                                                                            />
-                                                                                          </div>
-
-                                                                                          @if (countUpLimit()) {
-                                                                                            <div class="cfg-row">
-                                                                                              <span class="cfg-label">{{ 'settings.detail.to' | translate }}</span>
-                                                                                              <div class="cfg-duration">
+                                                                                        @if (countUpLimit()) {
+                                                                                          <div class="cfg-row">
+                                                                                            <span class="cfg-label">{{ 'settings.detail.to' | translate }}</span>
+                                                                                            <div class="cfg-duration">
+                                                                                              <input
+                                                                                                aria-label="{{ 'attrs.54' | translate }}"
+                                                                                                class="jk-input cfg-duration-input"
+                                                                                                [max]="23"
+                                                                                                [min]="0"
+                                                                                                [formControl]="countToHoursControl"
+                                                                                                tuiInputNumber
+                                                                                                />
+                                                                                                <span class="cfg-duration-sep">:</span>
                                                                                                 <input
-                                                                                                  aria-label="{{ 'attrs.54' | translate }}"
+                                                                                                  aria-label="{{ 'attrs.52' | translate }}"
                                                                                                   class="jk-input cfg-duration-input"
-                                                                                                  [max]="23"
+                                                                                                  [max]="59"
                                                                                                   [min]="0"
-                                                                                                  [formControl]="countToHoursControl"
+                                                                                                  [formControl]="countToMinutesControl"
                                                                                                   tuiInputNumber
                                                                                                   />
                                                                                                   <span class="cfg-duration-sep">:</span>
                                                                                                   <input
-                                                                                                    aria-label="{{ 'attrs.52' | translate }}"
+                                                                                                    aria-label="{{ 'attrs.53' | translate }}"
                                                                                                     class="jk-input cfg-duration-input"
                                                                                                     [max]="59"
                                                                                                     [min]="0"
-                                                                                                    [formControl]="countToMinutesControl"
+                                                                                                    [formControl]="countToSecondsControl"
                                                                                                     tuiInputNumber
                                                                                                     />
-                                                                                                    <span class="cfg-duration-sep">:</span>
-                                                                                                    <input
-                                                                                                      aria-label="{{ 'attrs.53' | translate }}"
-                                                                                                      class="jk-input cfg-duration-input"
-                                                                                                      [max]="59"
-                                                                                                      [min]="0"
-                                                                                                      [formControl]="countToSecondsControl"
-                                                                                                      tuiInputNumber
-                                                                                                      />
-                                                                                                    </div>
                                                                                                   </div>
-                                                                                                }
+                                                                                                </div>
                                                                                               }
+                                                                                            }
+
+                                                                                            <div class="cfg-row">
+                                                                                              <div class="cfg-text">
+                                                                                                <span class="cfg-label">{{ 'widgetConfig.caption' | translate }}</span>
+                                                                                                <span class="jk-caption">{{ 'widgetConfig.timerCaption' | translate }}</span>
+                                                                                              </div>
+                                                                                              <input aria-label="Подпись" type="checkbox" [formControl]="labelsControl" tuiSwitch />
+                                                                                            </div>
+
+                                                                                            @if (labels()) {
+                                                                                              <div class="cfg-row">
+                                                                                                <span class="cfg-label">{{ 'widgetConfig.captionText' | translate }}</span>
+                                                                                                <input
+                                                                                                  aria-label="Текст подписи"
+                                                                                                  class="jk-input cfg-control"
+                                                                                                  type="text"
+                                                                                                  [value]="labelText()"
+                                                                                                  (input)="labelText.set($any($event.target).value)"
+                                                                                                  />
+                                                                                                </div>
+                                                                                              }
+                                                                                            </section>
+
+                                                                                            <section class="cfg-section">
+                                                                                              <header class="cfg-head">
+                                                                                                <h2 class="cfg-title">{{ 'settings.appearanceTitle' | translate }}</h2>
+                                                                                                <p class="jk-caption">{{ 'widgetConfig.digitsHint' | translate }}</p>
+                                                                                              </header>
 
                                                                                               <div class="cfg-row">
-                                                                                                <div class="cfg-text">
-                                                                                                  <span class="cfg-label">{{ 'widgetConfig.caption' | translate }}</span>
-                                                                                                  <span class="jk-caption">{{ 'widgetConfig.timerCaption' | translate }}</span>
-                                                                                                </div>
-                                                                                                <input aria-label="Подпись" type="checkbox" [formControl]="labelsControl" tuiSwitch />
-                                                                                              </div>
-
-                                                                                              @if (labels()) {
-                                                                                                <div class="cfg-row">
-                                                                                                  <span class="cfg-label">{{ 'widgetConfig.captionText' | translate }}</span>
+                                                                                                <span class="cfg-label">{{ 'widgetConfig.font' | translate }}</span>
+                                                                                                <tui-textfield class="cfg-control" tuiChevron>
                                                                                                   <input
-                                                                                                    aria-label="Текст подписи"
-                                                                                                    class="jk-input cfg-control"
-                                                                                                    type="text"
-                                                                                                    [value]="labelText()"
-                                                                                                    (input)="labelText.set($any($event.target).value)"
+                                                                                                    aria-label="{{ 'attrs.140' | translate }}"
+                                                                                                    [formControl]="timerFontControl"
+                                                                                                    tuiInput
+                                                                                                    tuiSelectLike
                                                                                                     />
-                                                                                                  </div>
-                                                                                                }
-                                                                                              </section>
-
-                                                                                              <section class="cfg-section">
-                                                                                                <header class="cfg-head">
-                                                                                                  <h2 class="cfg-title">{{ 'settings.appearanceTitle' | translate }}</h2>
-                                                                                                  <p class="jk-caption">{{ 'widgetConfig.digitsHint' | translate }}</p>
-                                                                                                </header>
-
-                                                                                                <div class="cfg-row">
-                                                                                                  <span class="cfg-label">{{ 'widgetConfig.font' | translate }}</span>
-                                                                                                  <tui-textfield class="cfg-control" tuiChevron>
-                                                                                                    <input
-                                                                                                      aria-label="{{ 'attrs.140' | translate }}"
-                                                                                                      [formControl]="timerFontControl"
-                                                                                                      tuiInput
-                                                                                                      tuiSelectLike
-                                                                                                      />
               <tui-data-list-wrapper
                 *tuiDropdown
                 [items]="timerFontValues"
                 (itemClick)="timerFont.set($event)"
-                                                                                                      ></tui-data-list-wrapper>
-                                                                                                    </tui-textfield>
-                                                                                                  </div>
+                                                                                                    ></tui-data-list-wrapper>
+                                                                                                  </tui-textfield>
+                                                                                                </div>
 
-                                                                                                  <div class="cfg-row cfg-row-column">
-                                                                                                    <span class="cfg-label">{{ 'widgetConfig.customFont' | translate }}</span>
-                                                                                                    <span class="jk-caption">{{ 'widgetConfig.fontHint' | translate }}</span>
-                                                                                                    <input
-                                                                                                      class="font-upload"
-                                                                                                      type="file"
-                                                                                                      accept=".woff2,.woff,.ttf,.otf"
-                                                                                                      (change)="onFontFile($event)"
-                                                                                                      />
-                                                                                                      <tui-textfield>
-                                                                                                        <input
-                                                                                                          aria-label="{{ 'attrs.1' | translate }}"
-                                                                                                          placeholder="https://.../font.woff2"
-                                                                                                          type="text"
-                                                                                                          [value]="timerFontUrl()"
-                                                                                                          (input)="
-                                                                                                          timerFontUrl.set($any($event.target).value);
-                                                                                                          timerFont.set('NSH Custom Timer Font')
-                                                                                                          "
-                                                                                                          tuiInput
-                                                                                                          />
-                                                                                                        </tui-textfield>
-                                                                                                        @if (timerFontUrl()) {
-                                                                                                          <button size="s" type="button" (click)="clearFont()" appearance="flat" tuiButton>
-                                                                                                            {{ 'widgetConfig.removeFont' | translate }}
-                                                                                                          </button>
-                                                                                                        }
-                                                                                                        @if (fontError()) {
-                                                                                                          <span class="roulette-error">{{ fontError() }}</span>
-                                                                                                        }
+                                                                                                <div class="cfg-row cfg-row-column">
+                                                                                                  <span class="cfg-label">{{ 'widgetConfig.customFont' | translate }}</span>
+                                                                                                  <span class="jk-caption">{{ 'widgetConfig.fontHint' | translate }}</span>
+                                                                                                  <input
+                                                                                                    class="font-upload"
+                                                                                                    type="file"
+                                                                                                    accept=".woff2,.woff,.ttf,.otf"
+                                                                                                    (change)="onFontFile($event)"
+                                                                                                    />
+                                                                                                    <tui-textfield>
+                                                                                                      <input
+                                                                                                        aria-label="{{ 'attrs.1' | translate }}"
+                                                                                                        placeholder="https://.../font.woff2"
+                                                                                                        type="text"
+                                                                                                        [value]="timerFontUrl()"
+                                                                                                        (input)="
+                                                                                                        timerFontUrl.set($any($event.target).value);
+                                                                                                        timerFont.set('NSH Custom Timer Font')
+                                                                                                        "
+                                                                                                        tuiInput
+                                                                                                        />
+                                                                                                      </tui-textfield>
+                                                                                                      @if (timerFontUrl()) {
+                                                                                                        <button size="s" type="button" (click)="clearFont()" appearance="flat" tuiButton>
+                                                                                                          {{ 'widgetConfig.removeFont' | translate }}
+                                                                                                        </button>
+                                                                                                      }
+                                                                                                      @if (fontError()) {
+                                                                                                        <span class="roulette-error">{{ fontError() }}</span>
+                                                                                                      }
+                                                                                                    </div>
+
+                                                                                                    <div class="cfg-row">
+                                                                                                      <span class="cfg-label">{{ 'widgetConfig.size' | translate }}</span>
+                                                                                                      <tui-segmented
+                                                                                                        [activeItemIndex]="timeSizeIndex()"
+                                                                                                        (activeItemIndexChange)="setTimeSize($event)"
+                                                                                                      >
+                                                                                                        <button type="button">S</button>
+                                                                                                        <button type="button">M</button>
+                                                                                                        <button type="button">L</button>
+                                                                                                      </tui-segmented>
+                                                                                                    </div>
+
+                                                                                                    <div class="cfg-row">
+                                                                                                      <span class="cfg-label">{{ 'widgetConfig.horizontal' | translate }}</span>
+                                                                                                      <tui-segmented
+                                                                                                        [activeItemIndex]="timerAlignIndex()"
+                                                                                                        (activeItemIndexChange)="setTimerAlign($event)"
+                                                                                                      >
+                                                                                                        <button type="button">{{ 'widgetConfig.left' | translate }}</button>
+                                                                                                        <button type="button">{{ 'widgetConfig.center' | translate }}</button>
+                                                                                                        <button type="button">{{ 'widgetConfig.right' | translate }}</button>
+                                                                                                      </tui-segmented>
+                                                                                                    </div>
+
+                                                                                                    <div class="cfg-row">
+                                                                                                      <span class="cfg-label">{{ 'widgetConfig.vertical' | translate }}</span>
+                                                                                                      <tui-segmented
+                                                                                                        [activeItemIndex]="timerVerticalAlignIndex()"
+                                                                                                        (activeItemIndexChange)="setTimerVerticalAlign($event)"
+                                                                                                      >
+                                                                                                        <button type="button">{{ 'widgetConfig.top' | translate }}</button>
+                                                                                                        <button type="button">{{ 'widgetConfig.center' | translate }}</button>
+                                                                                                        <button type="button">{{ 'widgetConfig.bottom' | translate }}</button>
+                                                                                                      </tui-segmented>
+                                                                                                    </div>
+
+                                                                                                    <div class="cfg-row">
+                                                                                                      <div class="cfg-text">
+                                                                                                        <span class="cfg-label">{{ 'widgetConfig.progressBar' | translate }}</span>
+                                                                                                        <span class="jk-caption">{{ 'widgetConfig.progressBarHint' | translate }}</span>
+                                                                                                      </div>
+                                                                                                      <input
+                                                                                                        aria-label="Полоса прогресса"
+                                                                                                        type="checkbox"
+                                                                                                        [formControl]="showTimerProgressControl"
+                                                                                                        tuiSwitch
+                                                                                                        />
                                                                                                       </div>
 
-                                                                                                      <div class="cfg-row">
-                                                                                                        <span class="cfg-label">{{ 'widgetConfig.size' | translate }}</span>
-                                                                                                        <tui-segmented
-                                                                                                          [activeItemIndex]="timeSizeIndex()"
-                                                                                                          (activeItemIndexChange)="setTimeSize($event)"
-                                                                                                        >
-                                                                                                          <button type="button">S</button>
-                                                                                                          <button type="button">M</button>
-                                                                                                          <button type="button">L</button>
-                                                                                                        </tui-segmented>
-                                                                                                      </div>
-
-                                                                                                      <div class="cfg-row">
-                                                                                                        <span class="cfg-label">{{ 'widgetConfig.horizontal' | translate }}</span>
-                                                                                                        <tui-segmented
-                                                                                                          [activeItemIndex]="timerAlignIndex()"
-                                                                                                          (activeItemIndexChange)="setTimerAlign($event)"
-                                                                                                        >
-                                                                                                          <button type="button">{{ 'widgetConfig.left' | translate }}</button>
-                                                                                                          <button type="button">{{ 'widgetConfig.center' | translate }}</button>
-                                                                                                          <button type="button">{{ 'widgetConfig.right' | translate }}</button>
-                                                                                                        </tui-segmented>
-                                                                                                      </div>
-
-                                                                                                      <div class="cfg-row">
-                                                                                                        <span class="cfg-label">{{ 'widgetConfig.vertical' | translate }}</span>
-                                                                                                        <tui-segmented
-                                                                                                          [activeItemIndex]="timerVerticalAlignIndex()"
-                                                                                                          (activeItemIndexChange)="setTimerVerticalAlign($event)"
-                                                                                                        >
-                                                                                                          <button type="button">{{ 'widgetConfig.top' | translate }}</button>
-                                                                                                          <button type="button">{{ 'widgetConfig.center' | translate }}</button>
-                                                                                                          <button type="button">{{ 'widgetConfig.bottom' | translate }}</button>
-                                                                                                        </tui-segmented>
-                                                                                                      </div>
-
-                                                                                                      <div class="cfg-row">
-                                                                                                        <div class="cfg-text">
-                                                                                                          <span class="cfg-label">{{ 'widgetConfig.progressBar' | translate }}</span>
-                                                                                                          <span class="jk-caption">{{ 'widgetConfig.progressBarHint' | translate }}</span>
-                                                                                                        </div>
-                                                                                                        <input
-                                                                                                          aria-label="Полоса прогресса"
-                                                                                                          type="checkbox"
-                                                                                                          [formControl]="showTimerProgressControl"
-                                                                                                          tuiSwitch
-                                                                                                          />
-                                                                                                        </div>
-
-                                                                                                        @if (showTimerProgress()) {
-                                                                                                          <div class="cfg-row">
-                                                                                                            <span class="cfg-label">{{ 'widgetConfig.barColor' | translate }}</span>
-                                                                                                            <tui-textfield class="cfg-control">
-                                                                                                              <input
-                                                                                                                aria-label="{{ 'attrs.134' | translate }}"
-                                                                                                                [formControl]="timerProgressColorControl"
-                                                                                                                tuiInputColor
-                                                                                                                /></tui-textfield>
-                                                                                                                </div>
-                                                                                                                }
-                                                                                                                </section>
-                                                                                                                } @else if (kind() === 'alerts') {
-                                                                                                                <section class="cfg-section" [formGroup]="alertTypeForm">
-                                                                                                                <header class="cfg-head">
-                                                                                                                <h2 class="cfg-title">{{ 'nav.events' | translate }}</h2>
-                                                                                                                <p class="jk-caption">{{ 'widgetConfig.alertsHint' | translate }}</p>
-                                                                                                                </header>
-
-                                                                                                                @for (type of alertTypeList; track type.key) {
-                                                                                                                <div class="cfg-row">
-                                                                                                                <span class="cfg-label">{{ type.label }}</span>
-                                                                                                                <div class="alert-type-actions">
-                                                                                                                <button
-                                                                                                                  size="xs"
-                                                                                                                  type="button"
-                                                                                                                  (click)="testAlert(type.key)"
-                                                                                                                  appearance="flat"
-                                                                                                                  tuiButton
-                                                                                                                >
-                                                                                                                  {{ 'commands.test' | translate }}
-                                                                                                                </button>
-                                                                                                                <input
-                                                                                                                  aria-label="{{ 'attrs.22' | translate }}"
-                                                                                                                  type="checkbox"
-                                                                                                                  [formControlName]="type.key"
-                                                                                                                  tuiSwitch
-                                                                                                                  />
-                                                                                                                </div>
+                                                                                                      @if (showTimerProgress()) {
+                                                                                                        <div class="cfg-row">
+                                                                                                          <span class="cfg-label">{{ 'widgetConfig.barColor' | translate }}</span>
+                                                                                                          <tui-textfield class="cfg-control">
+                                                                                                            <input
+                                                                                                              aria-label="{{ 'attrs.134' | translate }}"
+                                                                                                              [formControl]="timerProgressColorControl"
+                                                                                                              tuiInputColor
+                                                                                                              /></tui-textfield>
                                                                                                               </div>
-                                                                                                            }
+                                                                                                              }
+                                                                                                              </section>
+                                                                                                              } @else if (kind() === 'alerts') {
+                                                                                                              <section class="cfg-section" [formGroup]="alertTypeForm">
+                                                                                                              <header class="cfg-head">
+                                                                                                              <h2 class="cfg-title">{{ 'nav.events' | translate }}</h2>
+                                                                                                              <p class="jk-caption">{{ 'widgetConfig.alertsHint' | translate }}</p>
+                                                                                                              </header>
+
+                                                                                                              @for (type of alertTypeList; track type.key) {
+                                                                                                              <div class="cfg-row">
+                                                                                                              <span class="cfg-label">{{ type.label }}</span>
+                                                                                                              <div class="alert-type-actions">
+                                                                                                              <button
+                                                                                                                size="xs"
+                                                                                                                type="button"
+                                                                                                                (click)="testAlert(type.key)"
+                                                                                                                appearance="flat"
+                                                                                                                tuiButton
+                                                                                                              >
+                                                                                                                {{ 'commands.test' | translate }}
+                                                                                                              </button>
+                                                                                                              <input
+                                                                                                                aria-label="{{ 'attrs.22' | translate }}"
+                                                                                                                type="checkbox"
+                                                                                                                [formControlName]="type.key"
+                                                                                                                tuiSwitch
+                                                                                                                />
+                                                                                                              </div>
+                                                                                                            </div>
+                                                                                                          }
+
+                                                                                                          <div class="cfg-row">
+                                                                                                            <div class="cfg-text">
+                                                                                                              <span class="cfg-label">{{ 'widgetConfig.displayDuration' | translate }}</span>
+                                                                                                              <span class="jk-caption">Секунды на экране · {{ alertDuration() }}</span>
+                                                                                                            </div>
+                                                                                                            <input
+                                                                                                              aria-label="Длительность показа"
+                                                                                                              class="cfg-slider"
+                                                                                                              max="15"
+                                                                                                              min="2"
+                                                                                                              type="range"
+                                                                                                              [value]="alertDuration()"
+                                                                                                              (input)="setAlertDuration($event)"
+                                                                                                              (change)="saveAlertSettings()"
+                                                                                                              tuiSlider
+                                                                                                              />
+                                                                                                            </div>
 
                                                                                                             <div class="cfg-row">
                                                                                                               <div class="cfg-text">
-                                                                                                                <span class="cfg-label">{{ 'widgetConfig.displayDuration' | translate }}</span>
-                                                                                                                <span class="jk-caption">Секунды на экране · {{ alertDuration() }}</span>
+                                                                                                                <span class="cfg-label">{{ 'widgetConfig.alertSound' | translate }}</span>
+                                                                                                                <span class="jk-caption">{{ 'widgetConfig.obsSoundHint' | translate }}</span>
                                                                                                               </div>
                                                                                                               <input
-                                                                                                                aria-label="Длительность показа"
-                                                                                                                class="cfg-slider"
-                                                                                                                max="15"
-                                                                                                                min="2"
-                                                                                                                type="range"
-                                                                                                                [value]="alertDuration()"
-                                                                                                                (input)="setAlertDuration($event)"
-                                                                                                                (change)="saveAlertSettings()"
-                                                                                                                tuiSlider
+                                                                                                                aria-label="{{ 'attrs.21' | translate }}"
+                                                                                                                type="checkbox"
+                                                                                                                [formControl]="alertSoundEnabledControl"
+                                                                                                                tuiSwitch
                                                                                                                 />
                                                                                                               </div>
 
-                                                                                                              <div class="cfg-row">
-                                                                                                                <div class="cfg-text">
-                                                                                                                  <span class="cfg-label">{{ 'widgetConfig.alertSound' | translate }}</span>
-                                                                                                                  <span class="jk-caption">{{ 'widgetConfig.obsSoundHint' | translate }}</span>
-                                                                                                                </div>
-                                                                                                                <input
-                                                                                                                  aria-label="{{ 'attrs.21' | translate }}"
-                                                                                                                  type="checkbox"
-                                                                                                                  [formControl]="alertSoundEnabledControl"
-                                                                                                                  tuiSwitch
-                                                                                                                  />
+                                                                                                              <div class="cfg-row cfg-row-column">
+                                                                                                                <span class="cfg-label">{{ 'widgetConfig.soundUrl' | translate }}</span>
+                                                                                                                <tui-textfield>
+                                                                                                                  <input
+                                                                                                                    aria-label="URL звука"
+                                                                                                                    placeholder="https://.../alert.mp3"
+                                                                                                                    [value]="alertSoundUrl()"
+                                                                                                                    (input)="alertSoundUrl.set($any($event.target).value)"
+                                                                                                                    (change)="saveAlertSettings()"
+                                                                                                                    tuiInput
+                                                                                                                    />
+                                                                                                                  </tui-textfield>
                                                                                                                 </div>
 
-                                                                                                                <div class="cfg-row cfg-row-column">
-                                                                                                                  <span class="cfg-label">{{ 'widgetConfig.soundUrl' | translate }}</span>
-                                                                                                                  <tui-textfield>
-                                                                                                                    <input
-                                                                                                                      aria-label="URL звука"
-                                                                                                                      placeholder="https://.../alert.mp3"
-                                                                                                                      [value]="alertSoundUrl()"
-                                                                                                                      (input)="alertSoundUrl.set($any($event.target).value)"
-                                                                                                                      (change)="saveAlertSettings()"
-                                                                                                                      tuiInput
-                                                                                                                      />
-                                                                                                                    </tui-textfield>
+                                                                                                                <div class="cfg-row">
+                                                                                                                  <div class="cfg-text">
+                                                                                                                    <span class="cfg-label">{{ 'widgetConfig.volume' | translate }}</span>
+                                                                                                                    <span class="jk-caption">{{ alertSoundVolume() }}%</span>
+                                                                                                                  </div>
+                                                                                                                  <input
+                                                                                                                    aria-label="{{ 'attrs.29' | translate }}"
+                                                                                                                    class="cfg-slider"
+                                                                                                                    max="100"
+                                                                                                                    min="0"
+                                                                                                                    type="range"
+                                                                                                                    [value]="alertSoundVolume()"
+                                                                                                                    (input)="alertSoundVolume.set(+$any($event.target).value)"
+                                                                                                                    (change)="saveAlertSettings()"
+                                                                                                                    tuiSlider
+                                                                                                                    />
+                                                                                                                  </div>
+                                                                                                                </section>
+
+                                                                                                                <section class="cfg-section">
+                                                                                                                  <header class="cfg-head">
+                                                                                                                    <h2 class="cfg-title">{{ 'widgetConfig.recentAlerts' | translate }}</h2>
+                                                                                                                    <p class="jk-caption">{{ 'widgetConfig.recentAlertsHint' | translate }}</p>
+                                                                                                                  </header>
+
+                                                                                                                  @if (alertEvents().length) {
+                                                                                                                    @for (event of alertEvents().slice(0, 6); track event.id) {
+                                                                                                                      <div class="alert-row">
+                                                                                                                        <span class="alert-icon">
+                                                                                                                          <tui-icon icon="@tui.bell" />
+                                                                                                                        </span>
+                                                                                                                        <div class="cfg-text">
+                                                                                                                          <span class="cfg-label">{{ event.username }}</span>
+                                                                                                                          <span class="jk-caption">{{ event.message }}</span>
+                                                                                                                        </div>
+                                                                                                                        <span appearance="neutral" tuiBadge>{{
+                                                                                                                          alertTypeLabels[event.type] ?? event.type
+                                                                                                                        }}</span>
+                                                                                                                    </div>
+                                                                                                                  }
+                                                                                                                } @else {
+                                                                                                                  <p class="jk-body-sm jk-muted">
+                                                                                                                    {{ 'widgetConfig.eventsEmptyHint' | translate }}
+                                                                                                                  </p>
+                                                                                                                }
+                                                                                                              </section>
+                                                                                                            } @else if (kind() === 'donations') {
+                                                                                                              <app-donation-config />
+                                                                                                            } @else {
+                                                                                                              <section class="cfg-section">
+                                                                                                                <header class="cfg-head">
+                                                                                                                  <h2 class="cfg-title">{{ 'widgets.events' | translate }}</h2>
+                                                                                                                  <p class="jk-caption">{{ 'widgetConfig.rowsHint' | translate }}</p>
+                                                                                                                </header>
+
+                                                                                                                <div class="cfg-row">
+                                                                                                                  <div class="cfg-text">
+                                                                                                                    <span class="cfg-label">{{ 'widgetConfig.listRows' | translate }}</span>
+                                                                                                                    <span class="jk-caption">От 1 до 10 · {{ eventsRows() }}</span>
+                                                                                                                  </div>
+                                                                                                                  <input
+                                                                                                                    aria-label="Строк в списке"
+                                                                                                                    class="cfg-slider"
+                                                                                                                    max="10"
+                                                                                                                    min="1"
+                                                                                                                    type="range"
+                                                                                                                    [value]="eventsRows()"
+                                                                                                                    (input)="eventsRows.set(+$any($event.target).value)"
+                                                                                                                    tuiSlider
+                                                                                                                    />
                                                                                                                   </div>
 
                                                                                                                   <div class="cfg-row">
-                                                                                                                    <div class="cfg-text">
-                                                                                                                      <span class="cfg-label">{{ 'widgetConfig.volume' | translate }}</span>
-                                                                                                                      <span class="jk-caption">{{ alertSoundVolume() }}%</span>
-                                                                                                                    </div>
+                                                                                                                    <span class="cfg-label">{{ 'widgetConfig.showPast' | translate }}</span>
                                                                                                                     <input
-                                                                                                                      aria-label="{{ 'attrs.29' | translate }}"
-                                                                                                                      class="cfg-slider"
-                                                                                                                      max="100"
-                                                                                                                      min="0"
-                                                                                                                      type="range"
-                                                                                                                      [value]="alertSoundVolume()"
-                                                                                                                      (input)="alertSoundVolume.set(+$any($event.target).value)"
-                                                                                                                      (change)="saveAlertSettings()"
-                                                                                                                      tuiSlider
+                                                                                                                      aria-label="Показывать прошедшие"
+                                                                                                                      type="checkbox"
+                                                                                                                      [formControl]="eventsPastControl"
+                                                                                                                      tuiSwitch
                                                                                                                       />
                                                                                                                     </div>
                                                                                                                   </section>
+                                                                                                                }
+                                                                                                              </div>
 
-                                                                                                                  <section class="cfg-section">
-                                                                                                                    <header class="cfg-head">
-                                                                                                                      <h2 class="cfg-title">{{ 'widgetConfig.recentAlerts' | translate }}</h2>
-                                                                                                                      <p class="jk-caption">{{ 'widgetConfig.recentAlertsHint' | translate }}</p>
-                                                                                                                    </header>
-
-                                                                                                                    @if (alertEvents().length) {
-                                                                                                                      @for (event of alertEvents().slice(0, 6); track event.id) {
-                                                                                                                        <div class="alert-row">
-                                                                                                                          <span class="alert-icon">
-                                                                                                                            <tui-icon icon="@tui.bell" />
-                                                                                                                          </span>
-                                                                                                                          <div class="cfg-text">
-                                                                                                                            <span class="cfg-label">{{ event.username }}</span>
-                                                                                                                            <span class="jk-caption">{{ event.message }}</span>
-                                                                                                                          </div>
-                                                                                                                          <span appearance="neutral" tuiBadge>{{
-                                                                                                                            alertTypeLabels[event.type] ?? event.type
-                                                                                                                          }}</span>
-                                                                                                                      </div>
-                                                                                                                    }
-                                                                                                                  } @else {
-                                                                                                                    <p class="jk-body-sm jk-muted">
-                                                                                                                      {{ 'widgetConfig.eventsEmptyHint' | translate }}
-                                                                                                                    </p>
-                                                                                                                  }
-                                                                                                                </section>
-                                                                                                              } @else if (kind() === 'donations') {
-                                                                                                                <app-donation-config />
-                                                                                                              } @else {
-                                                                                                                <section class="cfg-section">
-                                                                                                                  <header class="cfg-head">
-                                                                                                                    <h2 class="cfg-title">{{ 'widgets.events' | translate }}</h2>
-                                                                                                                    <p class="jk-caption">{{ 'widgetConfig.rowsHint' | translate }}</p>
-                                                                                                                  </header>
-
-                                                                                                                  <div class="cfg-row">
-                                                                                                                    <div class="cfg-text">
-                                                                                                                      <span class="cfg-label">{{ 'widgetConfig.listRows' | translate }}</span>
-                                                                                                                      <span class="jk-caption">От 1 до 10 · {{ eventsRows() }}</span>
-                                                                                                                    </div>
-                                                                                                                    <input
-                                                                                                                      aria-label="Строк в списке"
-                                                                                                                      class="cfg-slider"
-                                                                                                                      max="10"
-                                                                                                                      min="1"
-                                                                                                                      type="range"
-                                                                                                                      [value]="eventsRows()"
-                                                                                                                      (input)="eventsRows.set(+$any($event.target).value)"
-                                                                                                                      tuiSlider
-                                                                                                                      />
-                                                                                                                    </div>
-
-                                                                                                                    <div class="cfg-row">
-                                                                                                                      <span class="cfg-label">{{ 'widgetConfig.showPast' | translate }}</span>
-                                                                                                                      <input
-                                                                                                                        aria-label="Показывать прошедшие"
-                                                                                                                        type="checkbox"
-                                                                                                                        [formControl]="eventsPastControl"
-                                                                                                                        tuiSwitch
-                                                                                                                        />
-                                                                                                                      </div>
-                                                                                                                    </section>
-                                                                                                                  }
+                                                                                                              <aside class="preview-panel">
+                                                                                                                <div class="preview-head">
+                                                                                                                  <span class="jk-label">{{ 'widgetConfig.preview' | translate }}</span>
+                                                                                                                  <span appearance="info" tuiBadge>{{ 'widgetConfig.previewRatio' | translate }}</span>
                                                                                                                 </div>
 
-                                                                                                                <aside class="preview-panel">
-                                                                                                                  <div class="preview-head">
-                                                                                                                    <span class="jk-label">{{ 'widgetConfig.preview' | translate }}</span>
-                                                                                                                    <span appearance="info" tuiBadge>{{ 'widgetConfig.previewRatio' | translate }}</span>
-                                                                                                                  </div>
+                                                                                                                <div
+                                                                                                                  class="preview-stage jk-checkerboard"
+                                                                                                                  [class.preview-light]="kind() === 'jury' && theme() === 'light'"
+                                                                                                                  [style.alignItems]="timerVerticalItems()"
+                                                                                                                  [style.justifyContent]="timerAlignItems()"
+                                                                                                                >
+                                                                                                                  @if (kind() === 'jury') {
+                                                                                                                    <div class="pv-jury" [class]="'density-' + density()">
+                                                                                                                      @if (showChannel()) {
+                                                                                                                        <div class="pv-head">
+                                                                                                                          <span>{{ 'settings.juryTitle' | translate }}</span>
+                                                                                                                          <span class="pv-live">Live</span>
+                                                                                                                        </div>
+                                                                                                                      }
 
-                                                                                                                  <div
-                                                                                                                    class="preview-stage jk-checkerboard"
-                                                                                                                    [class.preview-light]="kind() === 'jury' && theme() === 'light'"
-                                                                                                                    [style.alignItems]="timerVerticalItems()"
-                                                                                                                    [style.justifyContent]="timerAlignItems()"
-                                                                                                                  >
-                                                                                                                    @if (kind() === 'jury') {
-                                                                                                                      <div class="pv-jury" [class]="'density-' + density()">
-                                                                                                                        @if (showChannel()) {
-                                                                                                                          <div class="pv-head">
-                                                                                                                            <span>{{ 'settings.juryTitle' | translate }}</span>
-                                                                                                                            <span class="pv-live">Live</span>
-                                                                                                                          </div>
-                                                                                                                        }
+                                                                                                                      @if (showQuestion()) {
+                                                                                                                        <p class="pv-question">{{ 'widgetConfig.demoQuestion' | translate }}</p>
+                                                                                                                      }
 
-                                                                                                                        @if (showQuestion()) {
-                                                                                                                          <p class="pv-question">{{ 'widgetConfig.demoQuestion' | translate }}</p>
-                                                                                                                        }
+                                                                                                                      @if (showAuthors()) {
+                                                                                                                        <p class="pv-author">{{ 'widgetConfig.demoSuggestion' | translate }}</p>
+                                                                                                                      }
 
-                                                                                                                        @if (showAuthors()) {
-                                                                                                                          <p class="pv-author">{{ 'widgetConfig.demoSuggestion' | translate }}</p>
-                                                                                                                        }
+                                                                                                                      @if (showProgress()) {
+                                                                                                                        <div class="pv-bars">
+                                                                                                                          <span class="pv-bar"><span class="pv-fill yea" style="width: 72%"></span></span>
+                                                                                                                          <span class="pv-bar"><span class="pv-fill nei" style="width: 28%"></span></span>
+                                                                                                                        </div>
+                                                                                                                      }
 
-                                                                                                                        @if (showProgress()) {
-                                                                                                                          <div class="pv-bars">
-                                                                                                                            <span class="pv-bar"><span class="pv-fill yea" style="width: 72%"></span></span>
-                                                                                                                            <span class="pv-bar"><span class="pv-fill nei" style="width: 28%"></span></span>
-                                                                                                                          </div>
-                                                                                                                        }
-
-                                                                                                                        <span class="pv-time">00:12</span>
-                                                                                                                      </div>
-                                                                                                                    } @else if (kind() === 'timer') {
-                                                                                                                      <div
-                                                                                                                        class="pv-timer"
-                                                                                                                        [class]="'time-' + timeSize()"
-                                                                                                                        [style.alignItems]="timerAlignItems()"
-                                                                                                                        [style.textAlign]="timerAlign()"
-                                                                                                                      >
-                                                                                                                        @if (labels()) {
-                                                                                                                          <span class="pv-timer-label" [style.color]="timerTextColor()">{{ labelText() }}</span>
-                                                                                                                        }
+                                                                                                                      <span class="pv-time">00:12</span>
+                                                                                                                    </div>
+                                                                                                                  } @else if (kind() === 'timer') {
+                                                                                                                    <div
+                                                                                                                      class="pv-timer"
+                                                                                                                      [class]="'time-' + timeSize()"
+                                                                                                                      [style.alignItems]="timerAlignItems()"
+                                                                                                                      [style.textAlign]="timerAlign()"
+                                                                                                                    >
+                                                                                                                      @if (labels()) {
+                                                                                                                        <span class="pv-timer-label" [style.color]="timerTextColor()">{{ labelText() }}</span>
+                                                                                                                      }
 
             <span
               class="pv-timer-value"
               [style.font-family]="timerFontFamily()"
               [style.color]="timerTextColor()"
-                                                                                                                        >{{ time() }}</span
-                                                                                                                      >
+                                                                                                                      >{{ time() }}</span
+                                                                                                                    >
 
-                                                                                                                      @if (showTimerProgress()) {
-                                                                                                                        <span class="pv-bar pv-timer-bar">
+                                                                                                                    @if (showTimerProgress()) {
+                                                                                                                      <span class="pv-bar pv-timer-bar">
                 <span
                   class="pv-fill cyan"
                   [style.width.%]="timerProgress()"
                   [style.background]="timerProgressColor()"
-                                                                                                                          ></span>
-                                                                                                                        </span>
-                                                                                                                      }
-                                                                                                                    </div>
-                                                                                                                  } @else if (kind() === 'hotbar') {
-                                                                                                                    <app-hotbar-preview [slots]="hotbarSlots()" />
-                                                                                                                  } @else if (kind() === 'roulette') {
-                                                                                                                    <div class="pv-events">
-                                                                                                                      <div class="pv-event-row">
-                                                                                                                        <tui-icon icon="@tui.dices" />
-                                                                                                                        <div class="pv-event-text">
-                                                                                                                          <span>{{ 'widgetConfig.gameRoulette' | translate }}</span>
-                                                                                                                          <span class="jk-caption">{{ 'widgetConfig.rouletteHint' | translate }}</span>
-                                                                                                                        </div>
-                                                                                                                      </div>
-                                                                                                                    </div>
-                                                                                                                  } @else if (kind() === 'alerts') {
-                                                                                                                    <app-alert-preview />
-                                                                                                                  } @else {
-                                                                                                                    <div class="pv-events">
-                                                                                                                      <div class="pv-event-row">
-                                                                                                                        <tui-icon icon="@tui.plus" />
-                                                                                                                        <div class="pv-event-text">
-                                                                                                                          <span>{{ 'widgets.channelEvent' | translate }}</span>
-                                                                                                                          <span class="jk-caption">{{ 'widgets.realtime' | translate }}</span>
-                                                                                                                        </div>
-                                                                                                                      </div>
-
-                                                                                                                      <span class="pv-event-active">
-                                                                                                                        <span class="jk-dot jk-dot-online"></span>
-                                                                                                                        {{ 'widgets.active' | translate }}
+                                                                                                                        ></span>
                                                                                                                       </span>
+                                                                                                                    }
+                                                                                                                  </div>
+                                                                                                                } @else if (kind() === 'hotbar') {
+                                                                                                                  <app-hotbar-preview [slots]="hotbarSlots()" />
+                                                                                                                } @else if (kind() === 'roulette') {
+                                                                                                                  <div class="pv-events">
+                                                                                                                    <div class="pv-event-row">
+                                                                                                                      <tui-icon icon="@tui.dices" />
+                                                                                                                      <div class="pv-event-text">
+                                                                                                                        <span>{{ 'widgetConfig.gameRoulette' | translate }}</span>
+                                                                                                                        <span class="jk-caption">{{ 'widgetConfig.rouletteHint' | translate }}</span>
+                                                                                                                      </div>
                                                                                                                     </div>
-                                                                                                                  }
-                                                                                                                </div>
+                                                                                                                  </div>
+                                                                                                                } @else if (kind() === 'alerts') {
+                                                                                                                  <app-alert-preview />
+                                                                                                                } @else {
+                                                                                                                  <div class="pv-events">
+                                                                                                                    <div class="pv-event-row">
+                                                                                                                      <tui-icon icon="@tui.plus" />
+                                                                                                                      <div class="pv-event-text">
+                                                                                                                        <span>{{ 'widgets.channelEvent' | translate }}</span>
+                                                                                                                        <span class="jk-caption">{{ 'widgets.realtime' | translate }}</span>
+                                                                                                                      </div>
+                                                                                                                    </div>
 
-                                                                                                                <p class="jk-caption preview-note">{{ 'widgetConfig.obsDimensions' | translate }}</p>
-
-                                                                                                                @if (kind() === 'timer') {
-                                                                                                                  <div class="timer-widget-controls">
-                                                                                                                    <app-timer class="timer-controls-only" />
+                                                                                                                    <span class="pv-event-active">
+                                                                                                                      <span class="jk-dot jk-dot-online"></span>
+                                                                                                                      {{ 'widgets.active' | translate }}
+                                                                                                                    </span>
                                                                                                                   </div>
                                                                                                                 }
-                                                                                                              </aside>
-                                                                                                            </div>
+                                                                                                              </div>
+
+                                                                                                              <p class="jk-caption preview-note">{{ 'widgetConfig.obsDimensions' | translate }}</p>
+
+                                                                                                              @if (kind() === 'timer') {
+                                                                                                                <div class="timer-widget-controls">
+                                                                                                                  <app-timer class="timer-controls-only" />
+                                                                                                                </div>
+                                                                                                              }
+                                                                                                            </aside>
                                                                                                           </div>
+                                                                                                        </div>

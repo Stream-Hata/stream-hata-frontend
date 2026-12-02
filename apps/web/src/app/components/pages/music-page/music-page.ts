@@ -1,4 +1,5 @@
 import type { HttpErrorResponse } from '@angular/common/http';
+import type { MusicControlAction } from '@api/music.service';
 import type { MusicListResponse, Track } from '@shared/types/music';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
@@ -15,7 +16,7 @@ import {
 	TuiTableTh,
 	TuiTableThead,
 } from '@taiga-ui/addon-table';
-import { TuiButton, TuiIcon, TuiInput, TuiTextfield } from '@taiga-ui/core';
+import { TuiButton, TuiIcon, TuiInput, TuiSlider, TuiTextfield } from '@taiga-ui/core';
 import { catchError, firstValueFrom, merge, of, switchMap, timer } from 'rxjs';
 import { FeatureStatusNotice } from '../../ui/feature-status-notice';
 import { UnstableBadge } from '../../ui/unstable-badge/unstable-badge';
@@ -111,6 +112,7 @@ const EMPTY: MusicListResponse = {
 		TuiTableTh,
 		TuiTableThead,
 		TuiTextfield,
+		TuiSlider,
 		FeatureStatusNotice,
 		UnstableBadge,
 		TranslatePipe,
@@ -141,6 +143,34 @@ export default class MusicPage {
 	readonly adding = signal(false);
 	readonly error = signal<string | null>(null);
 	readonly telegramSent = signal(false);
+	readonly playbackError = signal('');
+	readonly playbackCommandBusy = signal(false);
+	readonly seekPosition = signal<number | null>(null);
+	private readonly playbackClock = toSignal(timer(0, 1000), { initialValue: 0 });
+	readonly playback = toSignal(
+		timer(0, 3000).pipe(
+			switchMap(() => this.service.current().pipe(catchError(() => of(null)))),
+		),
+		{ initialValue: null },
+	);
+
+	readonly playbackDuration = computed(() =>
+		this.playback()?.playbackPosition.durationSeconds ?? this.playback()?.track?.durationSeconds ?? 0,
+	);
+
+	readonly playbackSeconds = computed(() => {
+		this.playbackClock();
+		const position = this.playback()?.playbackPosition;
+		if (!position) return 0;
+		const updatedAt = Date.parse(position.updatedAt);
+		const elapsed = !position.paused && Number.isFinite(updatedAt)
+			? Math.max(0, (Date.now() - updatedAt) / 1000)
+			: 0;
+		const current = position.positionSeconds + elapsed;
+		return position.durationSeconds > 0 ? Math.min(current, position.durationSeconds) : current;
+	});
+
+	readonly seekValue = computed(() => this.seekPosition() ?? this.playbackSeconds());
 
 	readonly tracks = computed(() => {
 		const today = new Date().toLocaleDateString('en-CA');
@@ -250,6 +280,39 @@ export default class MusicPage {
 			error: () => {
 				this.queueingTrackId.set(null);
 				this.queueError.set(this.i18n.t('musicPage.playError'));
+			},
+		});
+	}
+
+	onSeekInput(event: Event): void {
+		const target = event.target;
+		if (target instanceof HTMLInputElement) this.seekPosition.set(Number(target.value));
+	}
+
+	commitPlaybackSeek(): void {
+		const position = this.seekPosition();
+		if (position === null) return;
+		this.controlPlayback('seek', position);
+	}
+
+	formatPlaybackTime(seconds: number): string {
+		const safe = Math.max(0, Math.floor(seconds));
+		return `${Math.floor(safe / 60)}:${String(safe % 60).padStart(2, '0')}`;
+	}
+
+	controlPlayback(action: MusicControlAction, positionSeconds?: number): void {
+		if (this.playbackCommandBusy()) return;
+		this.playbackCommandBusy.set(true);
+		this.playbackError.set('');
+		this.service.control(action, positionSeconds).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+			next: () => {
+				this.playbackCommandBusy.set(false);
+				if (action === 'seek') this.seekPosition.set(null);
+				this.refresh.update((value) => value + 1);
+			},
+			error: () => {
+				this.playbackCommandBusy.set(false);
+				this.playbackError.set(this.i18n.t('musicPage.controlError'));
 			},
 		});
 	}

@@ -33,6 +33,8 @@ interface PersistedSettings {
 	showMusicAlbumCovers: boolean;
 	musicPauseHotkey: string;
 	musicNextHotkey: string;
+	musicRewindHotkey: string;
+	musicUndoRewindHotkey: string;
 }
 
 const STORAGE_KEY = 'nsh.app-settings';
@@ -55,6 +57,8 @@ const DEFAULTS: PersistedSettings = {
 	showMusicAlbumCovers: false,
 	musicPauseHotkey: 'Ctrl+Alt+P',
 	musicNextHotkey: 'Ctrl+Alt+N',
+	musicRewindHotkey: 'Ctrl+Alt+R',
+	musicUndoRewindHotkey: 'Ctrl+Alt+U',
 };
 
 const ACCENT_BACKGROUND = '#0F0817';
@@ -118,6 +122,8 @@ export class AppSettingsService {
 	readonly showMusicAlbumCovers = signal(DEFAULTS.showMusicAlbumCovers);
 	readonly musicPauseHotkey = signal(DEFAULTS.musicPauseHotkey);
 	readonly musicNextHotkey = signal(DEFAULTS.musicNextHotkey);
+	readonly musicRewindHotkey = signal(DEFAULTS.musicRewindHotkey);
+	readonly musicUndoRewindHotkey = signal(DEFAULTS.musicUndoRewindHotkey);
 	readonly accentContrast = computed(() =>
 		contrastRatio(this.accent(), ACCENT_BACKGROUND).toFixed(1),
 	);
@@ -160,6 +166,8 @@ export class AppSettingsService {
 			showMusicAlbumCovers: this.showMusicAlbumCovers(),
 			musicPauseHotkey: this.musicPauseHotkey(),
 			musicNextHotkey: this.musicNextHotkey(),
+			musicRewindHotkey: this.musicRewindHotkey(),
+			musicUndoRewindHotkey: this.musicUndoRewindHotkey(),
 		};
 	}
 
@@ -331,6 +339,8 @@ export class AppSettingsService {
 					? DEFAULTS.musicNextHotkey
 					: parsed.musicNextHotkey ?? DEFAULTS.musicNextHotkey,
 			);
+			this.musicRewindHotkey.set(parsed.musicRewindHotkey ?? DEFAULTS.musicRewindHotkey);
+			this.musicUndoRewindHotkey.set(parsed.musicUndoRewindHotkey ?? DEFAULTS.musicUndoRewindHotkey);
 		} catch {
 			// ignore broken storage
 		}

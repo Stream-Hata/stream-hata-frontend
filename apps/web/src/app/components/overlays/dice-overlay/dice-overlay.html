@@ -1,7 +1,7 @@
 <div class="dice-stage">
   <div class="dice-card" [class.visible]="visible()" [class.rolling]="rolling()" [class.text-bottom]="textPosition() === 'bottom'" [class.align-left]="textAlign() === 'left'" [class.align-right]="textAlign() === 'right'">
     <span class="dice-kicker">{{ title() }}</span>
-    <div #diceHost class="dice-host"></div>
+    <div #diceHost class="dice-host" [style.background-image]="sceneBackground()"></div>
 
     <strong class="dice-formula">{{ formula() }}</strong>
     @if (outcome()) {

@@ -6,6 +6,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AlertsService } from '@api/alerts.service';
 import { I18nService } from '@api/i18n.service';
+import { MediaService } from '@api/media.service';
 import { WidgetConfigService } from '@api/widgets.service';
 import { HotbarStore } from '@app/stores/hotbar.store';
 import { WebglHelp } from '@shared/components/webgl-help/webgl-help';
@@ -29,9 +30,12 @@ import {
 	TuiInputNumber,
 	TuiSegmented,
 	TuiSwitch,
+	TuiTextarea,
 } from '@taiga-ui/kit';
 import { catchError, map, of, switchMap, timer } from 'rxjs';
 import { Timer } from '../../hotbar/timer/timer';
+import { FeatureStatusNotice } from '../../ui/feature-status-notice';
+import { UnstableBadge } from '../../ui/unstable-badge/unstable-badge';
 import { AlertPreview } from '../../widgets/alert-preview/alert-preview';
 import { DonationConfig } from '../../widgets/donation-config/donation-config';
 import { HotbarConfig } from '../../widgets/hotbar-config/hotbar-config';
@@ -84,6 +88,7 @@ const KIND_TITLES: Record<string, string> = {
 		TuiSlider,
 		TuiSwitch,
 		TuiTextfield,
+		TuiTextarea,
 		WebglHelp,
 		AlertPreview,
 		DonationConfig,
@@ -91,6 +96,8 @@ const KIND_TITLES: Record<string, string> = {
 		HotbarPreview,
 		NowPlayingLabelSetting,
 		RouletteConfigForm,
+		FeatureStatusNotice,
+		UnstableBadge,
 		Timer,
 		TranslatePipe,
 	],
@@ -108,6 +115,7 @@ export default class WidgetConfigPage {
 	private readonly destroyRef = inject(DestroyRef);
 	private readonly injector = inject(Injector);
 	private readonly widgetConfig = inject(WidgetConfigService);
+	private readonly media = inject(MediaService);
 	private readonly store = inject(HotbarStore);
 	readonly i18n = inject(I18nService);
 	readonly genericKinds = [
@@ -127,7 +135,43 @@ export default class WidgetConfigPage {
 	readonly isGeneric = computed(() => this.genericKinds.includes(this.kind()));
 	readonly genericConfig = signal<WidgetConfig>({});
 	readonly hotbarConfig = signal<WidgetConfig>({});
+	readonly sceneBackgroundUploading = signal(false);
+	readonly sceneBackgroundError = signal('');
 	readonly hotbarSlots = computed(() => this.hotbarConfig().hotbarSlots ?? []);
+	readonly chatAnimationIndex = () =>
+		({ slide: 0, fade: 1, none: 2 }[this.genericForm.controls.chatAnimationStyle.value] ?? 0);
+
+	readonly chatFontIndex = () =>
+		({ system: 0, arial: 1, serif: 2, mono: 3 }[this.genericForm.controls.chatFontFamily.value] ?? 0);
+
+	setChatAnimationStyle(index: number): void {
+		this.genericForm.controls.chatAnimationStyle.setValue((['slide', 'fade', 'none'] as const)[index] ?? 'slide');
+		this.genericForm.controls.chatAnimation.setValue(index !== 2);
+	}
+
+	setChatFont(index: number): void {
+		this.genericForm.controls.chatFontFamily.setValue((['system', 'arial', 'serif', 'mono'] as const)[index] ?? 'system');
+	}
+
+	setDiceSceneBackground(event: Event): void {
+		const input = event.target as HTMLInputElement;
+		const file = input.files?.[0];
+		input.value = '';
+		if (!file) return;
+
+		this.sceneBackgroundUploading.set(true);
+		this.sceneBackgroundError.set('');
+		this.media.upload(file).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+			next: (result) => {
+				this.genericForm.controls.gameSceneBackground.setValue(result.url);
+				this.sceneBackgroundUploading.set(false);
+			},
+			error: () => {
+				this.sceneBackgroundError.set(this.i18n.t('widgetConfig.sceneBackgroundError'));
+				this.sceneBackgroundUploading.set(false);
+			},
+		});
+	}
 
 	setHotbarConfig(config: WidgetConfig): void {
 		this.hotbarConfig.set(config);
@@ -144,6 +188,12 @@ export default class WidgetConfigPage {
 		showEmotes: new FormControl(true, { nonNullable: true }),
 		showTimestamps: new FormControl(true, { nonNullable: true }),
 		chatAnimation: new FormControl(true, { nonNullable: true }),
+		chatAnimationStyle: new FormControl<'slide' | 'fade' | 'none'>('slide', { nonNullable: true }),
+		chatPadding: new FormControl(16, { nonNullable: true }),
+		chatFontSize: new FormControl(14, { nonNullable: true }),
+		chatFontFamily: new FormControl<'system' | 'arial' | 'serif' | 'mono'>('system', { nonNullable: true }),
+		chatCustomCss: new FormControl('', { nonNullable: true }),
+		gameSceneBackground: new FormControl('', { nonNullable: true }),
 		chatOnlyOriginal: new FormControl(false, { nonNullable: true }),
 		streakMin: new FormControl(2, { nonNullable: true }),
 		streakEvery: new FormControl(5, { nonNullable: true }),

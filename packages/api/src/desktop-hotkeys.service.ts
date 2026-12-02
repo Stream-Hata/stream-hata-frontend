@@ -7,7 +7,7 @@ import { TwitchService } from './twitch.service';
 
 @Injectable({ providedIn: 'root' })
 export class DesktopHotkeysService {
-	readonly capturing = signal<'pause' | 'next' | null>(null);
+	readonly capturing = signal<'pause' | 'next' | 'rewind' | 'undoRewind' | null>(null);
 	readonly hotkeyError = signal('');
 	readonly hotkeyErrorDetail = signal('');
 	private readonly settings = inject(AppSettingsService);
@@ -35,15 +35,15 @@ export class DesktopHotkeysService {
 				}
 				const shortcut = this.encodeShortcut(event);
 				if (shortcut) {
-					const other = capture === 'pause'
-						? this.settings.musicNextHotkey()
-						: this.settings.musicPauseHotkey();
-					if (shortcut === other) {
+					const otherShortcuts = this.hotkeyEntries()
+						.filter(([action]) => action !== capture)
+						.map(([, setting]) => setting());
+					if (otherShortcuts.includes(shortcut)) {
 						this.hotkeyError.set('musicPage.shortcutConflict');
 						return;
 					}
 					this.hotkeyError.set('');
-					(capture === 'pause' ? this.settings.musicPauseHotkey : this.settings.musicNextHotkey).set(shortcut);
+					this.hotkeyEntries().find(([action]) => action === capture)?.[1].set(shortcut);
 					this.capturing.set(null);
 					void this.syncGlobalShortcuts();
 				}
@@ -60,6 +60,16 @@ export class DesktopHotkeysService {
 			if (!event.repeat && shortcut === this.settings.musicNextHotkey()) {
 				event.preventDefault();
 				this.music.control('next').subscribe({ error: () => undefined });
+				return;
+			}
+			if (!event.repeat && shortcut === this.settings.musicRewindHotkey()) {
+				event.preventDefault();
+				this.music.control('rewind').subscribe({ error: () => undefined });
+				return;
+			}
+			if (!event.repeat && shortcut === this.settings.musicUndoRewindHotkey()) {
+				event.preventDefault();
+				this.music.control('undo-rewind').subscribe({ error: () => undefined });
 				return;
 			}
 			if (!event.ctrlKey || !event.altKey || event.repeat) {
@@ -79,7 +89,7 @@ export class DesktopHotkeysService {
 		});
 	}
 
-	capture(action: 'pause' | 'next'): void {
+	capture(action: 'pause' | 'next' | 'rewind' | 'undoRewind'): void {
 		this.hotkeyError.set('');
 		this.hotkeyErrorDetail.set('');
 		this.capturing.set(action);
@@ -120,16 +130,13 @@ export class DesktopHotkeysService {
 		try {
 			const plugin = await import('@tauri-apps/plugin-global-shortcut');
 			await this.unregisterGlobalShortcuts(plugin);
-			const pauseShortcut = this.settings.musicPauseHotkey();
-			const nextShortcut = this.settings.musicNextHotkey();
-			if (pauseShortcut === nextShortcut) {
+			const entries = this.hotkeyEntries();
+			if (new Set(entries.map(([, setting]) => setting())).size !== entries.length) {
 				this.hotkeyError.set('musicPage.shortcutConflict');
 				return;
 			}
-			const actions = new Map([
-				[pauseShortcut, 'toggle' as const],
-				[nextShortcut, 'next' as const],
-			]);
+			const commandByAction = { pause: 'toggle', next: 'next', rewind: 'rewind', undoRewind: 'undo-rewind' } as const;
+			const actions = new Map(entries.map(([action, setting]) => [setting(), commandByAction[action]]));
 			const failures: string[] = [];
 			for (const [shortcut, action] of actions) {
 				try {
@@ -151,6 +158,15 @@ export class DesktopHotkeysService {
 			this.hotkeyError.set('musicPage.shortcutRegistrationError');
 			this.hotkeyErrorDetail.set(this.registrationErrorMessage(error));
 		}
+	}
+
+	private hotkeyEntries() {
+		return [
+			['pause', this.settings.musicPauseHotkey],
+			['next', this.settings.musicNextHotkey],
+			['rewind', this.settings.musicRewindHotkey],
+			['undoRewind', this.settings.musicUndoRewindHotkey],
+		] as const;
 	}
 
 	private registrationErrorMessage(error: unknown): string {

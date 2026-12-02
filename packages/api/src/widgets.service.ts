@@ -36,6 +36,12 @@ export interface WidgetConfig {
 	showEmotes?: boolean;
 	showTimestamps?: boolean;
 	chatAnimation?: boolean;
+	chatAnimationStyle?: 'slide' | 'fade' | 'none';
+	chatPadding?: number;
+	chatFontSize?: number;
+	chatFontFamily?: 'system' | 'arial' | 'serif' | 'mono';
+	chatCustomCss?: string;
+	gameSceneBackground?: string;
 	chatChannelMode?: 'all' | 'original';
 	streakMin?: number;
 	streakEvery?: number;

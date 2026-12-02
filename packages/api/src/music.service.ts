@@ -9,11 +9,20 @@ export interface AudioSearchSource {
 	durationSeconds: number;
 }
 
-export type MusicControlAction = 'toggle' | 'next';
+export type MusicControlAction = 'toggle' | 'next' | 'rewind' | 'undo-rewind' | 'seek';
 
 export interface MusicPlaybackCommand {
 	revision: number;
 	action: MusicControlAction;
+	positionSeconds?: number;
+}
+
+export interface MusicPlaybackPosition {
+	videoId: string;
+	positionSeconds: number;
+	durationSeconds: number;
+	paused: boolean;
+	updatedAt: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -63,13 +72,18 @@ export class MusicService {
 			commandRevision: number;
 			commandAction: MusicControlAction | '';
 			commands: MusicPlaybackCommand[];
+			playbackPosition: MusicPlaybackPosition;
 		}>('rgg-sync/music/current', {
 			params: afterRevision === undefined ? {} : { after: afterRevision },
 		});
 	}
 
-	control(action: MusicControlAction) {
-		return this.http.post<{ ok: boolean; commandRevision: number }>('rgg-sync/music/control', { action });
+	control(action: MusicControlAction, positionSeconds?: number) {
+		return this.http.post<{ ok: boolean; commandRevision: number }>('rgg-sync/music/control', { action, positionSeconds });
+	}
+
+	reportProgress(position: { videoId: string; positionSeconds: number; durationSeconds: number; paused: boolean }) {
+		return this.http.post<{ ok: boolean }>('rgg-sync/music/progress', position);
 	}
 
 	setCurrent(videoId: string | null) {

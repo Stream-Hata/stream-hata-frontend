@@ -42,6 +42,9 @@
         </div>
       </div>
 
+      <app-unstable-badge featureId="steam-auth" />
+      <app-feature-status-notice [featureIds]="['steam-auth']" />
+
       @if (steam()?.player; as player) {
         <div class="profile-account">
           <img alt=""

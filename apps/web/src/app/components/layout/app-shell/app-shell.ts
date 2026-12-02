@@ -45,6 +45,7 @@ import { FAQ_ITEMS } from '../../pages/faq-page/faq.data';
 import { IdleCat } from '../../ui/idle-cat/idle-cat';
 import { IdleWarrant } from '../../ui/idle-warrant/idle-warrant';
 import { Logo } from '../../ui/logo/logo';
+import { PageGuide } from '../../ui/page-guide/page-guide';
 import { AppSearch } from '../app-search/app-search';
 import { MAIN_NAV, resolveTitle, SETTINGS_SECTIONS, WIDGET_ITEMS } from './app-shell.nav';
 
@@ -63,6 +64,7 @@ import { MAIN_NAV, resolveTitle, SETTINGS_SECTIONS, WIDGET_ITEMS } from './app-s
 		IdleCat,
 		IdleWarrant,
 		Logo,
+		PageGuide,
 	],
 	selector: 'app-app-shell',
 	styleUrl: './app-shell.scss',
@@ -114,7 +116,7 @@ export default class AppShell {
 		scrollContainer?.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
 	}
 
-	private readonly url = toSignal(
+	readonly url = toSignal(
 		this.router.events.pipe(
 			filter((event) => event instanceof NavigationEnd),
 			map((event) => event.urlAfterRedirects),
