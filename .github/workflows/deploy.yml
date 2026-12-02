@@ -90,8 +90,8 @@ jobs:
           stage=streamhata-web-$GITHUB_SHA
           deploy() {
             host="$1"
-            ssh -p "$port" -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$SSH_USER@$host" "mkdir -p '/tmp/$stage'"
-            rsync -az --delete -e "ssh -p $port -i ~/.ssh/deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" \
+            ssh -p "$port" -i ~/.ssh/deploy -o IdentitiesOnly=yes -o IdentityAgent=none -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$SSH_USER@$host" "mkdir -p '/tmp/$stage'"
+            rsync -az --delete -e "ssh -p $port -i ~/.ssh/deploy -o IdentitiesOnly=yes -o IdentityAgent=none -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" \
               dist/nameless-streamhata/browser/ "$SSH_USER@$host:/tmp/$stage/"
             cat > "$RUNNER_TEMP/deploy-root.sh" <<EOF
           set -euo pipefail
@@ -100,7 +100,7 @@ jobs:
           systemctl reload nginx
           rm -rf "/tmp/$stage"
           EOF
-            ssh -p "$port" -i ~/.ssh/deploy -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts "$SSH_USER@$host" "bash -s" < "$RUNNER_TEMP/deploy-root.sh"
+            ssh -p "$port" -i ~/.ssh/deploy -o IdentitiesOnly=yes -o IdentityAgent=none -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts "$SSH_USER@$host" "bash -s" < "$RUNNER_TEMP/deploy-root.sh"
           }
 
           if ! deploy "$PRIMARY_HOST"; then
