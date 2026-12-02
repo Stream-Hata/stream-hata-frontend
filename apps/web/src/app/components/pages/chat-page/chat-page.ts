@@ -9,6 +9,7 @@ import { PointsService } from '@api/engagement.services';
 import { I18nService } from '@api/i18n.service';
 import { ModerationService } from '@api/moderation.service';
 import { TwitchService } from '@api/twitch.service';
+import { chatEmoteOptions, filterChatEmotes, insertChatEmote } from '@shared/helpers/chat-emote-picker';
 import { buildChatSegments } from '@shared/helpers/chat-emotes';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { TuiButton, TuiDialogService, TuiIcon, TuiInput, TuiTextfield } from '@taiga-ui/core';
@@ -83,13 +84,12 @@ export default class ChatPage {
 
 	readonly emoteCount = computed(() => Object.keys(this.emotes()?.sevenTV.emotes ?? {}).length);
 
-	readonly emoteStrip = computed(() =>
-		Object.entries(this.emotes()?.sevenTV.emotes ?? {})
-			.slice(0, 48)
-			.map(([name, url]) => ({ name, url })),
-	);
+	readonly emoteQuery = signal('');
+	readonly emoteStrip = computed(() => chatEmoteOptions(this.emotes()?.sevenTV.emotes ?? {}));
+	readonly filteredEmotes = computed(() => filterChatEmotes(this.emoteStrip(), this.emoteQuery()));
 
 	private readonly scroller = viewChild<ElementRef<HTMLDivElement>>('scroller');
+	private readonly messageInput = viewChild<ElementRef<HTMLInputElement>>('messageInput');
 
 	constructor() {
 		this.service.translationSetting().subscribe({ next: ({ enabled }) => this.autoTranslation.set(enabled) });
@@ -122,6 +122,22 @@ export default class ChatPage {
 				this.autoTranslation.set(previous);
 				this.translationSaving.set(false);
 			},
+		});
+	}
+
+	insertEmote(name: string): void {
+		const input = this.messageInput()?.nativeElement;
+		const result = insertChatEmote(
+			this.draft(),
+			input?.selectionStart ?? this.draft().length,
+			input?.selectionEnd ?? this.draft().length,
+			name,
+		);
+		this.draft.set(result.draft);
+		queueMicrotask(() => {
+			const messageInput = this.messageInput()?.nativeElement;
+			messageInput?.focus();
+			messageInput?.setSelectionRange(result.caret, result.caret);
 		});
 	}
 

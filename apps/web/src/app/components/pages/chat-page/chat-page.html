@@ -19,6 +19,7 @@
 
   <div class="chat-grid">
     <section class="chat-panel">
+      <app-feature-status-notice [featureIds]="['chat-external-send']" />
       @if (messages().length) {
         <div #scroller class="chat-scroll">
           @for (message of messages(); track message.message_id) {
@@ -88,7 +89,6 @@
             <div class="chat-target-wrap">
               <span class="jk-caption">{{ i18n.t('chat.externalSend') }}</span>
               <app-unstable-badge featureId="chat-external-send" />
-              <app-feature-status-notice [featureIds]="['chat-external-send']" />
               <tui-textfield class="chat-target">
                 <input tuiInput type="text" [placeholder]="i18n.t('chat.target')" [value]="target()" (input)="target.set($any($event.target).value)" />
               </tui-textfield>
@@ -101,6 +101,7 @@
                 [placeholder]="i18n.t('chat.placeholder')"
                 [value]="draft()"
                 (input)="draft.set($any($event.target).value)"
+                #messageInput
                 (keydown.enter)="send()"
                 />
               </tui-textfield>
@@ -120,16 +121,25 @@
               <span class="jk-caption">{{ i18n.t('chat.emotesHint') }}</span>
             </div>
 
-            @if (emoteStrip().length) {
+            <tui-textfield class="emotes-search">
+              <input tuiInput type="search" [placeholder]="i18n.t('chat.emoteSearch')" [value]="emoteQuery()" (input)="emoteQuery.set($any($event.target).value)" />
+            </tui-textfield>
+
+            @if (filteredEmotes().length) {
               <div class="emote-grid">
-                @for (emote of emoteStrip(); track emote.name) {
-            <span
-              aria-label="{{ emote.name }}"
-              class="emote-cell"
-              role="img"
-              title="{{ emote.name }}"
-              [style.background-image]="'url(' + emote.url + ')'"
-                  ></span>
+                @for (emote of filteredEmotes(); track emote.name) {
+                  <button
+                    type="button"
+                    class="emote-cell"
+                    tuiButton
+                    appearance="flat"
+                    size="s"
+                    [attr.aria-label]="i18n.t('chat.insertEmote') + ': ' + emote.name"
+                    [attr.title]="emote.name"
+                    [style.background-image]="'url(' + emote.url + ')'"
+                    (mousedown)="$event.preventDefault()"
+                    (click)="insertEmote(emote.name)"
+                  ></button>
                 }
               </div>
             } @else {

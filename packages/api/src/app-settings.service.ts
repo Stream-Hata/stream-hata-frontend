@@ -54,7 +54,7 @@ const DEFAULTS: PersistedSettings = {
 	customCharacter: '',
 	showMusicAlbumCovers: false,
 	musicPauseHotkey: 'Ctrl+Alt+P',
-	musicNextHotkey: 'Ctrl+Alt+ArrowRight',
+	musicNextHotkey: 'Ctrl+Alt+N',
 };
 
 const ACCENT_BACKGROUND = '#0F0817';
@@ -326,7 +326,11 @@ export class AppSettingsService {
 			this.customCharacter.set(parsed.customCharacter ?? DEFAULTS.customCharacter);
 			this.showMusicAlbumCovers.set(parsed.showMusicAlbumCovers ?? DEFAULTS.showMusicAlbumCovers);
 			this.musicPauseHotkey.set(parsed.musicPauseHotkey ?? DEFAULTS.musicPauseHotkey);
-			this.musicNextHotkey.set(parsed.musicNextHotkey ?? DEFAULTS.musicNextHotkey);
+			this.musicNextHotkey.set(
+				parsed.musicNextHotkey === 'Ctrl+Alt+ArrowRight'
+					? DEFAULTS.musicNextHotkey
+					: parsed.musicNextHotkey ?? DEFAULTS.musicNextHotkey,
+			);
 		} catch {
 			// ignore broken storage
 		}

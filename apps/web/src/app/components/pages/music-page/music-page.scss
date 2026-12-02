@@ -310,3 +310,9 @@
 		flex-wrap: wrap;
 	}
 }
+
+.hotkey-error-detail {
+	display: block;
+	color: var(--tui-text-secondary);
+	overflow-wrap: anywhere;
+}

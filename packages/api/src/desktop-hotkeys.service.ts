@@ -9,12 +9,12 @@ import { TwitchService } from './twitch.service';
 export class DesktopHotkeysService {
 	readonly capturing = signal<'pause' | 'next' | null>(null);
 	readonly hotkeyError = signal('');
+	readonly hotkeyErrorDetail = signal('');
 	private readonly settings = inject(AppSettingsService);
 	private readonly music = inject(MusicService);
 	private readonly obs = inject(ObsService);
 	private readonly twitch = inject(TwitchService);
 	private started = false;
-	private globalHotkeysReady = false;
 	private registeredMusicShortcuts: string[] = [];
 
 	start(): void {
@@ -49,9 +49,9 @@ export class DesktopHotkeysService {
 				}
 				return;
 			}
-			if (this.globalHotkeysReady) return;
 			if (this.isEditableTarget(event.target)) return;
 			const shortcut = this.encodeShortcut(event);
+			if (shortcut && this.registeredMusicShortcuts.includes(shortcut)) return;
 			if (!event.repeat && shortcut === this.settings.musicPauseHotkey()) {
 				event.preventDefault();
 				this.music.control('toggle').subscribe({ error: () => undefined });
@@ -81,6 +81,7 @@ export class DesktopHotkeysService {
 
 	capture(action: 'pause' | 'next'): void {
 		this.hotkeyError.set('');
+		this.hotkeyErrorDetail.set('');
 		this.capturing.set(action);
 		void this.releaseGlobalShortcuts();
 	}
@@ -113,47 +114,65 @@ export class DesktopHotkeysService {
 
 	private async syncGlobalShortcuts(): Promise<void> {
 		const internals = window as unknown as { __TAURI_INTERNALS__?: { invoke?: unknown } };
-		const invoke = internals.__TAURI_INTERNALS__?.invoke;
-		if (typeof invoke !== 'function') return;
-		this.globalHotkeysReady = false;
+		if (typeof internals.__TAURI_INTERNALS__?.invoke !== 'function') return;
+		this.hotkeyError.set('');
+		this.hotkeyErrorDetail.set('');
 		try {
 			const plugin = await import('@tauri-apps/plugin-global-shortcut');
 			await this.unregisterGlobalShortcuts(plugin);
+			const pauseShortcut = this.settings.musicPauseHotkey();
+			const nextShortcut = this.settings.musicNextHotkey();
+			if (pauseShortcut === nextShortcut) {
+				this.hotkeyError.set('musicPage.shortcutConflict');
+				return;
+			}
 			const actions = new Map([
-				[this.settings.musicPauseHotkey(), 'toggle' as const],
-				[this.settings.musicNextHotkey(), 'next' as const],
+				[pauseShortcut, 'toggle' as const],
+				[nextShortcut, 'next' as const],
 			]);
-			const shortcuts = [...actions.keys()];
-			await plugin.register(shortcuts, (event) => {
-				if (event.state !== 'Pressed') return;
-				const action = actions.get(event.shortcut);
-				if (action) this.music.control(action).subscribe({ error: () => undefined });
-			});
-			this.registeredMusicShortcuts = shortcuts;
-			this.globalHotkeysReady = true;
-			this.hotkeyError.set('');
-		} catch {
+			const failures: string[] = [];
+			for (const [shortcut, action] of actions) {
+				try {
+					await plugin.register(shortcut, (event) => {
+						if (event.state === 'Pressed') {
+							this.music.control(action).subscribe({ error: () => undefined });
+						}
+					});
+					this.registeredMusicShortcuts.push(shortcut);
+				} catch (error: unknown) {
+					failures.push(`${shortcut}: ${this.registrationErrorMessage(error)}`);
+				}
+			}
+			if (failures.length) {
+				this.hotkeyError.set('musicPage.shortcutRegistrationError');
+				this.hotkeyErrorDetail.set(failures.join('\n'));
+			}
+		} catch (error: unknown) {
 			this.hotkeyError.set('musicPage.shortcutRegistrationError');
+			this.hotkeyErrorDetail.set(this.registrationErrorMessage(error));
 		}
+	}
+
+	private registrationErrorMessage(error: unknown): string {
+		return error instanceof Error ? error.message : String(error);
 	}
 
 	private async releaseGlobalShortcuts(): Promise<void> {
 		try {
 			const plugin = await import('@tauri-apps/plugin-global-shortcut');
 			await this.unregisterGlobalShortcuts(plugin);
-		} catch {
+		} catch (error: unknown) {
 			this.hotkeyError.set('musicPage.shortcutRegistrationError');
+			this.hotkeyErrorDetail.set(this.registrationErrorMessage(error));
 		}
 	}
 
 	private async unregisterGlobalShortcuts(
 		plugin: typeof import('@tauri-apps/plugin-global-shortcut'),
 	): Promise<void> {
-		if (this.registeredMusicShortcuts.length) {
-			const shortcuts = this.registeredMusicShortcuts;
-			this.registeredMusicShortcuts = [];
-			this.globalHotkeysReady = false;
-			await plugin.unregister(shortcuts);
+		for (const shortcut of [...this.registeredMusicShortcuts]) {
+			await plugin.unregister(shortcut);
+			this.registeredMusicShortcuts = this.registeredMusicShortcuts.filter((item) => item !== shortcut);
 		}
 	}
 
