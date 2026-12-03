@@ -205,7 +205,7 @@
 }
 
 .main-scroll {
-	--sticky-page-header-height: 0px;
+	--sticky-page-header-height: var(--layout-header, 4.5rem);
 	--sticky-workspace-actions-height: 0px;
 	flex: 1 1 auto;
 	overflow-y: auto;

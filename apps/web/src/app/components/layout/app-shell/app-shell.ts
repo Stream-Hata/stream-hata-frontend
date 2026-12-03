@@ -129,9 +129,13 @@ export default class AppShell {
 					actions = nextActions;
 					if (actions) resizeObserver.observe(actions);
 				}
-				const headerHeight = header?.getBoundingClientRect().height ?? 0;
+				const headerHeight = header?.getBoundingClientRect().height;
 				const actionsHeight = actions?.getBoundingClientRect().height ?? 0;
-				scroller.style.setProperty('--sticky-page-header-height', `${headerHeight}px`);
+				if (headerHeight && headerHeight > 0) {
+					scroller.style.setProperty('--sticky-page-header-height', `${headerHeight}px`);
+				} else {
+					scroller.style.removeProperty('--sticky-page-header-height');
+				}
 				scroller.style.setProperty('--sticky-workspace-actions-height', `${actionsHeight}px`);
 			};
 			resizeObserver = new ResizeObserver(syncOffsets);

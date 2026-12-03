@@ -1,4 +1,4 @@
-<div class="jk-page music-page-shell jk-workspace-shell" [class.jk-workspace-actions-pinned]="tab() === 'tracks'">
+<div class="jk-page music-page-shell jk-workspace-shell" [class.jk-workspace-has-actions]="tab() === 'tracks'" [class.jk-workspace-actions-pinned]="tab() === 'tracks'">
   <header class="jk-page-header">
     <div class="jk-page-header-text">
       <h1 class="jk-h1">{{ 'wheel.lot.music' | translate }}</h1>
@@ -18,16 +18,16 @@
 
   <nav class="music-nav jk-workspace-nav" [attr.aria-label]="'musicPage.tabsLabel' | translate">
     <button type="button" class="music-nav-item jk-workspace-nav-item" appearance="flat" tuiButton [class.selected]="tab() === 'tracks'" [attr.aria-pressed]="tab() === 'tracks'" (click)="selectTab('tracks')">
-      <tui-icon icon="@tui.music-2" /><span>{{ 'musicPage.tracksTab' | translate }}</span><span class="music-nav-count jk-workspace-nav-count" tuiBadge>{{ tracks().length }}</span>
+      <span class="jk-workspace-nav-content"><tui-icon icon="@tui.music-2" /><span class="jk-workspace-nav-label">{{ 'musicPage.tracksTab' | translate }}</span><span class="music-nav-count jk-workspace-nav-count" tuiBadge>{{ tracks().length }}</span></span>
     </button>
     <button type="button" class="music-nav-item jk-workspace-nav-item" appearance="flat" tuiButton [class.selected]="tab() === 'streamer'" [attr.aria-pressed]="tab() === 'streamer'" (click)="selectTab('streamer')">
-      <tui-icon icon="@tui.list" /><span>{{ 'musicPage.streamerPlaylist' | translate }}</span><span class="music-nav-count jk-workspace-nav-count" tuiBadge>{{ streamerTracks().length }}</span>
+      <span class="jk-workspace-nav-content"><tui-icon icon="@tui.list" /><span class="jk-workspace-nav-label">{{ 'musicPage.streamerPlaylist' | translate }}</span><span class="music-nav-count jk-workspace-nav-count" tuiBadge>{{ streamerTracks().length }}</span></span>
     </button>
     <button type="button" class="music-nav-item jk-workspace-nav-item" appearance="flat" tuiButton [class.selected]="tab() === 'favorites'" [attr.aria-pressed]="tab() === 'favorites'" (click)="selectTab('favorites')">
-      <tui-icon icon="@tui.heart" /><span>{{ 'musicPage.favorites' | translate }}</span><span class="music-nav-count jk-workspace-nav-count" tuiBadge>{{ favoriteTracks().length }}</span>
+      <span class="jk-workspace-nav-content"><tui-icon icon="@tui.heart" /><span class="jk-workspace-nav-label">{{ 'musicPage.favorites' | translate }}</span><span class="music-nav-count jk-workspace-nav-count" tuiBadge>{{ favoriteTracks().length }}</span></span>
     </button>
     <button type="button" class="music-nav-item jk-workspace-nav-item" appearance="flat" tuiButton [class.selected]="tab() === 'shortcuts'" [attr.aria-pressed]="tab() === 'shortcuts'" (click)="selectTab('shortcuts')">
-      <tui-icon icon="@tui.keyboard" /><span>{{ 'musicPage.shortcutsTitle' | translate }}</span>
+      <span class="jk-workspace-nav-content"><tui-icon icon="@tui.keyboard" /><span class="jk-workspace-nav-label">{{ 'musicPage.shortcutsTitle' | translate }}</span></span>
     </button>
   </nav>
   @if (tab() === 'tracks') {
@@ -112,10 +112,10 @@
             <tui-icon [icon]="playbackPaused() ? '@tui.play' : '@tui.pause'" />
             {{ (playbackPaused() ? 'musicPage.resumeTrack' : 'musicPage.pauseTrack') | translate }}
           </button>
-          <button type="button" appearance="flat" tuiButton [disabled]="playbackCommandBusy() || !playback()?.track" (click)="controlPlayback('rewind')">
+          <button type="button" appearance="secondary" tuiButton [disabled]="playbackCommandBusy() || !playback()?.track" (click)="controlPlayback('rewind')">
             <tui-icon icon="@tui.rewind" />{{ 'musicPage.rewind' | translate }}
           </button>
-          <button type="button" appearance="flat" tuiButton [disabled]="playbackCommandBusy() || !playback()?.track" (click)="controlPlayback('undo-rewind')">
+          <button type="button" appearance="secondary" tuiButton [disabled]="playbackCommandBusy() || !playback()?.track" (click)="controlPlayback('undo-rewind')">
             <tui-icon icon="@tui.undo-2" />{{ 'musicPage.undoRewind' | translate }}
           </button>
           <button type="button" appearance="primary" tuiButton [disabled]="playbackCommandBusy() || !playback()?.track" (click)="controlPlayback('next')">

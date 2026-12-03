@@ -1,4 +1,5 @@
 import type { Routes } from '@angular/router';
+import { isDevMode } from '@angular/core';
 import { gameResolver } from './components/pages/game-details-page/game-resolver';
 import { profileResolver } from './components/pages/profile-page/profile-resolver';
 import { rouletteResolver } from './components/pages/roulette-page/roulette-resolver';
@@ -51,13 +52,13 @@ export const routes: Routes = [
 	},
 	{
 		path: '',
-		canActivate: [landingGuard],
+		canActivate: isDevMode() ? [] : [landingGuard],
 		loadComponent: () => import('./components/pages/landing-page/landing-page'),
 		title: 'Nameless StreamHata — чат решает. Стрим живёт.',
 	},
 	{
 		path: 'app',
-		canActivate: [desktopGuard],
+		canActivate: isDevMode() ? [] : [desktopGuard],
 		loadComponent: () => import('./components/layout/app-shell/app-shell'),
 		children: [
 			{ path: '', pathMatch: 'full', redirectTo: 'dashboard' },
@@ -78,19 +79,19 @@ export const routes: Routes = [
 			},
 			{
 				path: 'blog',
-				canActivate: [adminGuard],
+				canActivate: isDevMode() ? [] : [adminGuard],
 				loadComponent: () => import('./components/pages/blog-admin-page/blog-admin-page'),
 				title: 'Блог · админка · Nameless StreamHata',
 			},
 			{
 				path: 'security',
-				canActivate: [securityGuard],
+				canActivate: isDevMode() ? [] : [securityGuard],
 				loadComponent: () => import('@admin-ui/security-admin-page/security-admin-page'),
 				title: 'Безопасность · админка · Nameless StreamHata',
 			},
 			{
 				path: 'security/trust',
-				canActivate: [securityGuard],
+				canActivate: isDevMode() ? [] : [securityGuard],
 				loadComponent: () => import('@admin-ui/trust-admin-page/trust-admin-page'),
 				title: 'Trust-реестр · Nameless StreamHata',
 			},

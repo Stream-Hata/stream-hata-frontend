@@ -1332,3 +1332,170 @@
 	pointer-events: none;
 	animation: lot-out 0.24s ease-in forwards;
 }
+
+/* Wheel page refresh: put the wheel and round controls into one clear hero. */
+.wheel-stage-card {
+	display: grid;
+	grid-template-areas:
+		'top top'
+		'wheel controls';
+	grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+	gap: var(--space-lg);
+	align-items: center;
+	padding: var(--space-xl);
+}
+
+.wheel-stage-card > .stage-top {
+	grid-area: top;
+}
+
+.wheel-stage-card > .wheel-big-wrap {
+	grid-area: wheel;
+	justify-self: center;
+	max-width: min(100%, 380px);
+}
+
+.wheel-stage-card > .stage-bottom {
+	display: flex;
+	grid-area: controls;
+	gap: var(--space-xl);
+	flex-direction: column;
+	align-items: stretch;
+	align-self: stretch;
+	justify-content: center;
+	width: 100%;
+	min-width: 0;
+	padding: var(--space-xl);
+	border: 1px solid var(--border-divider);
+	border-radius: var(--radius-lg);
+	background: color-mix(in srgb, var(--surface-base) 58%, transparent);
+}
+
+.wheel-stage-card .stage-info {
+	gap: var(--space-xs);
+}
+
+.wheel-stage-card .stage-title {
+	font: 700 24px/1.2 var(--font-ui);
+}
+
+.wheel-stage-card .wheel-actions {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--space-sm);
+	justify-content: stretch;
+}
+
+.wheel-stage-card .wheel-actions > button {
+	justify-self: stretch;
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+}
+
+.wheel-stage-card .wheel-actions > button:last-child {
+	grid-column: 1 / -1;
+}
+
+.wheel-sector {
+	stroke: color-mix(in srgb, white 58%, transparent);
+	stroke-width: 1.5px;
+	stroke-linejoin: round;
+	vector-effect: non-scaling-stroke;
+}
+
+.wheel-big {
+	outline: 1px solid color-mix(in srgb, var(--accent-primary) 44%, transparent);
+	outline-offset: 6px;
+}
+
+.wheel-big-center {
+	box-shadow:
+		0 0 0 6px color-mix(in srgb, var(--accent-primary) 18%, transparent),
+		0 0 28px color-mix(in srgb, var(--accent-primary) 45%, transparent),
+		inset 0 1px 8px rgb(255, 255, 255, 0.1);
+}
+
+.rewards-card,
+.lots-card {
+	padding: var(--space-lg);
+	border-color: color-mix(in srgb, var(--accent-primary) 20%, var(--border-normal));
+}
+
+.lots-card {
+	gap: var(--space-md);
+}
+
+.lots-head {
+	padding-bottom: var(--space-sm);
+	border-bottom: 1px solid var(--border-divider);
+}
+
+.lots-list {
+	gap: var(--space-xs);
+}
+
+.lot-row {
+	min-height: 48px;
+	border: 1px solid transparent;
+	transition: background var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-standard);
+}
+
+.lot-row:hover {
+	border-color: color-mix(in srgb, var(--accent-primary) 34%, transparent);
+	background: color-mix(in srgb, var(--accent-primary) 8%, var(--surface-elevated-1));
+	transform: translateY(-1px);
+}
+
+@media (width <= 1000px) {
+	.wheel-stage-card {
+		grid-template-areas:
+			'top'
+			'wheel'
+			'controls';
+		grid-template-columns: minmax(0, 1fr);
+		padding: var(--space-lg);
+	}
+
+	.wheel-stage-card > .stage-bottom {
+		gap: var(--space-md);
+		padding: var(--space-lg);
+	}
+}
+
+@media (width <= 560px) {
+	.wheel-stage-card {
+		gap: var(--space-md);
+		padding: var(--space-sm);
+	}
+
+	.wheel-stage-card > .wheel-big-wrap {
+		width: min(100%, 78vw) !important;
+	}
+
+	.wheel-stage-card > .stage-bottom {
+		padding: var(--space-md);
+	}
+
+	.wheel-stage-card .stage-title {
+		font-size: 20px;
+	}
+
+	.wheel-stage-card .wheel-actions {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.wheel-stage-card .wheel-actions > button:last-child {
+		grid-column: auto;
+	}
+
+	.rewards-card,
+	.lots-card {
+		padding: var(--space-md);
+	}
+
+	.segment-row {
+		grid-template-columns: 40px minmax(80px, 1fr) 56px 56px 32px;
+		gap: 4px;
+	}
+}

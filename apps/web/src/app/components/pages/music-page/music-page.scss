@@ -1,3 +1,7 @@
+.music-page-shell {
+	--workspace-actions-reserve: calc(var(--sticky-workspace-actions-height, 56px) + var(--space-md));
+}
+
 .music-content {
 	grid-column: 2;
 	display: flex;
@@ -52,7 +56,7 @@
 .now-playing-card {
 	--now-playing-art-size: 56px;
 	display: grid;
-	grid-template-columns: var(--now-playing-art-size) minmax(0, 1fr) auto;
+	grid-template-columns: var(--now-playing-art-size) minmax(0, 1fr);
 	gap: var(--space-md);
 	align-items: center;
 	transition:
@@ -67,8 +71,12 @@
 
 .now-playing-card--without-cover {
 	--now-playing-art-size: 0px;
-	grid-template-columns: 0 minmax(0, 1fr) auto;
+	grid-template-columns: minmax(0, 1fr);
 	gap: var(--space-xs);
+}
+
+.now-playing-card--without-cover .now-playing-art {
+	display: none;
 }
 
 .now-playing-art {
@@ -164,34 +172,33 @@
 }
 
 .now-playing-actions {
-	display: flex;
+	grid-column: 1 / -1;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: var(--space-xs);
-	flex-wrap: wrap;
-	justify-content: flex-end;
+	min-width: 0;
+}
+
+.now-playing-actions > button {
+	justify-self: stretch;
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
 }
 
 @media (width <= 760px) {
-	.now-playing-card {
-		--now-playing-art-size: 48px;
-		grid-template-columns: var(--now-playing-art-size) minmax(0, 1fr);
-	}
+	.now-playing-card { --now-playing-art-size: 48px; }
 
 	.now-playing-card--compact {
 		--now-playing-art-size: 40px;
 	}
 
 	.now-playing-card--without-cover {
-		grid-template-columns: 0 minmax(0, 1fr) auto;
 		gap: var(--space-xs);
 	}
 
 	.now-playing-actions {
 		grid-column: 1 / -1;
-		justify-content: stretch;
-	}
-
-	.now-playing-actions button {
-		flex: 1 1 40%;
 	}
 }
 

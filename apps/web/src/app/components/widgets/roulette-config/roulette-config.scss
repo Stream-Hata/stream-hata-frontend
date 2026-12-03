@@ -7,6 +7,76 @@
 	flex-direction: column;
 }
 
+
+.cfg-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 18rem);
+	gap: var(--space-md);
+	align-items: center;
+	min-height: 0;
+	padding-block: var(--space-sm);
+}
+
+.cfg-row > .cfg-label {
+	min-width: 0;
+	line-height: 1.35;
+}
+
+.cfg-row > tui-textfield,
+.cfg-row .cfg-control,
+.cfg-row .cfg-slider {
+	justify-self: end;
+	width: 100%;
+	min-width: 0;
+	max-width: 18rem;
+}
+
+.cfg-row-column,
+.cfg-row-wrap {
+	grid-template-columns: minmax(0, 1fr);
+	align-items: start;
+}
+
+.cfg-row-column > tui-textfield,
+.cfg-row-wrap > .roulette-weights,
+.cfg-row-wrap > .roulette-colors {
+	grid-column: 1;
+	width: 100%;
+	max-width: none;
+}
+
+.cfg-row .cfg-text {
+	display: flex;
+	gap: 2px;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.roulette-colors {
+	flex-wrap: wrap;
+	align-items: center;
+}
+
+.roulette-colors tui-textfield {
+	flex: 0 0 48px;
+	width: 48px;
+}
+
+@media (width <= 560px) {
+	.cfg-row {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-xs);
+		align-items: start;
+	}
+
+	.cfg-row > tui-textfield,
+	.cfg-row .cfg-control,
+	.cfg-row .cfg-slider {
+		justify-self: stretch;
+		max-width: none;
+	}
+}
+
 .cfg-row-wrap {
 	flex-wrap: wrap;
 }
