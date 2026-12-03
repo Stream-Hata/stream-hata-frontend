@@ -144,12 +144,12 @@
                     <span class="cfg-label">{{ i18n.t('settings.neonGrid') }}</span>
                     <span class="jk-caption">{{ i18n.t('settings.neonGridHint') }}</span>
                   </div>
-                  <input type="checkbox" tuiSwitch [checked]="appSettings.neonGrid()" [attr.aria-label]="i18n.t('settings.neonGrid')" (change)="appSettings.neonGrid.set($any($event.target).checked)" />
+                  <input type="checkbox" tuiSwitch [ngModel]="appSettings.neonGrid()" (ngModelChange)="appSettings.neonGrid.set($event)" [ngModelOptions]="{standalone: true}" [attr.aria-label]="i18n.t('settings.neonGrid')" />
                 </div>
 
                 <div class="cfg-row">
                   <div class="cfg-text"><span class="cfg-label">{{ i18n.t('settings.musicAlbumCovers') }}</span><span class="jk-caption">{{ i18n.t('settings.musicAlbumCoversHint') }}</span></div>
-                  <input type="checkbox" tuiSwitch [checked]="appSettings.showMusicAlbumCovers()" (change)="appSettings.showMusicAlbumCovers.set($any($event.target).checked)" [attr.aria-label]="i18n.t('settings.musicAlbumCovers')" />
+                  <input type="checkbox" tuiSwitch [ngModel]="appSettings.showMusicAlbumCovers()" (ngModelChange)="appSettings.showMusicAlbumCovers.set($event)" [ngModelOptions]="{standalone: true}" [attr.aria-label]="i18n.t('settings.musicAlbumCovers')" />
                 </div>
 
                 <header class="cfg-head">
@@ -158,15 +158,15 @@
                 </header>
                 <div class="cfg-row">
                   <span class="cfg-label">{{ i18n.t('settings.musicPlayerCompact') }}</span>
-                  <input type="checkbox" tuiSwitch [checked]="appSettings.musicPlayerCompact()" (change)="appSettings.musicPlayerCompact.set($any($event.target).checked)" [attr.aria-label]="i18n.t('settings.musicPlayerCompact')" />
+                  <input type="checkbox" tuiSwitch [ngModel]="appSettings.musicPlayerCompact()" (ngModelChange)="appSettings.musicPlayerCompact.set($event)" [ngModelOptions]="{standalone: true}" [attr.aria-label]="i18n.t('settings.musicPlayerCompact')" />
                 </div>
                 <div class="cfg-row">
                   <span class="cfg-label">{{ i18n.t('settings.musicPlayerShowCover') }}</span>
-                  <input type="checkbox" tuiSwitch [checked]="appSettings.musicPlayerShowCover()" (change)="appSettings.musicPlayerShowCover.set($any($event.target).checked)" [attr.aria-label]="i18n.t('settings.musicPlayerShowCover')" />
+                  <input type="checkbox" tuiSwitch [ngModel]="appSettings.musicPlayerShowCover()" (ngModelChange)="appSettings.musicPlayerShowCover.set($event)" [ngModelOptions]="{standalone: true}" [attr.aria-label]="i18n.t('settings.musicPlayerShowCover')" />
                 </div>
                 <div class="cfg-row">
                   <span class="cfg-label">{{ i18n.t('settings.musicPlayerShowAlbum') }}</span>
-                  <input type="checkbox" tuiSwitch [checked]="appSettings.musicPlayerShowAlbum()" (change)="appSettings.musicPlayerShowAlbum.set($any($event.target).checked)" [attr.aria-label]="i18n.t('settings.musicPlayerShowAlbum')" />
+                  <input type="checkbox" tuiSwitch [ngModel]="appSettings.musicPlayerShowAlbum()" (ngModelChange)="appSettings.musicPlayerShowAlbum.set($event)" [ngModelOptions]="{standalone: true}" [attr.aria-label]="i18n.t('settings.musicPlayerShowAlbum')" />
                 </div>
 
                 <div class="cfg-row">
@@ -239,11 +239,12 @@
                         </div>
                         <input
                           type="checkbox"
-                          checked
+                          [ngModel]="true"
+                          [ngModelOptions]="{standalone: true}"
                           tuiSwitch
                           [attr.aria-label]="i18n.t('settings.disableVirus')"
                           (click)="$event.stopPropagation()"
-                          (change)="onVirusSwitch()"
+                          (ngModelChange)="onVirusSwitch()"
                           />
                         </div>
                       }
@@ -299,1236 +300,1237 @@
                                 {{ i18n.t('settings.detail.summon') }}
                               </button>
                               <div class="sidebar-switch-hit">
-                                <input type="checkbox" [checked]="appSettings.idleCat()" tuiSwitch />
-                      <span
-                        class="sidebar-switch-hit-area"
-                        aria-hidden="true"
-                        (click)="toggleIdleCat(); $event.preventDefault()"
-                                ></span>
+                                <input
+                                  type="checkbox"
+                                  [ngModel]="appSettings.idleCat()"
+                                  (ngModelChange)="appSettings.idleCat.set($event)"
+                                  [ngModelOptions]="{standalone: true}"
+                                  tuiSwitch
+                                  />
+                                </div>
                               </div>
                             </div>
+
+                            <div class="cfg-row">
+                              <div class="cfg-text">
+                                <span class="cfg-label">{{ i18n.t('settings.detail.appBackground') }}</span>
+                                <span class="jk-caption">{{ i18n.t('settings.detail.backgroundHint') }}</span>
+                              </div>
+                              <div class="background-actions">
+                                @if (backgroundImage()) {
+                                  <button
+                                    appearance="flat"
+                                    size="s"
+                                    tuiButton
+                                    type="button"
+                                    (click)="clearBackground()"
+                                  >
+                                    {{ i18n.t('settings.detail.remove') }}
+                                  </button>
+                                }
+                                <label class="background-file" tuiInputFiles>
+                                  <input
+                                    accept="image/*"
+                                    appearance="file"
+                                    tuiInputFiles
+                                    [formControl]="backgroundFileControl"
+                                    [maxFileSize]="10 * 1024 * 1024"
+                                    />
+                                    <span>{{ i18n.t('settings.detail.chooseImage') }}</span>
+                                  </label>
+                                </div>
+                              </div>
+                            }
+
+                            <div class="cfg-row" data-no-tauri-switch>
+                              <div class="cfg-text">
+                                <span class="cfg-label">{{ i18n.t('settings.sidebarHeader') }}</span>
+                                <span class="jk-caption">{{ i18n.t('settings.sidebarHeaderHint') }}</span>
+                              </div>
+                              <div class="sidebar-switch-hit">
+                                <input
+                                  type="checkbox"
+                                  [ngModel]="appSettings.showSidebarHeader()"
+                                  (ngModelChange)="appSettings.showSidebarHeader.set($event)"
+                                  [ngModelOptions]="{standalone: true}"
+                                  tuiSwitch
+                                  />
+                                </div>
+                              </div>
+                            </section>
+
+                            <div class="cfg-row">
+                              <div class="cfg-text">
+                                <span class="cfg-label">{{ i18n.t('settings.fontScale') }}</span>
+                <span class="jk-caption"
+                                >{{ i18n.t('settings.fontScaleHint') }} · {{ fontScale() }}%</span
+                              >
+                            </div>
+                            <input
+                              [attr.aria-label]="i18n.t('settings.detail.ariaFontScale')"
+                              class="cfg-slider"
+                              max="100"
+                              min="0"
+                              type="range"
+                              [value]="fontScale()"
+                              (input)="fontScale.set($any($event.target).value)"
+                              tuiSlider
+                              />
+                            </div>
+                          </section>
+                        }
+
+                        @case ('twitch') {
+                        <section class="cfg-section">
+                          <header class="cfg-head">
+                            <h2 class="cfg-title">Twitch</h2>
+                            <p class="jk-caption">{{ i18n.t('settings.twitchHint') }}</p>
+                          </header>
+
+                          <div class="cfg-row">
+                            <div class="cfg-text">
+                              <span class="cfg-label">{{ i18n.t('settings.channel') }}</span>
+                              <span class="jk-caption">
+                                {{ twitchName() }} ·
+                                {{
+                                twitchConnected()
+                                ? i18n.t('settings.connectionActive')
+                                : i18n.t('settings.notConnectedShort')
+                              }}
+                            </span>
+                          </div>
+                          @if (twitchConnected()) {
+                            <span appearance="positive" tuiBadge>{{ i18n.t('settings.connected') }}</span>
+                          } @else {
+                            <span appearance="warning" tuiBadge>{{ i18n.t('settings.notConnected') }}</span>
+                          }
+                        </div>
+
+                        <div class="cfg-row">
+                          <span class="cfg-label">{{ i18n.t('settings.followersSubs') }}</span>
+                          <span class="jk-caption">{{ twitchFollowers() }} / {{ twitchSubscribers() }}</span>
+                        </div>
+
+                        <div class="cfg-row">
+                          <span class="cfg-label">{{ i18n.t('settings.access') }}</span>
+                          @if (twitchConnected()) {
+                            <button
+                              size="s"
+                              type="button"
+                              (click)="disconnectTwitch()"
+                              appearance="secondary-destructive"
+                              tuiButton
+                            >
+                              {{ 'settings.disconnect' | translate }}
+                            </button>
+                          } @else {
+                            <button
+                              size="s"
+                              type="button"
+                              (click)="connectTwitch()"
+                              appearance="jkit-tint"
+                              tuiButton
+                            >
+                              {{ i18n.t('settings.connectTwitch') }}
+                            </button>
+                          }
+                        </div>
+                      </section>
+                    }
+
+                    @case ('jury') {
+                    <section class="cfg-section">
+                      <header class="cfg-head">
+                        <h2 class="cfg-title">{{ i18n.t('settings.juryTitle') }}</h2>
+                        <p class="jk-caption">{{ i18n.t('settings.juryHint') }}</p>
+                      </header>
+
+                      <div class="cfg-row">
+                        <div class="cfg-text">
+                          <span class="cfg-label">{{ i18n.t('settings.aiThreshold') }}</span>
+                <span class="jk-caption"
+                          >{{ i18n.t('settings.aiThresholdHint') }} · {{ threshold() }}%</span
+                        >
+                      </div>
+                      <input
+                        [attr.aria-label]="i18n.t('settings.detail.ariaAiThreshold')"
+                        class="cfg-slider"
+                        max="100"
+                        min="0"
+                        type="range"
+                        [value]="threshold()"
+                        (input)="threshold.set($any($event.target).value)"
+                        (change)="saveJury()"
+                        tuiSlider
+                        />
+                      </div>
+
+                      <div class="cfg-row">
+                        <span class="cfg-label">{{ i18n.t('settings.voteDuration') }}</span>
+                        <tui-textfield tuiChevron class="cfg-control">
+                          <input
+                            type="text"
+                            [attr.aria-label]="i18n.t('settings.detail.ariaVoteDuration')"
+                            [formControl]="durationControl"
+                            tuiInput
+                            tuiSelectLike
+                            />
+                <tui-data-list-wrapper
+                  *tuiDropdown
+                  [items]="durationValues()"
+                            ></tui-data-list-wrapper>
+                          </tui-textfield>
+                        </div>
+
+                        <div class="cfg-row">
+                          <span class="cfg-label">{{ i18n.t('settings.quorum') }}</span>
+                          <tui-textfield tuiChevron class="cfg-control">
+                            <input
+                              type="text"
+                              [attr.aria-label]="i18n.t('settings.detail.ariaQuorum')"
+                              [formControl]="quorumControl"
+                              tuiInput
+                              tuiSelectLike
+                              />
+                              <tui-data-list-wrapper *tuiDropdown [items]="quorumValues()"></tui-data-list-wrapper>
+                            </tui-textfield>
+                          </div>
+                        </section>
+                      }
+
+                      @case ('widgets') {
+                      <section class="cfg-section">
+                        <header class="cfg-head">
+                          <h2 class="cfg-title">{{ i18n.t('settings.widgetsTitle') }}</h2>
+                          <p class="jk-caption">{{ i18n.t('settings.detail.overlayRules') }}</p>
+                        </header>
+
+                        <div class="cfg-row">
+                          <div class="cfg-text">
+                            <span class="cfg-label">{{ i18n.t('settings.detail.autoUpdate') }}</span>
+                            <span class="jk-caption">{{ i18n.t('settings.widgetsHint') }} OBS</span>
+                          </div>
+                          <input
+                            [attr.aria-label]="i18n.t('settings.detail.autoUpdate')"
+                            type="checkbox"
+                            [formControl]="autoWidgetsControl"
+                            tuiSwitch
+                            />
                           </div>
 
                           <div class="cfg-row">
                             <div class="cfg-text">
-                              <span class="cfg-label">{{ i18n.t('settings.detail.appBackground') }}</span>
-                              <span class="jk-caption">{{ i18n.t('settings.detail.backgroundHint') }}</span>
+                              <span class="cfg-label">{{ i18n.t('settings.detail.brandLabel') }}</span>
+                              <span class="jk-caption">{{ i18n.t('settings.brandHint') }}</span>
                             </div>
-                            <div class="background-actions">
-                              @if (backgroundImage()) {
-                                <button
-                                  appearance="flat"
-                                  size="s"
-                                  tuiButton
-                                  type="button"
-                                  (click)="clearBackground()"
-                                >
-                                  {{ i18n.t('settings.detail.remove') }}
-                                </button>
-                              }
-                              <label class="background-file" tuiInputFiles>
-                                <input
-                                  accept="image/*"
-                                  appearance="file"
-                                  tuiInputFiles
-                                  [formControl]="backgroundFileControl"
-                                  [maxFileSize]="10 * 1024 * 1024"
-                                  />
-                                  <span>{{ i18n.t('settings.detail.chooseImage') }}</span>
-                                </label>
-                              </div>
-                            </div>
-                          }
-
-                          <div class="cfg-row" data-no-tauri-switch>
-                            <div class="cfg-text">
-                              <span class="cfg-label">{{ i18n.t('settings.sidebarHeader') }}</span>
-                              <span class="jk-caption">{{ i18n.t('settings.sidebarHeaderHint') }}</span>
-                            </div>
-                            <div class="sidebar-switch-hit">
-                              <input type="checkbox" [checked]="appSettings.showSidebarHeader()" tuiSwitch />
-                  <span
-                    class="sidebar-switch-hit-area"
-                    aria-hidden="true"
-                    (click)="toggleSidebarHeader(); $event.preventDefault()"
-                              ></span>
-                            </div>
-                          </div>
-                        </section>
-
-                        <div class="cfg-row">
-                          <div class="cfg-text">
-                            <span class="cfg-label">{{ i18n.t('settings.fontScale') }}</span>
-                <span class="jk-caption"
-                            >{{ i18n.t('settings.fontScaleHint') }} · {{ fontScale() }}%</span
-                          >
-                        </div>
-                        <input
-                          [attr.aria-label]="i18n.t('settings.detail.ariaFontScale')"
-                          class="cfg-slider"
-                          max="100"
-                          min="0"
-                          type="range"
-                          [value]="fontScale()"
-                          (input)="fontScale.set($any($event.target).value)"
-                          tuiSlider
-                          />
-                        </div>
-                      </section>
-                    }
-
-                    @case ('twitch') {
-                    <section class="cfg-section">
-                      <header class="cfg-head">
-                        <h2 class="cfg-title">Twitch</h2>
-                        <p class="jk-caption">{{ i18n.t('settings.twitchHint') }}</p>
-                      </header>
-
-                      <div class="cfg-row">
-                        <div class="cfg-text">
-                          <span class="cfg-label">{{ i18n.t('settings.channel') }}</span>
-                          <span class="jk-caption">
-                            {{ twitchName() }} ·
-                            {{
-                            twitchConnected()
-                            ? i18n.t('settings.connectionActive')
-                            : i18n.t('settings.notConnectedShort')
-                          }}
-                        </span>
-                      </div>
-                      @if (twitchConnected()) {
-                        <span appearance="positive" tuiBadge>{{ i18n.t('settings.connected') }}</span>
-                      } @else {
-                        <span appearance="warning" tuiBadge>{{ i18n.t('settings.notConnected') }}</span>
-                      }
-                    </div>
-
-                    <div class="cfg-row">
-                      <span class="cfg-label">{{ i18n.t('settings.followersSubs') }}</span>
-                      <span class="jk-caption">{{ twitchFollowers() }} / {{ twitchSubscribers() }}</span>
-                    </div>
-
-                    <div class="cfg-row">
-                      <span class="cfg-label">{{ i18n.t('settings.access') }}</span>
-                      @if (twitchConnected()) {
-                        <button
-                          size="s"
-                          type="button"
-                          (click)="disconnectTwitch()"
-                          appearance="secondary-destructive"
-                          tuiButton
-                        >
-                          {{ 'settings.disconnect' | translate }}
-                        </button>
-                      } @else {
-                        <button
-                          size="s"
-                          type="button"
-                          (click)="connectTwitch()"
-                          appearance="jkit-tint"
-                          tuiButton
-                        >
-                          {{ i18n.t('settings.connectTwitch') }}
-                        </button>
-                      }
-                    </div>
-                  </section>
-                }
-
-                @case ('jury') {
-                <section class="cfg-section">
-                  <header class="cfg-head">
-                    <h2 class="cfg-title">{{ i18n.t('settings.juryTitle') }}</h2>
-                    <p class="jk-caption">{{ i18n.t('settings.juryHint') }}</p>
-                  </header>
-
-                  <div class="cfg-row">
-                    <div class="cfg-text">
-                      <span class="cfg-label">{{ i18n.t('settings.aiThreshold') }}</span>
-                <span class="jk-caption"
-                      >{{ i18n.t('settings.aiThresholdHint') }} · {{ threshold() }}%</span
-                    >
-                  </div>
-                  <input
-                    [attr.aria-label]="i18n.t('settings.detail.ariaAiThreshold')"
-                    class="cfg-slider"
-                    max="100"
-                    min="0"
-                    type="range"
-                    [value]="threshold()"
-                    (input)="threshold.set($any($event.target).value)"
-                    (change)="saveJury()"
-                    tuiSlider
-                    />
-                  </div>
-
-                  <div class="cfg-row">
-                    <span class="cfg-label">{{ i18n.t('settings.voteDuration') }}</span>
-                    <tui-textfield tuiChevron class="cfg-control">
-                      <input
-                        type="text"
-                        [attr.aria-label]="i18n.t('settings.detail.ariaVoteDuration')"
-                        [formControl]="durationControl"
-                        tuiInput
-                        tuiSelectLike
-                        />
-                <tui-data-list-wrapper
-                  *tuiDropdown
-                  [items]="durationValues()"
-                        ></tui-data-list-wrapper>
-                      </tui-textfield>
-                    </div>
-
-                    <div class="cfg-row">
-                      <span class="cfg-label">{{ i18n.t('settings.quorum') }}</span>
-                      <tui-textfield tuiChevron class="cfg-control">
-                        <input
-                          type="text"
-                          [attr.aria-label]="i18n.t('settings.detail.ariaQuorum')"
-                          [formControl]="quorumControl"
-                          tuiInput
-                          tuiSelectLike
-                          />
-                          <tui-data-list-wrapper *tuiDropdown [items]="quorumValues()"></tui-data-list-wrapper>
-                        </tui-textfield>
-                      </div>
-                    </section>
-                  }
-
-                  @case ('widgets') {
-                  <section class="cfg-section">
-                    <header class="cfg-head">
-                      <h2 class="cfg-title">{{ i18n.t('settings.widgetsTitle') }}</h2>
-                      <p class="jk-caption">{{ i18n.t('settings.detail.overlayRules') }}</p>
-                    </header>
-
-                    <div class="cfg-row">
-                      <div class="cfg-text">
-                        <span class="cfg-label">{{ i18n.t('settings.detail.autoUpdate') }}</span>
-                        <span class="jk-caption">{{ i18n.t('settings.widgetsHint') }} OBS</span>
-                      </div>
-                      <input
-                        [attr.aria-label]="i18n.t('settings.detail.autoUpdate')"
-                        type="checkbox"
-                        [formControl]="autoWidgetsControl"
-                        tuiSwitch
-                        />
-                      </div>
-
-                      <div class="cfg-row">
-                        <div class="cfg-text">
-                          <span class="cfg-label">{{ i18n.t('settings.detail.brandLabel') }}</span>
-                          <span class="jk-caption">{{ i18n.t('settings.brandHint') }}</span>
-                        </div>
-                        <input
-                          [attr.aria-label]="i18n.t('settings.detail.ariaBrand')"
-                          type="checkbox"
-                          [formControl]="showBrandControl"
-                          tuiSwitch
-                          />
-                        </div>
-
-                        <div class="cfg-row">
-                          <span class="cfg-label">{{ i18n.t('settings.detail.library') }}</span>
-                          <a appearance="jkit-tint" routerLink="/app/widgets" size="s" tuiButton>
-                            {{ 'settings.openWidgets' | translate }}
-                          </a>
-                        </div>
-                      </section>
-                    }
-
-                    @case ('telegram') {
-                    <section class="cfg-section">
-                      <header class="cfg-head">
-                        <h2 class="cfg-title">{{ 'settings.telegram' | translate }}</h2>
-                        <p class="jk-caption">{{ i18n.t('settings.detail.telegramHint') }}</p>
-                      </header>
-
-                      <div class="cfg-row">
-                        <div class="cfg-text">
-                          <span class="cfg-label">{{ i18n.t('settings.detail.enableBot') }}</span>
-                          <span class="jk-caption">{{ i18n.t('settings.detail.botHint') }}</span>
-                        </div>
-                        <input
-                          [attr.aria-label]="i18n.t('settings.detail.ariaEnableBot')"
-                          type="checkbox"
-                          [formControl]="notifyEnabledControl"
-                          tuiSwitch
-                          />
-                        </div>
-
-                        <div class="cfg-row cfg-row-column">
-                          <span class="cfg-label">{{ i18n.t('settings.botToken') }}</span>
-                          <tui-textfield>
                             <input
-                              aria-label="Telegram bot token"
-                              placeholder="123456:ABC..."
-                              [value]="telegramToken()"
-                              (input)="telegramToken.set($any($event.target).value)"
-                              (change)="saveNotify()"
-                              tuiInput
+                              [attr.aria-label]="i18n.t('settings.detail.ariaBrand')"
+                              type="checkbox"
+                              [formControl]="showBrandControl"
+                              tuiSwitch
                               />
-                            </tui-textfield>
-                          </div>
-
-                          <div class="cfg-row cfg-row-column">
-                            <span class="cfg-label">{{ i18n.t('settings.chatChannelId') }}</span>
-                            <tui-textfield>
-                              <input
-                                aria-label="Telegram chat ID"
-                                placeholder="-100123456789"
-                                [value]="telegramChatId()"
-                                (input)="telegramChatId.set($any($event.target).value)"
-                                (change)="saveNotify()"
-                                tuiInput
-                                />
-                              </tui-textfield>
                             </div>
 
                             <div class="cfg-row">
-                              <span class="cfg-label">{{ i18n.t('settings.detail.findChatId') }}</span>
-                              <button
-                                size="s"
-                                type="button"
-                                (click)="loadTelegramChats()"
-                                appearance="secondary"
-                                tuiButton
-                              >
-                                {{ i18n.t('settings.detail.getFromTelegram') }}
-                              </button>
+                              <span class="cfg-label">{{ i18n.t('settings.detail.library') }}</span>
+                              <a appearance="jkit-tint" routerLink="/app/widgets" size="s" tuiButton>
+                                {{ 'settings.openWidgets' | translate }}
+                              </a>
+                            </div>
+                          </section>
+                        }
+
+                        @case ('telegram') {
+                        <section class="cfg-section">
+                          <header class="cfg-head">
+                            <h2 class="cfg-title">{{ 'settings.telegram' | translate }}</h2>
+                            <p class="jk-caption">{{ i18n.t('settings.detail.telegramHint') }}</p>
+                          </header>
+
+                          <div class="cfg-row">
+                            <div class="cfg-text">
+                              <span class="cfg-label">{{ i18n.t('settings.detail.enableBot') }}</span>
+                              <span class="jk-caption">{{ i18n.t('settings.detail.botHint') }}</span>
+                            </div>
+                            <input
+                              [attr.aria-label]="i18n.t('settings.detail.ariaEnableBot')"
+                              type="checkbox"
+                              [formControl]="notifyEnabledControl"
+                              tuiSwitch
+                              />
                             </div>
 
-                            <div class="cfg-row">
-                              <span class="cfg-label">{{ i18n.t('settings.detail.check') }}</span>
-                              <div class="cfg-actions">
-                                <button
-                                  size="s"
-                                  type="button"
-                                  (click)="testNotify()"
-                                  appearance="secondary"
-                                  tuiButton
-                                >
-                                  {{ 'commands.test' | translate }}
-                                </button>
-                                <button
-                                  size="s"
-                                  type="button"
-                                  (click)="saveNotify()"
-                                  appearance="primary"
-                                  tuiButton
-                                >
-                                  {{ notifySaved() ? i18n.t('settings.saved') : i18n.t('settings.save') }}
-                                </button>
-                              </div>
-                            </div>
-                            @if (notifyError(); as error) {
-                              <span class="jk-caption da-error">{{ error }}</span>
-                            }
-
-                            <div class="cfg-row">
-                              <span class="cfg-label">{{ i18n.t('settings.detail.streamStarted') }}</span>
-                              <input
-                                [attr.aria-label]="i18n.t('settings.detail.ariaStreamStarted')"
-                                type="checkbox"
-                                [formControl]="notifyEventsControl"
-                                tuiSwitch
-                                />
-                              </div>
-                              <div class="cfg-row">
-                                <span class="cfg-label">{{ i18n.t('settings.detail.streamEnded') }}</span>
+                            <div class="cfg-row cfg-row-column">
+                              <span class="cfg-label">{{ i18n.t('settings.botToken') }}</span>
+                              <tui-textfield>
                                 <input
-                                  [attr.aria-label]="i18n.t('settings.detail.ariaStreamEnded')"
-                                  type="checkbox"
-                                  [formControl]="notifyVotesControl"
-                                  tuiSwitch
+                                  aria-label="Telegram bot token"
+                                  placeholder="123456:ABC..."
+                                  [value]="telegramToken()"
+                                  (input)="telegramToken.set($any($event.target).value)"
+                                  (change)="saveNotify()"
+                                  tuiInput
                                   />
-                                </div>
-                                <div class="cfg-row">
-                                  <span class="cfg-label">{{ i18n.t('settings.detail.alertsDonations') }}</span>
+                                </tui-textfield>
+                              </div>
+
+                              <div class="cfg-row cfg-row-column">
+                                <span class="cfg-label">{{ i18n.t('settings.chatChannelId') }}</span>
+                                <tui-textfield>
                                   <input
-                                    [attr.aria-label]="i18n.t('settings.detail.ariaAlerts')"
-                                    type="checkbox"
-                                    [formControl]="notifyWidgetErrorsControl"
-                                    tuiSwitch
+                                    aria-label="Telegram chat ID"
+                                    placeholder="-100123456789"
+                                    [value]="telegramChatId()"
+                                    (input)="telegramChatId.set($any($event.target).value)"
+                                    (change)="saveNotify()"
+                                    tuiInput
                                     />
-                                  </div>
-                                  <div class="cfg-row">
-                                    <span class="cfg-label">{{ 'settings.digest' | translate }}</span>
-                                    <input
-                                      [attr.aria-label]="i18n.t('settings.detail.ariaDigest')"
-                                      type="checkbox"
-                                      [formControl]="digestControl"
-                                      tuiSwitch
-                                      />
-                                    </div>
-
-                                    <div class="cfg-row cfg-row-column">
-                                      <span class="cfg-label">{{ i18n.t('settings.detail.botCommands') }}</span>
-                                      <span class="jk-caption">/start · /help · /status · /music · /ping</span>
-              <span class="jk-caption"
-                                      >{{ i18n.t('settings.detail.botChatIdHint') }}</span
-                                    >
-                                  </div>
-                                </section>
-                              }
-
-                              @case ('notifications') {
-                              <section class="cfg-section">
-                                <header class="cfg-head">
-                                  <h2 class="cfg-title">{{ i18n.t('settings.notificationsTitle') }}</h2>
-                                  <p class="jk-caption">{{ i18n.t('settings.notificationsHint') }}</p>
-                                </header>
-
-                                @if (desktop) {
-                                  <div class="cfg-row">
-                                    <div class="cfg-text">
-                                      <span class="cfg-label">{{ i18n.t('settings.systemNotifications') }}</span>
-                                      <span class="jk-caption">{{ i18n.t('settings.versionNotify') }}</span>
-                                    </div>
-                <a appearance="flat" routerLink="/app/notifications/settings" tuiButton
-                                    >{{ 'commands.configure' | translate }}</a
-                                  >
-                                </div>
-                              }
-
-                              <div class="cfg-row">
-                                <span class="cfg-label">{{ i18n.t('settings.detail.voting') }}</span>
-                                <input
-                                  [attr.aria-label]="i18n.t('settings.detail.voting')"
-                                  type="checkbox"
-                                  [formControl]="notifyVotesControl"
-                                  tuiSwitch
-                                  />
+                                  </tui-textfield>
                                 </div>
 
                                 <div class="cfg-row">
-                                  <span class="cfg-label">{{ i18n.t('settings.detail.channelEvents') }}</span>
+                                  <span class="cfg-label">{{ i18n.t('settings.detail.findChatId') }}</span>
+                                  <button
+                                    size="s"
+                                    type="button"
+                                    (click)="loadTelegramChats()"
+                                    appearance="secondary"
+                                    tuiButton
+                                  >
+                                    {{ i18n.t('settings.detail.getFromTelegram') }}
+                                  </button>
+                                </div>
+
+                                <div class="cfg-row">
+                                  <span class="cfg-label">{{ i18n.t('settings.detail.check') }}</span>
+                                  <div class="cfg-actions">
+                                    <button
+                                      size="s"
+                                      type="button"
+                                      (click)="testNotify()"
+                                      appearance="secondary"
+                                      tuiButton
+                                    >
+                                      {{ 'commands.test' | translate }}
+                                    </button>
+                                    <button
+                                      size="s"
+                                      type="button"
+                                      (click)="saveNotify()"
+                                      appearance="primary"
+                                      tuiButton
+                                    >
+                                      {{ notifySaved() ? i18n.t('settings.saved') : i18n.t('settings.save') }}
+                                    </button>
+                                  </div>
+                                </div>
+                                @if (notifyError(); as error) {
+                                  <span class="jk-caption da-error">{{ error }}</span>
+                                }
+
+                                <div class="cfg-row">
+                                  <span class="cfg-label">{{ i18n.t('settings.detail.streamStarted') }}</span>
                                   <input
-                                    [attr.aria-label]="i18n.t('settings.detail.channelEvents')"
+                                    [attr.aria-label]="i18n.t('settings.detail.ariaStreamStarted')"
                                     type="checkbox"
                                     [formControl]="notifyEventsControl"
                                     tuiSwitch
                                     />
                                   </div>
+                                  <div class="cfg-row">
+                                    <span class="cfg-label">{{ i18n.t('settings.detail.streamEnded') }}</span>
+                                    <input
+                                      [attr.aria-label]="i18n.t('settings.detail.ariaStreamEnded')"
+                                      type="checkbox"
+                                      [formControl]="notifyVotesControl"
+                                      tuiSwitch
+                                      />
+                                    </div>
+                                    <div class="cfg-row">
+                                      <span class="cfg-label">{{ i18n.t('settings.detail.alertsDonations') }}</span>
+                                      <input
+                                        [attr.aria-label]="i18n.t('settings.detail.ariaAlerts')"
+                                        type="checkbox"
+                                        [formControl]="notifyWidgetErrorsControl"
+                                        tuiSwitch
+                                        />
+                                      </div>
+                                      <div class="cfg-row">
+                                        <span class="cfg-label">{{ 'settings.digest' | translate }}</span>
+                                        <input
+                                          [attr.aria-label]="i18n.t('settings.detail.ariaDigest')"
+                                          type="checkbox"
+                                          [formControl]="digestControl"
+                                          tuiSwitch
+                                          />
+                                        </div>
+
+                                        <div class="cfg-row cfg-row-column">
+                                          <span class="cfg-label">{{ i18n.t('settings.detail.botCommands') }}</span>
+                                          <span class="jk-caption">/start · /help · /status · /music · /ping</span>
+              <span class="jk-caption"
+                                          >{{ i18n.t('settings.detail.botChatIdHint') }}</span
+                                        >
+                                      </div>
+                                    </section>
+                                  }
+
+                                  @case ('notifications') {
+                                  <section class="cfg-section">
+                                    <header class="cfg-head">
+                                      <h2 class="cfg-title">{{ i18n.t('settings.notificationsTitle') }}</h2>
+                                      <p class="jk-caption">{{ i18n.t('settings.notificationsHint') }}</p>
+                                    </header>
+
+                                    @if (desktop) {
+                                      <div class="cfg-row">
+                                        <div class="cfg-text">
+                                          <span class="cfg-label">{{ i18n.t('settings.systemNotifications') }}</span>
+                                          <span class="jk-caption">{{ i18n.t('settings.versionNotify') }}</span>
+                                        </div>
+                <a appearance="flat" routerLink="/app/notifications/settings" tuiButton
+                                        >{{ 'commands.configure' | translate }}</a
+                                      >
+                                    </div>
+                                  }
 
                                   <div class="cfg-row">
-                                    <span class="cfg-label">{{ i18n.t('settings.detail.widgetErrors') }}</span>
+                                    <span class="cfg-label">{{ i18n.t('settings.detail.voting') }}</span>
                                     <input
-                                      [attr.aria-label]="i18n.t('settings.detail.widgetErrors')"
+                                      [attr.aria-label]="i18n.t('settings.detail.voting')"
                                       type="checkbox"
-                                      [formControl]="notifyWidgetErrorsControl"
+                                      [formControl]="notifyVotesControl"
                                       tuiSwitch
                                       />
                                     </div>
 
-                                    <div class="cfg-row cfg-row-column">
-                                      <span class="cfg-label">{{ i18n.t('settings.detail.notificationFilters') }}</span>
-                                      <div class="notification-filters">
-                                        @for (kind of notificationKinds(); track kind.id) {
-                                          <label class="notification-filter">
-                                            <input
-                                              type="checkbox"
-                                              tuiSwitch
-                                              [checked]="notificationCenter.isEnabled(kind.id)"
-                                              (change)="notificationCenter.setEnabled(kind.id, $any($event.target).checked)"
-                                              />
-                                              {{ kind.label }}
-                                            </label>
-                                          }
-                                        </div>
+                                    <div class="cfg-row">
+                                      <span class="cfg-label">{{ i18n.t('settings.detail.channelEvents') }}</span>
+                                      <input
+                                        [attr.aria-label]="i18n.t('settings.detail.channelEvents')"
+                                        type="checkbox"
+                                        [formControl]="notifyEventsControl"
+                                        tuiSwitch
+                                        />
                                       </div>
+
                                       <div class="cfg-row">
-                                        <div class="cfg-text">
-                                          <span class="cfg-label">{{ i18n.t('settings.detail.quietHours') }}</span>
-                                          <span class="jk-caption">{{ i18n.t('settings.detail.quietHoursHint') }}</span>
-                                        </div>
+                                        <span class="cfg-label">{{ i18n.t('settings.detail.widgetErrors') }}</span>
                                         <input
-                                          [attr.aria-label]="i18n.t('settings.detail.ariaQuietHours')"
+                                          [attr.aria-label]="i18n.t('settings.detail.widgetErrors')"
                                           type="checkbox"
+                                          [formControl]="notifyWidgetErrorsControl"
                                           tuiSwitch
-                                          [checked]="quietHours.enabled()"
-                                          (change)="quietHours.setEnabled($any($event.target).checked)"
                                           />
                                         </div>
-                                        @if (quietHours.enabled()) {
-                                          <div class="cfg-row">
-                                            <span class="cfg-label">{{ i18n.t('settings.detail.from') }}</span>
-                                            <tui-textfield>
-                                              <input
-                                                tuiInput
-                                                type="time"
-                                                [value]="quietHours.start()"
-                                                (input)="quietHours.setStart($any($event.target).value)"
-                                                />
-                                              </tui-textfield>
-                                              <span class="cfg-label">{{ i18n.t('settings.detail.to') }}</span>
-                                              <tui-textfield>
-                                                <input
-                                                  tuiInput
-                                                  type="time"
-                                                  [value]="quietHours.end()"
-                                                  (input)="quietHours.setEnd($any($event.target).value)"
-                                                  />
-                                                </tui-textfield>
-                                              </div>
-                                            }
-                                            <div class="cfg-row">
-                                              <div class="cfg-text">
-                                                <span class="cfg-label">{{ i18n.t('settings.digest') }}</span>
-                                                <span class="jk-caption">{{ i18n.t('settings.digestHint') }}</span>
-                                              </div>
-                                              <input
-                                                [attr.aria-label]="i18n.t('settings.digest')"
-                                                type="checkbox"
-                                                [formControl]="digestControl"
-                                                tuiSwitch
-                                                />
-                                              </div>
 
-                                              <div class="cfg-row">
-                                                <div class="cfg-text">
-                                                  <span class="cfg-label">{{ i18n.t('settings.telegramDiscord') }}</span>
-                                                  <span class="jk-caption">{{ 'settings.streamNotifications' | translate }}</span>
-                                                </div>
+                                        <div class="cfg-row cfg-row-column">
+                                          <span class="cfg-label">{{ i18n.t('settings.detail.notificationFilters') }}</span>
+                                          <div class="notification-filters">
+                                            @for (kind of notificationKinds(); track kind.id) {
+                                              <label class="notification-filter">
                                                 <input
-                                                  [attr.aria-label]="i18n.t('settings.detail.ariaTelegramDiscord')"
                                                   type="checkbox"
-                                                  [formControl]="notifyEnabledControl"
                                                   tuiSwitch
+                                                  [ngModel]="notificationCenter.isEnabled(kind.id)"
+                                                  (ngModelChange)="notificationCenter.setEnabled(kind.id, $event)"
+                                                  [ngModelOptions]="{standalone: true}"
                                                   />
-                                                </div>
-
-                                                <div class="cfg-row cfg-row-column">
-                                                  <span class="cfg-label">{{ i18n.t('settings.discordWebhookUrl') }}</span>
+                                                  {{ kind.label }}
+                                                </label>
+                                              }
+                                            </div>
+                                          </div>
+                                          <div class="cfg-row">
+                                            <div class="cfg-text">
+                                              <span class="cfg-label">{{ i18n.t('settings.detail.quietHours') }}</span>
+                                              <span class="jk-caption">{{ i18n.t('settings.detail.quietHoursHint') }}</span>
+                                            </div>
+                                            <input
+                                              [attr.aria-label]="i18n.t('settings.detail.ariaQuietHours')"
+                                              type="checkbox"
+                                              tuiSwitch
+                                              [ngModel]="quietHours.enabled()"
+                                              (ngModelChange)="quietHours.setEnabled($event)"
+                                              [ngModelOptions]="{standalone: true}"
+                                              />
+                                            </div>
+                                            @if (quietHours.enabled()) {
+                                              <div class="cfg-row">
+                                                <span class="cfg-label">{{ i18n.t('settings.detail.from') }}</span>
+                                                <tui-textfield>
+                                                  <input
+                                                    tuiInput
+                                                    type="time"
+                                                    [value]="quietHours.start()"
+                                                    (input)="quietHours.setStart($any($event.target).value)"
+                                                    />
+                                                  </tui-textfield>
+                                                  <span class="cfg-label">{{ i18n.t('settings.detail.to') }}</span>
                                                   <tui-textfield>
                                                     <input
-                                                      type="password"
-                                                      aria-label="Discord webhook"
-                                                      placeholder="https://discord.com/api/webhooks/..."
-                                                      [value]="discordWebhook()"
-                                                      (input)="discordWebhook.set($any($event.target).value)"
-                                                      (change)="saveNotify()"
                                                       tuiInput
+                                                      type="time"
+                                                      [value]="quietHours.end()"
+                                                      (input)="quietHours.setEnd($any($event.target).value)"
                                                       />
                                                     </tui-textfield>
                                                   </div>
+                                                }
+                                                <div class="cfg-row">
+                                                  <div class="cfg-text">
+                                                    <span class="cfg-label">{{ i18n.t('settings.digest') }}</span>
+                                                    <span class="jk-caption">{{ i18n.t('settings.digestHint') }}</span>
+                                                  </div>
+                                                  <input
+                                                    [attr.aria-label]="i18n.t('settings.digest')"
+                                                    type="checkbox"
+                                                    [formControl]="digestControl"
+                                                    tuiSwitch
+                                                    />
+                                                  </div>
 
-                                                  <div class="cfg-row cfg-row-column">
-                                                    <span class="cfg-label">{{ i18n.t('settings.telegramBotToken') }}</span>
-                                                    <tui-textfield>
-                                                      <input
-                                                        type="password"
-                                                        aria-label="Telegram bot token"
-                                                        placeholder="123456:ABC..."
-                                                        [value]="telegramToken()"
-                                                        (input)="telegramToken.set($any($event.target).value)"
-                                                        (change)="saveNotify()"
-                                                        tuiInput
-                                                        />
-                                                      </tui-textfield>
+                                                  <div class="cfg-row">
+                                                    <div class="cfg-text">
+                                                      <span class="cfg-label">{{ i18n.t('settings.telegramDiscord') }}</span>
+                                                      <span class="jk-caption">{{ 'settings.streamNotifications' | translate }}</span>
+                                                    </div>
+                                                    <input
+                                                      [attr.aria-label]="i18n.t('settings.detail.ariaTelegramDiscord')"
+                                                      type="checkbox"
+                                                      [formControl]="notifyEnabledControl"
+                                                      tuiSwitch
+                                                      />
                                                     </div>
 
                                                     <div class="cfg-row cfg-row-column">
-                                                      <span class="cfg-label">{{ i18n.t('settings.telegramChatId') }}</span>
+                                                      <span class="cfg-label">{{ i18n.t('settings.discordWebhookUrl') }}</span>
                                                       <tui-textfield>
                                                         <input
-                                                          aria-label="Telegram chat ID"
-                                                          placeholder="-100123456789"
-                                                          [value]="telegramChatId()"
-                                                          (input)="telegramChatId.set($any($event.target).value)"
+                                                          type="password"
+                                                          aria-label="Discord webhook"
+                                                          placeholder="https://discord.com/api/webhooks/..."
+                                                          [value]="discordWebhook()"
+                                                          (input)="discordWebhook.set($any($event.target).value)"
                                                           (change)="saveNotify()"
                                                           tuiInput
                                                           />
                                                         </tui-textfield>
                                                       </div>
-                                                      <div class="cfg-row">
-                                                        <span class="cfg-label">{{ i18n.t('settings.detail.findChatId') }}</span>
-                                                        <button
-                                                          size="s"
-                                                          type="button"
-                                                          (click)="loadTelegramChats()"
-                                                          appearance="secondary"
-                                                          tuiButton
-                                                        >
-                                                          {{ i18n.t('settings.detail.getFromTelegram') }}
-                                                        </button>
-                                                      </div>
 
-                                                      <div class="cfg-row">
-                                                        <span class="cfg-label">{{ i18n.t('settings.detail.check') }}</span>
-                                                        <div class="cfg-actions">
-                                                          <button
-                                                            size="s"
-                                                            type="button"
-                                                            (click)="testNotify()"
-                                                            appearance="secondary"
-                                                            tuiButton
-                                                          >
-                                                            {{ 'commands.test' | translate }}
-                                                          </button>
-                                                          <button
-                                                            size="s"
-                                                            type="button"
-                                                            (click)="saveNotify()"
-                                                            appearance="primary"
-                                                            tuiButton
-                                                          >
-                                                            {{ notifySaved() ? i18n.t('settings.saved') : i18n.t('settings.save') }}
-                                                          </button>
-                                                        </div>
-                                                      </div>
-
-                                                      <div class="cfg-row">
-                                                        <span class="cfg-label">Email</span>
-                                                        <input
-                                                          [attr.aria-label]="i18n.t('settings.detail.ariaEmail')"
-                                                          type="checkbox"
-                                                          [formControl]="emailChannelControl"
-                                                          tuiSwitch
-                                                          />
+                                                      <div class="cfg-row cfg-row-column">
+                                                        <span class="cfg-label">{{ i18n.t('settings.telegramBotToken') }}</span>
+                                                        <tui-textfield>
+                                                          <input
+                                                            type="password"
+                                                            aria-label="Telegram bot token"
+                                                            placeholder="123456:ABC..."
+                                                            [value]="telegramToken()"
+                                                            (input)="telegramToken.set($any($event.target).value)"
+                                                            (change)="saveNotify()"
+                                                            tuiInput
+                                                            />
+                                                          </tui-textfield>
                                                         </div>
 
-                                                        <div class="cfg-row">
-                                                          <span class="cfg-label">Discord</span>
-                                                          <input
-                                                            [attr.aria-label]="i18n.t('settings.detail.ariaDiscord')"
-                                                            type="checkbox"
-                                                            [formControl]="discordChannelControl"
-                                                            tuiSwitch
-                                                            />
+                                                        <div class="cfg-row cfg-row-column">
+                                                          <span class="cfg-label">{{ i18n.t('settings.telegramChatId') }}</span>
+                                                          <tui-textfield>
+                                                            <input
+                                                              aria-label="Telegram chat ID"
+                                                              placeholder="-100123456789"
+                                                              [value]="telegramChatId()"
+                                                              (input)="telegramChatId.set($any($event.target).value)"
+                                                              (change)="saveNotify()"
+                                                              tuiInput
+                                                              />
+                                                            </tui-textfield>
                                                           </div>
-                                                        </section>
-                                                      }
-
-                                                      @case ('network') {
-                                                      <section class="cfg-section">
-                                                        <header class="cfg-head">
-                                                          <h2 class="cfg-title">{{ labels().network }}</h2>
-                                                          <p class="jk-caption">{{ labels().proxyHint }}</p>
-                                                        </header>
-
-                                                        <div class="cfg-row">
-                                                          <div class="cfg-text">
-                                                            <span class="cfg-label">{{ labels().proxy }}</span>
-                                                            <span class="jk-caption">http://127.0.0.1:1080</span>
+                                                          <div class="cfg-row">
+                                                            <span class="cfg-label">{{ i18n.t('settings.detail.findChatId') }}</span>
+                                                            <button
+                                                              size="s"
+                                                              type="button"
+                                                              (click)="loadTelegramChats()"
+                                                              appearance="secondary"
+                                                              tuiButton
+                                                            >
+                                                              {{ i18n.t('settings.detail.getFromTelegram') }}
+                                                            </button>
                                                           </div>
-                                                          <input
-                                                            [attr.aria-label]="i18n.t('settings.proxy')"
-                                                            type="checkbox"
-                                                            [formControl]="proxyEnabledControl"
-                                                            tuiSwitch
-                                                            />
-                                                          </div>
-
-                                                          <div class="cfg-row cfg-row-column">
-                                                            <span class="cfg-label">{{ i18n.t('settings.proxyUrl') }}</span>
-                                                            <tui-textfield>
-                                                              <input
-                                                                aria-label="Proxy URL"
-                                                                placeholder="http://127.0.0.1:1080"
-                                                                [value]="proxyUrl()"
-                                                                (input)="proxyUrl.set($any($event.target).value)"
-                                                                tuiInput
-                                                                />
-                                                              </tui-textfield>
-                                                            </div>
-
-                                                            <div class="cfg-row">
-                                                              <span class="cfg-label">{{ i18n.t('settings.networkHint') }}</span>
-                                                              <div class="cfg-actions">
-                                                                <button
-                                                                  size="s"
-                                                                  type="button"
-                                                                  (click)="testNetwork()"
-                                                                  appearance="secondary"
-                                                                  tuiButton
-                                                                >
-                                                                  {{ 'commands.test' | translate }}
-                                                                </button>
-                                                                <button
-                                                                  size="s"
-                                                                  type="button"
-                                                                  (click)="saveNetwork()"
-                                                                  appearance="primary"
-                                                                  tuiButton
-                                                                >
-                                                                  {{ networkSaved() ? i18n.t('settings.saved') : i18n.t('settings.save') }}
-                                                                </button>
-                                                              </div>
-                                                            </div>
-
-                                                            <header class="cfg-head">
-                                                              <h2 class="cfg-title">{{ labels().metrics }}</h2>
-                                                              <p class="jk-caption">{{ i18n.t('settings.detail.sessionSummary') }}</p>
-                                                            </header>
-
-                                                            <div class="metrics-grid">
-                                                              <div class="metric-tile">
-                                                                <span class="jk-caption">{{ i18n.t('settings.detail.peakViewers') }}</span>
-                                                                <strong>{{ metrics()?.session?.peakViewers ?? 0 }}</strong>
-                                                              </div>
-                                                              <div class="metric-tile">
-                                                                <span class="jk-caption">{{ 'settings.textMedium' | translate }}</span>
-                                                                <strong>{{ metrics()?.session?.avgViewers ?? 0 }}</strong>
-                                                              </div>
-                                                              <div class="metric-tile">
-                                                                <span class="jk-caption">{{ i18n.t('settings.detail.messages') }}</span>
-                                                                <strong>{{ metrics()?.session?.messages ?? 0 }}</strong>
-                                                              </div>
-                                                              <div class="metric-tile">
-                                                                <span class="jk-caption">{{ i18n.t('settings.detail.donations') }}</span>
-                                                                <strong>{{ metrics()?.donations?.totalCount ?? 0 }}</strong>
-                                                              </div>
-                                                              <div class="metric-tile">
-                                                                <span class="jk-caption">{{ i18n.t('settings.detail.tracks') }}</span>
-                                                                <strong>{{ metrics()?.music?.totalTracks ?? 0 }}</strong>
-                                                              </div>
-                                                            </div>
-
-                                                            <div class="cfg-row">
-                                                              <span class="cfg-label">{{ i18n.t('settings.detail.telegramDigest') }}</span>
-                                                              <button size="s" type="button" (click)="sendMetrics()" appearance="primary" tuiButton>
-                                                                {{ metricsSent() ? i18n.t('settings.metricsSent') : i18n.t('settings.metricsSend') }}
-                                                              </button>
-                                                            </div>
-                                                          </section>
-                                                        }
-
-                                                        @case ('integrations') {
-                                                        <section class="cfg-section">
-                                                          <header class="cfg-head">
-                                                            <h2 class="cfg-title">{{ i18n.t('settings.integrationsTitle') }}</h2>
-                                                            <p class="jk-caption">{{ 'settings.integrationsHint' | translate }}</p>
-                                                          </header>
 
                                                           <div class="cfg-row">
-                                                            <div class="cfg-text">
-                                                              <span class="cfg-label">{{ i18n.t('settings.detail.welcomeChatters') }}</span>
-                                                              <span class="jk-caption">{{ i18n.t('settings.detail.firstMessage') }}</span>
+                                                            <span class="cfg-label">{{ i18n.t('settings.detail.check') }}</span>
+                                                            <div class="cfg-actions">
+                                                              <button
+                                                                size="s"
+                                                                type="button"
+                                                                (click)="testNotify()"
+                                                                appearance="secondary"
+                                                                tuiButton
+                                                              >
+                                                                {{ 'commands.test' | translate }}
+                                                              </button>
+                                                              <button
+                                                                size="s"
+                                                                type="button"
+                                                                (click)="saveNotify()"
+                                                                appearance="primary"
+                                                                tuiButton
+                                                              >
+                                                                {{ notifySaved() ? i18n.t('settings.saved') : i18n.t('settings.save') }}
+                                                              </button>
                                                             </div>
+                                                          </div>
+
+                                                          <div class="cfg-row">
+                                                            <span class="cfg-label">Email</span>
                                                             <input
-                                                              [attr.aria-label]="i18n.t('settings.detail.ariaWelcome')"
+                                                              [attr.aria-label]="i18n.t('settings.detail.ariaEmail')"
                                                               type="checkbox"
-                                                              [ngModel]="welcomeEnabled()"
-                                                              (ngModelChange)="welcomeEnabled.set($event)"
+                                                              [formControl]="emailChannelControl"
                                                               tuiSwitch
                                                               />
                                                             </div>
 
                                                             <div class="cfg-row">
-                                                              <span class="cfg-label">{{ i18n.t('settings.detail.welcomeTexts') }}</span>
-                                                              <tui-textfield class="cfg-control">
+                                                              <span class="cfg-label">Discord</span>
+                                                              <input
+                                                                [attr.aria-label]="i18n.t('settings.detail.ariaDiscord')"
+                                                                type="checkbox"
+                                                                [formControl]="discordChannelControl"
+                                                                tuiSwitch
+                                                                />
+                                                              </div>
+                                                            </section>
+                                                          }
+
+                                                          @case ('network') {
+                                                          <section class="cfg-section">
+                                                            <header class="cfg-head">
+                                                              <h2 class="cfg-title">{{ labels().network }}</h2>
+                                                              <p class="jk-caption">{{ labels().proxyHint }}</p>
+                                                            </header>
+
+                                                            <div class="cfg-row">
+                                                              <div class="cfg-text">
+                                                                <span class="cfg-label">{{ labels().proxy }}</span>
+                                                                <span class="jk-caption">http://127.0.0.1:1080</span>
+                                                              </div>
+                                                              <input
+                                                                [attr.aria-label]="i18n.t('settings.proxy')"
+                                                                type="checkbox"
+                                                                [formControl]="proxyEnabledControl"
+                                                                tuiSwitch
+                                                                />
+                                                              </div>
+
+                                                              <div class="cfg-row cfg-row-column">
+                                                                <span class="cfg-label">{{ i18n.t('settings.proxyUrl') }}</span>
+                                                                <tui-textfield>
+                                                                  <input
+                                                                    aria-label="Proxy URL"
+                                                                    placeholder="http://127.0.0.1:1080"
+                                                                    [value]="proxyUrl()"
+                                                                    (input)="proxyUrl.set($any($event.target).value)"
+                                                                    tuiInput
+                                                                    />
+                                                                  </tui-textfield>
+                                                                </div>
+
+                                                                <div class="cfg-row">
+                                                                  <span class="cfg-label">{{ i18n.t('settings.networkHint') }}</span>
+                                                                  <div class="cfg-actions">
+                                                                    <button
+                                                                      size="s"
+                                                                      type="button"
+                                                                      (click)="testNetwork()"
+                                                                      appearance="secondary"
+                                                                      tuiButton
+                                                                    >
+                                                                      {{ 'commands.test' | translate }}
+                                                                    </button>
+                                                                    <button
+                                                                      size="s"
+                                                                      type="button"
+                                                                      (click)="saveNetwork()"
+                                                                      appearance="primary"
+                                                                      tuiButton
+                                                                    >
+                                                                      {{ networkSaved() ? i18n.t('settings.saved') : i18n.t('settings.save') }}
+                                                                    </button>
+                                                                  </div>
+                                                                </div>
+
+                                                                <header class="cfg-head">
+                                                                  <h2 class="cfg-title">{{ labels().metrics }}</h2>
+                                                                  <p class="jk-caption">{{ i18n.t('settings.detail.sessionSummary') }}</p>
+                                                                </header>
+
+                                                                <div class="metrics-grid">
+                                                                  <div class="metric-tile">
+                                                                    <span class="jk-caption">{{ i18n.t('settings.detail.peakViewers') }}</span>
+                                                                    <strong>{{ metrics()?.session?.peakViewers ?? 0 }}</strong>
+                                                                  </div>
+                                                                  <div class="metric-tile">
+                                                                    <span class="jk-caption">{{ 'settings.textMedium' | translate }}</span>
+                                                                    <strong>{{ metrics()?.session?.avgViewers ?? 0 }}</strong>
+                                                                  </div>
+                                                                  <div class="metric-tile">
+                                                                    <span class="jk-caption">{{ i18n.t('settings.detail.messages') }}</span>
+                                                                    <strong>{{ metrics()?.session?.messages ?? 0 }}</strong>
+                                                                  </div>
+                                                                  <div class="metric-tile">
+                                                                    <span class="jk-caption">{{ i18n.t('settings.detail.donations') }}</span>
+                                                                    <strong>{{ metrics()?.donations?.totalCount ?? 0 }}</strong>
+                                                                  </div>
+                                                                  <div class="metric-tile">
+                                                                    <span class="jk-caption">{{ i18n.t('settings.detail.tracks') }}</span>
+                                                                    <strong>{{ metrics()?.music?.totalTracks ?? 0 }}</strong>
+                                                                  </div>
+                                                                </div>
+
+                                                                <div class="cfg-row">
+                                                                  <span class="cfg-label">{{ i18n.t('settings.detail.telegramDigest') }}</span>
+                                                                  <button size="s" type="button" (click)="sendMetrics()" appearance="primary" tuiButton>
+                                                                    {{ metricsSent() ? i18n.t('settings.metricsSent') : i18n.t('settings.metricsSend') }}
+                                                                  </button>
+                                                                </div>
+                                                              </section>
+                                                            }
+
+                                                            @case ('integrations') {
+                                                            <section class="cfg-section">
+                                                              <header class="cfg-head">
+                                                                <h2 class="cfg-title">{{ i18n.t('settings.integrationsTitle') }}</h2>
+                                                                <p class="jk-caption">{{ 'settings.integrationsHint' | translate }}</p>
+                                                              </header>
+
+                                                              <div class="cfg-row">
+                                                                <div class="cfg-text">
+                                                                  <span class="cfg-label">{{ i18n.t('settings.detail.welcomeChatters') }}</span>
+                                                                  <span class="jk-caption">{{ i18n.t('settings.detail.firstMessage') }}</span>
+                                                                </div>
+                                                                <input
+                                                                  [attr.aria-label]="i18n.t('settings.detail.ariaWelcome')"
+                                                                  type="checkbox"
+                                                                  [ngModel]="welcomeEnabled()"
+                                                                  (ngModelChange)="welcomeEnabled.set($event)"
+                                                                  tuiSwitch
+                                                                  />
+                                                                </div>
+
+                                                                <div class="cfg-row">
+                                                                  <span class="cfg-label">{{ i18n.t('settings.detail.welcomeTexts') }}</span>
+                                                                  <tui-textfield class="cfg-control">
                 <textarea
                   [attr.aria-label]="i18n.t('settings.detail.ariaWelcomeTexts')"
                   rows="4"
                   tuiTextarea
                   [value]="welcomeText()"
                   (input)="welcomeText.set(value($event))"
-                                                                ></textarea>
-                                                              </tui-textfield>
-                                                            </div>
-
-                                                            <div class="cfg-row">
-                                                              <div class="cfg-text">
-                                                                <span class="cfg-label">{{ i18n.t('settings.detail.uploadFromFile') }}</span>
-                                                                <span class="jk-caption">{{ i18n.t('settings.detail.onePerLine') }}</span>
-                                                              </div>
-                                                              <label
-                                                                class="background-file"
-                                                                tuiInputFiles
-                                                                (dragover)="$event.preventDefault()"
-                                                                (drop)="onWelcomeDrop($event)"
-                                                              >
-                                                                <input
-                                                                  accept=".txt,text/plain"
-                                                                  appearance="file"
-                                                                  tuiInputFiles
-                                                                  [formControl]="welcomeFileControl"
-                                                                  [maxFileSize]="1024 * 1024"
-                                                                  />
-                                                                  <span>{{ welcomeFileControl.value?.name || i18n.t('settings.detail.chooseImage') }}</span>
-                                                                </label>
-                                                              </div>
-
-                                                              <div class="cfg-row">
-              <span class="cfg-label"
-                                                                >{{ i18n.t('settings.detail.welcomeFormat') }}</span
-                                                              >
-                                                              <button appearance="primary" size="s" type="button" (click)="saveWelcome()" tuiButton>
-                                                                {{ welcomeSaved() ? i18n.t('settings.saved') : i18n.t('settings.detail.saveWelcome') }}
-                                                              </button>
-                                                            </div>
-
-                                                            @for (integration of integrationRows(); track integration.id) {
-                                                              <div class="cfg-row integration-row">
-                                                                <div class="cfg-text">
-                                                                  <span class="cfg-label">{{ integration.name }}</span>
-                                                                  <span class="jk-caption">{{ integration.status }}</span>
+                                                                    ></textarea>
+                                                                  </tui-textfield>
                                                                 </div>
-                                                                <div class="switch-hit">
-                                                                  <input
-                                                                    [attr.aria-label]="i18n.t('settings.detail.ariaIntegration')"
-                                                                    type="checkbox"
-                                                                    [ngModel]="integration.enabled"
-                                                                    (ngModelChange)="toggleIntegrationValue(integration.id, $event)"
-                                                                    tuiSwitch
-                                                                    />
-                  <span
-                    class="switch-hit-area"
-                    (click)="
-                      toggleIntegrationValue(integration.id, !integration.enabled);
-                      $event.preventDefault()
-                    "
-                                                                    ></span>
-                                                                  </div>
-                                                                </div>
-                                                              }
 
-                                                              <div class="cfg-row">
-                                                                <div class="cfg-text">
-                                                                  <span class="cfg-label">{{ i18n.t('settings.detail.donationAlertsAuth') }}</span>
-                                                                  <span class="jk-caption">{{ i18n.t('settings.detail.donationAlertsHint') }}</span>
-                                                                </div>
-                                                                <div class="da-connect">
-                                                                  @if (donationAlertsState()?.state === 'connected') {
-                                                                    <button size="s" type="button" appearance="positive" disabled tuiButton>
-                                                                      {{ i18n.t('settings.connected') }}
-                                                                    </button>
-                                                                  } @else {
-                                                                    <button
-                                                                      size="s"
-                                                                      type="button"
-                                                                      (click)="connectDonationAlerts()"
-                                                                      appearance="jkit-tint"
-                                                                      tuiButton
-                                                                    >
-                                                                      {{ i18n.t('settings.detail.connect') }}
-                                                                    </button>
-                                                                  }
-                                                                  @if (donationError()) {
-                                                                    <span class="jk-caption da-error">{{ donationError() }}</span>
-                                                                  }
-                                                                </div>
-                                                              </div>
-                                                            </section>
-
-                                                            <section class="cfg-section">
-                                                              <header class="cfg-head">
-                                                                <h2 class="cfg-title">{{ i18n.t('settings.detail.webhookUrls') }}</h2>
-                                                                <p class="jk-caption">
-                                                                  {{ i18n.t('settings.detail.webhookHint') }}
-                                                                </p>
-                                                              </header>
-
-                                                              @for (provider of webhookProviders; track provider) {
                                                                 <div class="cfg-row">
                                                                   <div class="cfg-text">
-                                                                    <span class="cfg-label">{{ provider }}</span>
-                                                                    <span class="jk-caption webhook-url">{{ webhookUrl(provider) }}</span>
+                                                                    <span class="cfg-label">{{ i18n.t('settings.detail.uploadFromFile') }}</span>
+                                                                    <span class="jk-caption">{{ i18n.t('settings.detail.onePerLine') }}</span>
                                                                   </div>
-                                                                  <button
-                                                                    size="s"
-                                                                    type="button"
-                                                                    [tuiButtonCopy]="webhookUrl(provider)"
-                                                                    appearance="flat"
-                                                                    tuiButton
+                                                                  <label
+                                                                    class="background-file"
+                                                                    tuiInputFiles
+                                                                    (dragover)="$event.preventDefault()"
+                                                                    (drop)="onWelcomeDrop($event)"
                                                                   >
-                                                                    {{ i18n.t('settings.detail.copyUrl') }}
+                                                                    <input
+                                                                      accept=".txt,text/plain"
+                                                                      appearance="file"
+                                                                      tuiInputFiles
+                                                                      [formControl]="welcomeFileControl"
+                                                                      [maxFileSize]="1024 * 1024"
+                                                                      />
+                                                                      <span>{{ welcomeFileControl.value?.name || i18n.t('settings.detail.chooseImage') }}</span>
+                                                                    </label>
+                                                                  </div>
+
+                                                                  <div class="cfg-row">
+              <span class="cfg-label"
+                                                                    >{{ i18n.t('settings.detail.welcomeFormat') }}</span
+                                                                  >
+                                                                  <button appearance="primary" size="s" type="button" (click)="saveWelcome()" tuiButton>
+                                                                    {{ welcomeSaved() ? i18n.t('settings.saved') : i18n.t('settings.detail.saveWelcome') }}
                                                                   </button>
                                                                 </div>
-                                                              }
-                                                            </section>
-                                                          }
 
-                                                          @case ('systemAlerts') {
-                                                          <section class="cfg-section">
-                                                            <header class="cfg-head">
-                                                              <h2 class="cfg-title">{{ i18n.t('settings.systemAlerts') }}</h2>
-                                                              <p class="jk-caption">{{ i18n.t('settings.systemAlertsHint') }}</p>
-                                                            </header>
-
-                                                            <div class="cfg-row">
-                                                              <div class="cfg-text">
-                                                                <span class="cfg-label">{{ i18n.t('settings.detail.systemMonitoring') }}</span>
-                                                                <span class="jk-caption">{{ i18n.t('settings.detail.systemMonitoringHint') }}</span>
-                                                              </div>
-                                                              <input
-                                                                [attr.aria-label]="i18n.t('settings.detail.ariaSystemNotifications')"
-                                                                type="checkbox"
-                                                                tuiSwitch
-                                                                [checked]="systemAlerts.enabled()"
-                                                                (change)="systemAlerts.enabled.set($any($event.target).checked)"
-                                                                />
-                                                              </div>
-
-                                                              @for (rule of systemAlerts.rules(); track rule.id) {
-                                                                <div class="system-alert-rule">
-                                                                  <div class="system-alert-rule-head">
-                                                                    <input
-                                                                      type="checkbox"
-                                                                      tuiSwitch
-                                                                      [checked]="rule.enabled"
-                                                                      (change)="systemAlerts.update(rule.id, { enabled: $any($event.target).checked })"
-                                                                      />
-                                                                      <strong>{{ rule.label }}</strong>
-                                                                      <tui-textfield class="system-alert-threshold">
-                                                                        <input
-                                                                          tuiInput
-                                                                          type="number"
-                                                                          [value]="rule.threshold"
-                                                                          (input)="updateAlertThreshold(rule, $event)"
-                                                                          />
-                                                                        </tui-textfield>
-                                                                        <span class="jk-caption">{{ rule.unit }}</span>
-                                                                      </div>
-                                                                      <tui-textfield class="system-alert-message">
-                                                                        <input
-                                                                          tuiInput
-                                                                          [value]="rule.message"
-                                                                          (input)="updateAlertMessage(rule, $event)"
-                                                                          />
-                                                                        </tui-textfield>
-                                                                      </div>
-                                                                    }
-
-                                                                    <div class="cfg-row">
-                                                                      <span class="cfg-label">{{ i18n.t('settings.detail.resetRules') }}</span>
-                                                                      <button tuiButton appearance="secondary" size="s" type="button" (click)="systemAlerts.reset()">{{ i18n.t('settings.resetAll') }}</button>
+                                                                @for (integration of integrationRows(); track integration.id) {
+                                                                  <div class="cfg-row integration-row">
+                                                                    <div class="cfg-text">
+                                                                      <span class="cfg-label">{{ integration.name }}</span>
+                                                                      <span class="jk-caption">{{ integration.status }}</span>
                                                                     </div>
+                                                                    <div class="switch-hit">
+                                                                      <input
+                                                                        [attr.aria-label]="i18n.t('settings.detail.ariaIntegration')"
+                                                                        type="checkbox"
+                                                                        [ngModel]="integration.enabled"
+                                                                        (ngModelChange)="toggleIntegrationValue(integration.id, $event)"
+                                                                        tuiSwitch
+                                                                        />
+                                                                      </div>
+                                                                    </div>
+                                                                  }
 
-                                                                    <div class="cfg-row cfg-row-column">
-                                                                      <div class="cfg-head-inline">
-                                                                        <div class="cfg-text">
-                                                                          <span class="cfg-label">{{ i18n.t('settings.detail.autoClips') }}</span>
-                                                                          <span class="jk-caption">{{ i18n.t('settings.detail.createClips') }}</span>
-                                                                        </div>
+                                                                  <div class="cfg-row">
+                                                                    <div class="cfg-text">
+                                                                      <span class="cfg-label">{{ i18n.t('settings.detail.donationAlertsAuth') }}</span>
+                                                                      <span class="jk-caption">{{ i18n.t('settings.detail.donationAlertsHint') }}</span>
+                                                                    </div>
+                                                                    <div class="da-connect">
+                                                                      @if (donationAlertsState()?.state === 'connected') {
+                                                                        <button size="s" type="button" appearance="positive" disabled tuiButton>
+                                                                          {{ i18n.t('settings.connected') }}
+                                                                        </button>
+                                                                      } @else {
+                                                                        <button
+                                                                          size="s"
+                                                                          type="button"
+                                                                          (click)="connectDonationAlerts()"
+                                                                          appearance="jkit-tint"
+                                                                          tuiButton
+                                                                        >
+                                                                          {{ i18n.t('settings.detail.connect') }}
+                                                                        </button>
+                                                                      }
+                                                                      @if (donationError()) {
+                                                                        <span class="jk-caption da-error">{{ donationError() }}</span>
+                                                                      }
+                                                                    </div>
+                                                                  </div>
+                                                                </section>
+
+                                                                <section class="cfg-section">
+                                                                  <header class="cfg-head">
+                                                                    <h2 class="cfg-title">{{ i18n.t('settings.detail.webhookUrls') }}</h2>
+                                                                    <p class="jk-caption">
+                                                                      {{ i18n.t('settings.detail.webhookHint') }}
+                                                                    </p>
+                                                                  </header>
+
+                                                                  @for (provider of webhookProviders; track provider) {
+                                                                    <div class="cfg-row">
+                                                                      <div class="cfg-text">
+                                                                        <span class="cfg-label">{{ provider }}</span>
+                                                                        <span class="jk-caption webhook-url">{{ webhookUrl(provider) }}</span>
+                                                                      </div>
+                                                                      <button
+                                                                        size="s"
+                                                                        type="button"
+                                                                        [tuiButtonCopy]="webhookUrl(provider)"
+                                                                        appearance="flat"
+                                                                        tuiButton
+                                                                      >
+                                                                        {{ i18n.t('settings.detail.copyUrl') }}
+                                                                      </button>
+                                                                    </div>
+                                                                  }
+                                                                </section>
+                                                              }
+
+                                                              @case ('systemAlerts') {
+                                                              <section class="cfg-section">
+                                                                <header class="cfg-head">
+                                                                  <h2 class="cfg-title">{{ i18n.t('settings.systemAlerts') }}</h2>
+                                                                  <p class="jk-caption">{{ i18n.t('settings.systemAlertsHint') }}</p>
+                                                                </header>
+
+                                                                <div class="cfg-row">
+                                                                  <div class="cfg-text">
+                                                                    <span class="cfg-label">{{ i18n.t('settings.detail.systemMonitoring') }}</span>
+                                                                    <span class="jk-caption">{{ i18n.t('settings.detail.systemMonitoringHint') }}</span>
+                                                                  </div>
+                                                                  <input
+                                                                    [attr.aria-label]="i18n.t('settings.detail.ariaSystemNotifications')"
+                                                                    type="checkbox"
+                                                                    tuiSwitch
+                                                                    [ngModel]="systemAlerts.enabled()"
+                                                                    (ngModelChange)="systemAlerts.enabled.set($event)"
+                                                                    [ngModelOptions]="{standalone: true}"
+                                                                    />
+                                                                  </div>
+
+                                                                  @for (rule of systemAlerts.rules(); track rule.id) {
+                                                                    <div class="system-alert-rule">
+                                                                      <div class="system-alert-rule-head">
                                                                         <input
                                                                           type="checkbox"
                                                                           tuiSwitch
-                                                                          [checked]="autoClips.enabled()"
-                                                                          (change)="autoClips.enabled.set($any($event.target).checked)"
+                                                                          [ngModel]="rule.enabled"
+                                                                          (ngModelChange)="systemAlerts.update(rule.id, { enabled: $event })"
+                                                                          [ngModelOptions]="{standalone: true}"
                                                                           />
-                                                                        </div>
-                                                                        <div class="auto-clip-types">
-                                                                          @for (type of autoClipTypes(); track type.id) {
-                                                                            <label>
-                                                                              <input
-                                                                                type="checkbox"
-                                                                                [checked]="autoClips.types().includes(type.id)"
-                                                                                (change)="autoClips.toggleType(type.id)"
-                                                                                tuiCheckbox
-                                                                                />
-                                                                                {{ type.label }}
-                                                                              </label>
-                                                                            }
-                                                                          </div>
-                                                                          <tui-textfield class="auto-clip-cooldown">
+                                                                          <strong>{{ rule.label }}</strong>
+                                                                          <tui-textfield class="system-alert-threshold">
                                                                             <input
                                                                               tuiInput
                                                                               type="number"
-                                                                              [value]="autoClips.cooldownSeconds()"
-                                                                              (input)="autoClips.cooldownSeconds.set(+$any($event.target).value || 0)"
+                                                                              [value]="rule.threshold"
+                                                                              (input)="updateAlertThreshold(rule, $event)"
                                                                               />
                                                                             </tui-textfield>
-                                                                            <span class="jk-caption">{{ i18n.t('settings.detail.clipCooldown') }}</span>
+                                                                            <span class="jk-caption">{{ rule.unit }}</span>
                                                                           </div>
+                                                                          <tui-textfield class="system-alert-message">
+                                                                            <input
+                                                                              tuiInput
+                                                                              [value]="rule.message"
+                                                                              (input)="updateAlertMessage(rule, $event)"
+                                                                              />
+                                                                            </tui-textfield>
+                                                                          </div>
+                                                                        }
+
+                                                                        <div class="cfg-row">
+                                                                          <span class="cfg-label">{{ i18n.t('settings.detail.resetRules') }}</span>
+                                                                          <button tuiButton appearance="secondary" size="s" type="button" (click)="systemAlerts.reset()">{{ i18n.t('settings.resetAll') }}</button>
+                                                                        </div>
+
+                                                                        <div class="cfg-row cfg-row-column">
+                                                                          <div class="cfg-head-inline">
+                                                                            <div class="cfg-text">
+                                                                              <span class="cfg-label">{{ i18n.t('settings.detail.autoClips') }}</span>
+                                                                              <span class="jk-caption">{{ i18n.t('settings.detail.createClips') }}</span>
+                                                                            </div>
+                                                                            <input
+                                                                              type="checkbox"
+                                                                              tuiSwitch
+                                                                              [ngModel]="autoClips.enabled()"
+                                                                              (ngModelChange)="autoClips.enabled.set($event)"
+                                                                              [ngModelOptions]="{standalone: true}"
+                                                                              />
+                                                                            </div>
+                                                                            <div class="auto-clip-types">
+                                                                              @for (type of autoClipTypes(); track type.id) {
+                                                                                <label>
+                                                                                  <input
+                                                                                    type="checkbox"
+                                                                                    [ngModel]="autoClips.types().includes(type.id)"
+                                                                                    (ngModelChange)="autoClips.toggleType(type.id)"
+                                                                                    [ngModelOptions]="{standalone: true}"
+                                                                                    tuiCheckbox
+                                                                                    />
+                                                                                    {{ type.label }}
+                                                                                  </label>
+                                                                                }
+                                                                              </div>
+                                                                              <tui-textfield class="auto-clip-cooldown">
+                                                                                <input
+                                                                                  tuiInput
+                                                                                  type="number"
+                                                                                  [value]="autoClips.cooldownSeconds()"
+                                                                                  (input)="autoClips.cooldownSeconds.set(+$any($event.target).value || 0)"
+                                                                                  />
+                                                                                </tui-textfield>
+                                                                                <span class="jk-caption">{{ i18n.t('settings.detail.clipCooldown') }}</span>
+                                                                              </div>
+
+                                                                              <div class="cfg-row">
+                                                                                <div class="cfg-text">
+                                                                                  <span class="cfg-label">{{ i18n.t('settings.detail.backupSettings') }}</span>
+                                                                                  <span class="jk-caption">{{ i18n.t('settings.detail.backupHint') }}</span>
+                                                                                </div>
+                                                                                <div class="cfg-actions">
+                                                                                  <button tuiButton appearance="secondary" size="s" type="button" (click)="exportSettings()">{{ i18n.t('settings.detail.export') }}</button>
+                                                                                  <label class="import-button" tuiInputFiles>
+                                                                                    <input type="file" tuiInputFiles accept="application/json" (change)="importSettings($event)" />
+                                                                                    <span>{{ i18n.t('settings.detail.import') }}</span>
+                                                                                  </label>
+                                                                                </div>
+                                                                              </div>
+
+                                                                              @if (role.isAdmin()) {
+                                                                                <div class="cfg-row">
+                                                                                  <div class="cfg-text">
+                                                                                    <span class="cfg-label">{{ i18n.t('settings.detail.notificationCheck') }}</span>
+                                                                                    <span class="jk-caption">{{ alertTestStatus() || i18n.t('settings.detail.notificationPermission') }}</span>
+                                                                                  </div>
+                                                                                  <button tuiButton appearance="primary" size="s" type="button" (click)="testSystemNotification()">
+                                                                                    {{ i18n.t('settings.detail.testNotification') }}
+                                                                                  </button>
+                                                                                </div>
+                                                                              }
+                                                                            </section>
+                                                                          }
+
+                                                                          @case ('accounts') {
+                                                                          <section class="cfg-section">
+                                                                            <header class="cfg-head">
+                                                                              <h2 class="cfg-title">{{ i18n.t('settings.accounts') }}</h2>
+                                                                              <p class="jk-caption">{{ i18n.t('settings.detail.savedTwitchAccounts') }}</p>
+                                                                            </header>
+
+                                                                            @for (account of accounts(); track account.login) {
+                                                                              <div class="cfg-row">
+                                                                                <div class="cfg-text">
+                                                                                  <span class="cfg-label">{{ account.displayName }} @{{ account.login }}</span>
+                                                                                  <span class="jk-caption">{{ account.active ? i18n.t('settings.detail.activeAccount') : i18n.t('settings.detail.savedAccount') }}</span>
+                                                                                </div>
+                                                                                <div class="cfg-actions">
+                                                                                  @if (!account.active) {
+                                                                                    <button tuiButton appearance="secondary" size="s" type="button" (click)="switchAccount(account.login)">{{ i18n.t('settings.detail.switchAccount') }}</button>
+                                                                                  }
+                                                                                  <button tuiButton appearance="secondary-destructive" size="s" type="button" (click)="removeAccount(account.login)">{{ 'blog.delete' | translate }}</button>
+                                                                                </div>
+                                                                              </div>
+                                                                            } @empty {
+                                                                            <p class="jk-caption">{{ i18n.t('settings.detail.noSavedAccounts') }}</p>
+                                                                          }
 
                                                                           <div class="cfg-row">
                                                                             <div class="cfg-text">
-                                                                              <span class="cfg-label">{{ i18n.t('settings.detail.backupSettings') }}</span>
-                                                                              <span class="jk-caption">{{ i18n.t('settings.detail.backupHint') }}</span>
+                                                                              <span class="cfg-label">{{ i18n.t('settings.detail.addAccount') }}</span>
+                                                                              <span class="jk-caption">{{ i18n.t('settings.detail.addAccountHint') }}</span>
                                                                             </div>
-                                                                            <div class="cfg-actions">
-                                                                              <button tuiButton appearance="secondary" size="s" type="button" (click)="exportSettings()">{{ i18n.t('settings.detail.export') }}</button>
-                                                                              <label class="import-button" tuiInputFiles>
-                                                                                <input type="file" tuiInputFiles accept="application/json" (change)="importSettings($event)" />
-                                                                                <span>{{ i18n.t('settings.detail.import') }}</span>
-                                                                              </label>
-                                                                            </div>
+                                                                            <button tuiButton appearance="primary" size="s" type="button" (click)="addAccount()">{{ 'commands.add' | translate }}</button>
                                                                           </div>
-
-                                                                          @if (role.isAdmin()) {
-                                                                            <div class="cfg-row">
-                                                                              <div class="cfg-text">
-                                                                                <span class="cfg-label">{{ i18n.t('settings.detail.notificationCheck') }}</span>
-                                                                                <span class="jk-caption">{{ alertTestStatus() || i18n.t('settings.detail.notificationPermission') }}</span>
-                                                                              </div>
-                                                                              <button tuiButton appearance="primary" size="s" type="button" (click)="testSystemNotification()">
-                                                                                {{ i18n.t('settings.detail.testNotification') }}
-                                                                              </button>
-                                                                            </div>
+                                                                          @if (accountStatus()) {
+                                                                            <p class="jk-caption">{{ accountStatus() }}</p>
                                                                           }
                                                                         </section>
                                                                       }
 
-                                                                      @case ('accounts') {
+                                                                      @case ('security') {
                                                                       <section class="cfg-section">
                                                                         <header class="cfg-head">
-                                                                          <h2 class="cfg-title">{{ i18n.t('settings.accounts') }}</h2>
-                                                                          <p class="jk-caption">{{ i18n.t('settings.detail.savedTwitchAccounts') }}</p>
+                                                                          <h2 class="cfg-title">{{ i18n.t('settings.security') }}</h2>
+                                                                          <p class="jk-caption">{{ i18n.t('settings.detail.pinLockHint') }}</p>
                                                                         </header>
 
-                                                                        @for (account of accounts(); track account.login) {
-                                                                          <div class="cfg-row">
-                                                                            <div class="cfg-text">
-                                                                              <span class="cfg-label">{{ account.displayName }} @{{ account.login }}</span>
-                                                                              <span class="jk-caption">{{ account.active ? i18n.t('settings.detail.activeAccount') : i18n.t('settings.detail.savedAccount') }}</span>
-                                                                            </div>
-                                                                            <div class="cfg-actions">
-                                                                              @if (!account.active) {
-                                                                                <button tuiButton appearance="secondary" size="s" type="button" (click)="switchAccount(account.login)">{{ i18n.t('settings.detail.switchAccount') }}</button>
-                                                                              }
-                                                                              <button tuiButton appearance="secondary-destructive" size="s" type="button" (click)="removeAccount(account.login)">{{ 'blog.delete' | translate }}</button>
-                                                                            </div>
-                                                                          </div>
-                                                                        } @empty {
-                                                                        <p class="jk-caption">{{ i18n.t('settings.detail.noSavedAccounts') }}</p>
-                                                                      }
-
-                                                                      <div class="cfg-row">
-                                                                        <div class="cfg-text">
-                                                                          <span class="cfg-label">{{ i18n.t('settings.detail.addAccount') }}</span>
-                                                                          <span class="jk-caption">{{ i18n.t('settings.detail.addAccountHint') }}</span>
-                                                                        </div>
-                                                                        <button tuiButton appearance="primary" size="s" type="button" (click)="addAccount()">{{ 'commands.add' | translate }}</button>
-                                                                      </div>
-                                                                      @if (accountStatus()) {
-                                                                        <p class="jk-caption">{{ accountStatus() }}</p>
-                                                                      }
-                                                                    </section>
-                                                                  }
-
-                                                                  @case ('security') {
-                                                                  <section class="cfg-section">
-                                                                    <header class="cfg-head">
-                                                                      <h2 class="cfg-title">{{ i18n.t('settings.security') }}</h2>
-                                                                      <p class="jk-caption">{{ i18n.t('settings.detail.pinLockHint') }}</p>
-                                                                    </header>
-
-                                                                    <div class="cfg-row">
-                                                                      <div class="cfg-text">
-                                                                        <span class="cfg-label">{{ i18n.t('settings.detail.pin') }}</span>
-                                                                        <span class="jk-caption">{{ appLock.enabled() ? i18n.t('settings.detail.enabled') : i18n.t('settings.detail.notConfigured') }}</span>
-                                                                      </div>
-                                                                      <tui-textfield class="cfg-control">
-                                                                        <input
-                                                                          tuiInput
-                                                                          type="password"
-                                                                          inputmode="numeric"
-                                                                          [attr.placeholder]="i18n.t('settings.detail.pinMin4')"
-                                                                          [value]="lockPin()"
-                                                                          (input)="lockPin.set($any($event.target).value)"
-                                                                          />
-                                                                        </tui-textfield>
-                                                                      </div>
-                                                                      <div class="cfg-row">
-                                                                        <span class="cfg-label">{{ appLock.enabled() ? i18n.t('settings.detail.changePin') : i18n.t('settings.detail.setPin') }}</span>
-                                                                        <button tuiButton appearance="primary" size="s" type="button" (click)="setLockPin()">{{ i18n.t('settings.detail.savePin') }}</button>
-                                                                      </div>
-                                                                      @if (appLock.enabled()) {
                                                                         <div class="cfg-row">
-                                                                          <span class="cfg-label">{{ i18n.t('settings.detail.autoLock') }}</span>
-                                                                          <tui-textfield class="cfg-control">
-                                                                            <input
-                                                                              tuiInput
-                                                                              type="number"
-                                                                              [value]="appLock.timeoutMinutes()"
-                                                                              (input)="appLock.setTimeoutMinutes(+$any($event.target).value)"
-                                                                              />
-                                                                            </tui-textfield>
-                                                                            <span class="jk-caption">{{ i18n.t('settings.detail.idleMinutes') }}</span>
+                                                                          <div class="cfg-text">
+                                                                            <span class="cfg-label">{{ i18n.t('settings.detail.pin') }}</span>
+                                                                            <span class="jk-caption">{{ appLock.enabled() ? i18n.t('settings.detail.enabled') : i18n.t('settings.detail.notConfigured') }}</span>
                                                                           </div>
-                                                                          <div class="cfg-row">
-                                                                            <span class="cfg-label">{{ i18n.t('settings.detail.lockNow') }}</span>
-                                                                            <button tuiButton appearance="secondary" size="s" type="button" (click)="lockNow()">{{ i18n.t('settings.detail.lock') }}</button>
-                                                                          </div>
-                                                                          <div class="cfg-row">
-                                                                            <span class="cfg-label">{{ i18n.t('settings.detail.disablePin') }}</span>
-                                                                            <button tuiButton appearance="secondary-destructive" size="s" type="button" (click)="disableLock()">{{ 'settings.disconnect' | translate }}</button>
-                                                                          </div>
-                                                                        }
-                                                                        @if (lockStatus()) {
-                                                                          <p class="jk-caption">{{ lockStatus() }}</p>
-                                                                        }
-
-                                                                        <header class="cfg-head recovery-head">
-                                                                          <h2 class="cfg-title">{{ i18n.t('settings.detail.messagingKeys') }}</h2>
-                                                                          <p class="jk-caption">{{ i18n.t('settings.detail.recoveryHint') }}</p>
-                                                                        </header>
-                                                                        <div class="cfg-row">
-                                                                          <span class="cfg-label">{{ i18n.t('settings.detail.backupPassword') }}</span>
                                                                           <tui-textfield class="cfg-control">
                                                                             <input
                                                                               tuiInput
                                                                               type="password"
-                                                                              [attr.placeholder]="i18n.t('settings.detail.passwordMin8')"
-                                                                              [value]="recoveryPassword()"
-                                                                              (input)="recoveryPassword.set($any($event.target).value)"
+                                                                              inputmode="numeric"
+                                                                              [attr.placeholder]="i18n.t('settings.detail.pinMin4')"
+                                                                              [value]="lockPin()"
+                                                                              (input)="lockPin.set($any($event.target).value)"
                                                                               />
                                                                             </tui-textfield>
                                                                           </div>
-                                                                          <div class="cfg-actions recovery-actions">
-                                                                            <button tuiButton appearance="primary" size="s" type="button" [disabled]="recoveryBusy()" (click)="saveRecovery()">
-                                                                              {{ i18n.t('settings.detail.saveBackup') }}
-                                                                            </button>
-                                                                            <button tuiButton appearance="secondary" size="s" type="button" [disabled]="recoveryBusy()" (click)="restoreRecovery()">
-                                                                              {{ i18n.t('settings.detail.restore') }}
-                                                                            </button>
+                                                                          <div class="cfg-row">
+                                                                            <span class="cfg-label">{{ appLock.enabled() ? i18n.t('settings.detail.changePin') : i18n.t('settings.detail.setPin') }}</span>
+                                                                            <button tuiButton appearance="primary" size="s" type="button" (click)="setLockPin()">{{ i18n.t('settings.detail.savePin') }}</button>
                                                                           </div>
-                                                                          @if (recoveryStatus()) {
-                                                                            <p class="jk-caption">{{ recoveryStatus() }}</p>
+                                                                          @if (appLock.enabled()) {
+                                                                            <div class="cfg-row">
+                                                                              <span class="cfg-label">{{ i18n.t('settings.detail.autoLock') }}</span>
+                                                                              <tui-textfield class="cfg-control">
+                                                                                <input
+                                                                                  tuiInput
+                                                                                  type="number"
+                                                                                  [value]="appLock.timeoutMinutes()"
+                                                                                  (input)="appLock.setTimeoutMinutes(+$any($event.target).value)"
+                                                                                  />
+                                                                                </tui-textfield>
+                                                                                <span class="jk-caption">{{ i18n.t('settings.detail.idleMinutes') }}</span>
+                                                                              </div>
+                                                                              <div class="cfg-row">
+                                                                                <span class="cfg-label">{{ i18n.t('settings.detail.lockNow') }}</span>
+                                                                                <button tuiButton appearance="secondary" size="s" type="button" (click)="lockNow()">{{ i18n.t('settings.detail.lock') }}</button>
+                                                                              </div>
+                                                                              <div class="cfg-row">
+                                                                                <span class="cfg-label">{{ i18n.t('settings.detail.disablePin') }}</span>
+                                                                                <button tuiButton appearance="secondary-destructive" size="s" type="button" (click)="disableLock()">{{ 'settings.disconnect' | translate }}</button>
+                                                                              </div>
+                                                                            }
+                                                                            @if (lockStatus()) {
+                                                                              <p class="jk-caption">{{ lockStatus() }}</p>
+                                                                            }
+
+                                                                            <header class="cfg-head recovery-head">
+                                                                              <h2 class="cfg-title">{{ i18n.t('settings.detail.messagingKeys') }}</h2>
+                                                                              <p class="jk-caption">{{ i18n.t('settings.detail.recoveryHint') }}</p>
+                                                                            </header>
+                                                                            <div class="cfg-row">
+                                                                              <span class="cfg-label">{{ i18n.t('settings.detail.backupPassword') }}</span>
+                                                                              <tui-textfield class="cfg-control">
+                                                                                <input
+                                                                                  tuiInput
+                                                                                  type="password"
+                                                                                  [attr.placeholder]="i18n.t('settings.detail.passwordMin8')"
+                                                                                  [value]="recoveryPassword()"
+                                                                                  (input)="recoveryPassword.set($any($event.target).value)"
+                                                                                  />
+                                                                                </tui-textfield>
+                                                                              </div>
+                                                                              <div class="cfg-actions recovery-actions">
+                                                                                <button tuiButton appearance="primary" size="s" type="button" [disabled]="recoveryBusy()" (click)="saveRecovery()">
+                                                                                  {{ i18n.t('settings.detail.saveBackup') }}
+                                                                                </button>
+                                                                                <button tuiButton appearance="secondary" size="s" type="button" [disabled]="recoveryBusy()" (click)="restoreRecovery()">
+                                                                                  {{ i18n.t('settings.detail.restore') }}
+                                                                                </button>
+                                                                              </div>
+                                                                              @if (recoveryStatus()) {
+                                                                                <p class="jk-caption">{{ recoveryStatus() }}</p>
+                                                                              }
+                                                                            </section>
+                                                                          }
+
+                                                                          @case ('about') {
+                                                                          <section class="cfg-section">
+                                                                            <header class="cfg-head">
+                                                                              <h2 class="cfg-title">{{ i18n.t('settings.about') }}</h2>
+                                                                              <p class="jk-caption">{{ i18n.t('settings.aboutHint') }}</p>
+                                                                            </header>
+
+                                                                            <div class="cfg-row">
+                                                                              <span class="cfg-label">{{ i18n.t('settings.version') }}</span>
+                                                                              <span class="jk-caption">{{ desktopUpdate.currentVersion() || '—' }}</span>
+                                                                            </div>
+
+                                                                            <div class="cfg-row">
+                                                                              <span class="cfg-label">{{ i18n.t('settings.detail.updateMode') }}</span>
+                                                                              <tui-segmented
+                                                                                [activeItemIndex]="desktopUpdate.autoCheck() ? 0 : 1"
+                                                                                (activeItemIndexChange)="desktopUpdate.setAutoCheck($event === 0)"
+                                                                              >
+                                                                                <button type="button" (click)="desktopUpdate.setAutoCheck(true)">{{ i18n.t('settings.detail.automatic') }}</button>
+                                                                                <button type="button" (click)="desktopUpdate.setAutoCheck(false)">{{ i18n.t('settings.detail.manual') }}</button>
+                                                                              </tui-segmented>
+                                                                            </div>
+                                                                            @if (desktopUpdate.rollbackVersion(); as rollbackVersion) {
+                                                                              <div class="cfg-row">
+                                                                                <div class="cfg-text">
+                                                                                  <span class="cfg-label">{{ i18n.t('settings.detail.rollback') }}</span>
+                                                                                  <span class="jk-caption">{{ i18n.t('settings.rollbackHint', { version: rollbackVersion }) }}</span>
+                                                                                </div>
+                                                                                <button
+                                                                                  tuiButton
+                                                                                  appearance="secondary-destructive"
+                                                                                  size="s"
+                                                                                  type="button"
+                                                                                  [disabled]="desktopUpdate.rollbackBusy()"
+                                                                                  (click)="desktopUpdate.rollback()"
+                                                                                >
+                                                                                  {{ i18n.t('settings.detail.rollBack') }}
+                                                                                </button>
+                                                                              </div>
+                                                                            }
+                                                                            <div class="cfg-row">
+                                                                              <div class="cfg-text">
+                                                                                <span class="cfg-label">{{ i18n.t('settings.updates') }}</span>
+                                                                                <span class="jk-caption">{{ i18n.t('settings.updatesHint') }}</span>
+                                                                              </div>
+                                                                              <div class="background-actions">
+                                                                                @if (desktopUpdate.available()) {
+                                                                                  <button
+                                                                                    appearance="primary"
+                                                                                    size="s"
+                                                                                    tuiButton
+                                                                                    type="button"
+                                                                                    [disabled]="desktopUpdate.installing()"
+                                                                                    (click)="desktopUpdate.install()"
+                                                                                  >
+                                                                                    {{ i18n.t('settings.installUpdate') }} {{ desktopUpdate.version() }}
+                                                                                  </button>
+                                                                                } @else {
+                                                                                  <button
+                                                                                    appearance="flat"
+                                                                                    size="s"
+                                                                                    tuiButton
+                                                                                    type="button"
+                                                                                    [disabled]="desktopUpdate.checking()"
+                                                                                    (click)="desktopUpdate.check(true)"
+                                                                                  >
+                                                                                    {{
+                                                                                    desktopUpdate.checking()
+                                                                                    ? i18n.t('settings.checkingUpdate')
+                                                                                    : i18n.t('settings.checkUpdate')
+                                                                                  }}
+                                                                                </button>
+                                                                              }
+                                                                            </div>
+                                                                          </div>
+
+                                                                          @if (desktopUpdate.installing()) {
+                                                                            <p class="jk-caption">
+                                                                              {{ i18n.t('settings.updating') }} ·
+                                                                              {{ desktopUpdate.formatBytes(desktopUpdate.downloaded()) }} /
+                                                                              {{ desktopUpdate.formatBytes(desktopUpdate.total()) }}
+                                                                            </p>
+                                                                            <div
+                                                                              class="update-progress"
+                                                                              role="progressbar"
+                                                                              [attr.aria-valuenow]="desktopUpdate.progress()"
+                                                                              aria-valuemin="0"
+                                                                              aria-valuemax="100"
+                                                                            >
+                                                                              <span [style.width.%]="desktopUpdate.progress()"></span>
+                                                                            </div>
+                                                                          }
+                                                                          @if (desktopUpdate.checked() && !desktopUpdate.available() && !desktopUpdate.error()) {
+                                                                            <p class="jk-caption">{{ i18n.t('settings.noUpdates') }}</p>
+                                                                          }
+                                                                          @if (desktopUpdate.error()) {
+                                                                            <p class="error-text">{{ desktopUpdate.error() }}</p>
                                                                           }
                                                                         </section>
                                                                       }
 
-                                                                      @case ('about') {
+                                                                      @case ('accessibility') {
                                                                       <section class="cfg-section">
                                                                         <header class="cfg-head">
-                                                                          <h2 class="cfg-title">{{ i18n.t('settings.about') }}</h2>
-                                                                          <p class="jk-caption">{{ i18n.t('settings.aboutHint') }}</p>
+                                                                          <h2 class="cfg-title">{{ i18n.t('settings.accessibilityTitle') }}</h2>
+                                                                          <p class="jk-caption">{{ i18n.t('settings.accessibilityHint') }}</p>
                                                                         </header>
 
                                                                         <div class="cfg-row">
-                                                                          <span class="cfg-label">{{ i18n.t('settings.version') }}</span>
-                                                                          <span class="jk-caption">{{ desktopUpdate.currentVersion() || '—' }}</span>
-                                                                        </div>
+                                                                          <div class="cfg-text">
+                                                                            <span class="cfg-label">{{ i18n.t('settings.reduceMotion') }}</span>
+                                                                            <span class="jk-caption">{{ i18n.t('settings.reduceMotionHint') }}</span>
+                                                                          </div>
+                                                                          <input
+                                                                            [attr.aria-label]="i18n.t('settings.reduceMotion')"
+                                                                            type="checkbox"
+                                                                            [formControl]="reducedMotionControl"
+                                                                            tuiSwitch
+                                                                            />
+                                                                          </div>
 
-                                                                        <div class="cfg-row">
-                                                                          <span class="cfg-label">{{ i18n.t('settings.detail.updateMode') }}</span>
-                                                                          <tui-segmented
-                                                                            [activeItemIndex]="desktopUpdate.autoCheck() ? 0 : 1"
-                                                                            (activeItemIndexChange)="desktopUpdate.setAutoCheck($event === 0)"
-                                                                          >
-                                                                            <button type="button" (click)="desktopUpdate.setAutoCheck(true)">{{ i18n.t('settings.detail.automatic') }}</button>
-                                                                            <button type="button" (click)="desktopUpdate.setAutoCheck(false)">{{ i18n.t('settings.detail.manual') }}</button>
-                                                                          </tui-segmented>
-                                                                        </div>
-                                                                        @if (desktopUpdate.rollbackVersion(); as rollbackVersion) {
                                                                           <div class="cfg-row">
                                                                             <div class="cfg-text">
-                                                                              <span class="cfg-label">{{ i18n.t('settings.detail.rollback') }}</span>
-                                                                              <span class="jk-caption">{{ i18n.t('settings.rollbackHint', { version: rollbackVersion }) }}</span>
+                                                                              <span class="cfg-label">{{ i18n.t('settings.highContrast') }}</span>
+                                                                              <span class="jk-caption">{{ i18n.t('settings.highContrastHint') }}</span>
                                                                             </div>
-                                                                            <button
-                                                                              tuiButton
-                                                                              appearance="secondary-destructive"
-                                                                              size="s"
-                                                                              type="button"
-                                                                              [disabled]="desktopUpdate.rollbackBusy()"
-                                                                              (click)="desktopUpdate.rollback()"
-                                                                            >
-                                                                              {{ i18n.t('settings.detail.rollBack') }}
-                                                                            </button>
-                                                                          </div>
+                                                                            <input
+                                                                              [attr.aria-label]="i18n.t('settings.highContrast')"
+                                                                              type="checkbox"
+                                                                              [formControl]="highContrastControl"
+                                                                              tuiSwitch
+                                                                              />
+                                                                            </div>
+
+                                                                            <div class="cfg-row">
+                                                                              <span class="cfg-label">{{ i18n.t('settings.textSize') }}</span>
+                                                                              <tui-segmented
+                                                                                [activeItemIndex]="textSizeIndex()"
+                                                                                (activeItemIndexChange)="setTextSize($event)"
+                                                                              >
+                                                                                <button type="button">S</button>
+                                                                                <button type="button">M</button>
+                                                                                <button type="button">L</button>
+                                                                              </tui-segmented>
+                                                                            </div>
+                                                                          </section>
                                                                         }
-                                                                        <div class="cfg-row">
-                                                                          <div class="cfg-text">
-                                                                            <span class="cfg-label">{{ i18n.t('settings.updates') }}</span>
-                                                                            <span class="jk-caption">{{ i18n.t('settings.updatesHint') }}</span>
-                                                                          </div>
-                                                                          <div class="background-actions">
-                                                                            @if (desktopUpdate.available()) {
-                                                                              <button
-                                                                                appearance="primary"
-                                                                                size="s"
-                                                                                tuiButton
-                                                                                type="button"
-                                                                                [disabled]="desktopUpdate.installing()"
-                                                                                (click)="desktopUpdate.install()"
-                                                                              >
-                                                                                {{ i18n.t('settings.installUpdate') }} {{ desktopUpdate.version() }}
-                                                                              </button>
-                                                                            } @else {
-                                                                              <button
-                                                                                appearance="flat"
-                                                                                size="s"
-                                                                                tuiButton
-                                                                                type="button"
-                                                                                [disabled]="desktopUpdate.checking()"
-                                                                                (click)="desktopUpdate.check(true)"
-                                                                              >
-                                                                                {{
-                                                                                desktopUpdate.checking()
-                                                                                ? i18n.t('settings.checkingUpdate')
-                                                                                : i18n.t('settings.checkUpdate')
-                                                                              }}
-                                                                            </button>
-                                                                          }
-                                                                        </div>
-                                                                      </div>
-
-                                                                      @if (desktopUpdate.installing()) {
-                                                                        <p class="jk-caption">
-                                                                          {{ i18n.t('settings.updating') }} ·
-                                                                          {{ desktopUpdate.formatBytes(desktopUpdate.downloaded()) }} /
-                                                                          {{ desktopUpdate.formatBytes(desktopUpdate.total()) }}
-                                                                        </p>
-                                                                        <div
-                                                                          class="update-progress"
-                                                                          role="progressbar"
-                                                                          [attr.aria-valuenow]="desktopUpdate.progress()"
-                                                                          aria-valuemin="0"
-                                                                          aria-valuemax="100"
-                                                                        >
-                                                                          <span [style.width.%]="desktopUpdate.progress()"></span>
-                                                                        </div>
                                                                       }
-                                                                      @if (desktopUpdate.checked() && !desktopUpdate.available() && !desktopUpdate.error()) {
-                                                                        <p class="jk-caption">{{ i18n.t('settings.noUpdates') }}</p>
-                                                                      }
-                                                                      @if (desktopUpdate.error()) {
-                                                                        <p class="error-text">{{ desktopUpdate.error() }}</p>
-                                                                      }
-                                                                    </section>
-                                                                  }
-
-                                                                  @case ('accessibility') {
-                                                                  <section class="cfg-section">
-                                                                    <header class="cfg-head">
-                                                                      <h2 class="cfg-title">{{ i18n.t('settings.accessibilityTitle') }}</h2>
-                                                                      <p class="jk-caption">{{ i18n.t('settings.accessibilityHint') }}</p>
-                                                                    </header>
-
-                                                                    <div class="cfg-row">
-                                                                      <div class="cfg-text">
-                                                                        <span class="cfg-label">{{ i18n.t('settings.reduceMotion') }}</span>
-                                                                        <span class="jk-caption">{{ i18n.t('settings.reduceMotionHint') }}</span>
-                                                                      </div>
-                                                                      <input
-                                                                        [attr.aria-label]="i18n.t('settings.reduceMotion')"
-                                                                        type="checkbox"
-                                                                        [formControl]="reducedMotionControl"
-                                                                        tuiSwitch
-                                                                        />
-                                                                      </div>
-
-                                                                      <div class="cfg-row">
-                                                                        <div class="cfg-text">
-                                                                          <span class="cfg-label">{{ i18n.t('settings.highContrast') }}</span>
-                                                                          <span class="jk-caption">{{ i18n.t('settings.highContrastHint') }}</span>
-                                                                        </div>
-                                                                        <input
-                                                                          [attr.aria-label]="i18n.t('settings.highContrast')"
-                                                                          type="checkbox"
-                                                                          [formControl]="highContrastControl"
-                                                                          tuiSwitch
-                                                                          />
-                                                                        </div>
-
-                                                                        <div class="cfg-row">
-                                                                          <span class="cfg-label">{{ i18n.t('settings.textSize') }}</span>
-                                                                          <tui-segmented
-                                                                            [activeItemIndex]="textSizeIndex()"
-                                                                            (activeItemIndexChange)="setTextSize($event)"
-                                                                          >
-                                                                            <button type="button">S</button>
-                                                                            <button type="button">M</button>
-                                                                            <button type="button">L</button>
-                                                                          </tui-segmented>
-                                                                        </div>
-                                                                      </section>
-                                                                    }
-                                                                  }
+                                                                    </div>
+                                                                  </div>
                                                                 </div>
-                                                              </div>
-                                                            </div>

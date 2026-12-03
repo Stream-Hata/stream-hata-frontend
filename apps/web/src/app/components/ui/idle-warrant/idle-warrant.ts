@@ -77,7 +77,8 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 		.hand { fill: url(#w-skin); stroke: #4a2c24; stroke-width: 3; }
 		.arm { fill: none; stroke: #536b4b; stroke-width: 18; stroke-linecap: round; }
 		.wave-line { fill: none; stroke: var(--accent-primary); stroke-width: 4; stroke-linecap: round; opacity: .7; animation: w-lines 1.2s ease-in-out infinite; }
-		.wave-arm { transform-box: fill-box; transform-origin: 62px 137px; animation: w-wave 1.2s ease-in-out infinite; }
+		/* The arm is drawn in the SVG viewBox coordinates; fill-box made its pivot land outside the shoulder. */
+		.wave-arm { transform-box: view-box; transform-origin: 62px 137px; animation: w-wave 1.2s ease-in-out infinite; }
 		.eyes { transform-box: fill-box; transform-origin: center; animation: w-blink 5s ease-in-out infinite; }
 		.laptop-base, .laptop-screen { fill: #2a173d; stroke: #160b20; stroke-width: 3; }
 		.laptop-display { fill: var(--accent-primary); opacity: .85; }

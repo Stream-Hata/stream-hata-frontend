@@ -343,18 +343,6 @@ export default class SettingsPage {
 		window.dispatchEvent(new Event('streamhata-cat-summon'));
 	}
 
-	toggleIdleCat(): void {
-		this.appSettings.idleCat.update((value) => !value);
-	}
-
-	toggleSidebarHeader(): void {
-		this.appSettings.showSidebarHeader.update((value) => !value);
-	}
-
-	setSidebarHeader(value: boolean): void {
-		this.appSettings.showSidebarHeader.set(value);
-	}
-
 	onVirusSwitch(): void {
 		if (!this.onboarding.virusMode()) {
 			return;

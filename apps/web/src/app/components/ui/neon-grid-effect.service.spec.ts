@@ -62,6 +62,11 @@ describe('neon grid effect service', () => {
 			height: 180,
 			toJSON: () => ({}),
 		}));
+		Object.defineProperties(page, {
+			clientWidth: { configurable: true, value: 320 },
+			clientHeight: { configurable: true, value: 180 },
+			scrollHeight: { configurable: true, value: 180 },
+		});
 		const card = document.createElement('section');
 		card.className = 'jk-card';
 		const neighbor = document.createElement('section');
@@ -139,6 +144,57 @@ describe('neon grid effect service', () => {
 		service.connect(document, '.main-scroll');
 		service.setEnabled(false);
 		expect(document.querySelector('.jk-neon-grid-overlay')).toBeNull();
+		page.remove();
+	});
+
+	it('cancels the animated grid when reduced motion is enabled', () => {
+		Object.defineProperty(window, 'matchMedia', {
+			configurable: true,
+			value: vi.fn(() => ({ matches: false })),
+		});
+		const frame = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(1);
+		const cancelFrame = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined);
+		const page = document.createElement('div');
+		page.className = 'main-scroll';
+		document.body.append(page);
+		service.connect(document, '.main-scroll');
+		const scheduledFrames = frame.mock.calls.length;
+
+		service.setReducedMotion(true);
+
+		expect(frame).toHaveBeenCalledTimes(scheduledFrames);
+		expect(cancelFrame).toHaveBeenCalledWith(1);
+		page.remove();
+	});
+
+	it('sends an animated grid ripple from the clicked point', () => {
+		Object.defineProperty(window, 'matchMedia', { configurable: true, value: vi.fn(() => ({ matches: false })) });
+		vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(1);
+		const page = document.createElement('div');
+		page.className = 'main-scroll';
+		page.getBoundingClientRect = vi.fn(() => ({
+			x: 0,
+			y: 0,
+			top: 0,
+			left: 0,
+			right: 320,
+			bottom: 180,
+			width: 320,
+			height: 180,
+			toJSON: () => ({}),
+		}));
+		Object.defineProperties(page, {
+			clientWidth: { configurable: true, value: 320 },
+			clientHeight: { configurable: true, value: 180 },
+			scrollHeight: { configurable: true, value: 180 },
+		});
+		document.body.append(page);
+		service.connect(document, '.main-scroll');
+		const click = new MouseEvent('click', { bubbles: true, clientX: 72, clientY: 64 });
+		page.dispatchEvent(click);
+
+		expect(drawHead).toHaveBeenCalled();
+		expect(document.querySelector('.jk-neon-grid-overlay')).not.toBeNull();
 		page.remove();
 	});
 });

@@ -48,7 +48,7 @@ html[data-tauri] .settings-nav {
 	padding: var(--space-lg);
 	border: 1px solid var(--border-divider);
 	border-radius: var(--radius-lg);
-	background: var(--surface-elevated-1);
+	background: color-mix(in srgb, var(--surface-elevated-1) 76%, transparent);
 }
 
 .cfg-head + .cfg-row {
@@ -269,17 +269,6 @@ html[data-tauri] .settings-nav {
 	display: inline-flex;
 }
 
-.sidebar-switch-hit input {
-	pointer-events: none;
-}
-
-.sidebar-switch-hit-area {
-	position: absolute;
-	z-index: 2;
-	cursor: pointer;
-	inset: -8px;
-}
-
 .update-progress {
 	overflow: hidden;
 	height: 7px;
@@ -305,17 +294,6 @@ html[data-tauri] .settings-nav {
 .switch-hit {
 	position: relative;
 	display: inline-flex;
-}
-
-.switch-hit input {
-	pointer-events: none;
-}
-
-.switch-hit-area {
-	position: absolute;
-	z-index: 3;
-	cursor: pointer;
-	inset: -8px;
 }
 
 

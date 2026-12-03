@@ -110,13 +110,11 @@
 	background:
 		linear-gradient(145deg, color-mix(in srgb, var(--accent-primary) 3%, transparent), transparent 58%),
 		color-mix(in srgb, var(--surface-elevated-1) 65%, transparent);
-	backdrop-filter: blur(4px);
 	box-shadow: var(--elevation-subtle);
 }
 
 .jk-page :is([class*='card'], [class*='panel'], .settings-grid, .cfg-row, .form-section, .widget-preview) {
 	background-color: color-mix(in srgb, var(--surface-elevated-1) 65%, transparent) !important;
-	backdrop-filter: blur(4px);
 }
 
 .jk-neon-grid-overlay {
@@ -444,7 +442,6 @@
 	border: 1px solid var(--border-normal);
 	border-radius: var(--radius-lg);
 	background: color-mix(in srgb, var(--surface-elevated-1) 94%, transparent);
-	backdrop-filter: blur(14px);
 }
 
 .jk-workspace-nav-item {
@@ -565,7 +562,6 @@
 	border: 1px solid var(--border-normal);
 	border-radius: var(--radius-lg);
 	background: color-mix(in srgb, var(--surface-base) 94%, transparent);
-	backdrop-filter: blur(14px);
 	box-shadow: 0 12px 26px -22px rgb(0 0 0 / 65%);
 	transition: opacity var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-standard), visibility var(--motion-fast);
 }
@@ -680,8 +676,7 @@
 	margin: calc(-1 * var(--page-gutter, var(--space-xl))) calc(-1 * var(--page-gutter, var(--space-xl))) var(--space-xl);
 	padding: var(--page-gutter, var(--space-xl));
 	border-bottom: 1px solid var(--border-divider);
-	background: color-mix(in srgb, var(--surface-base) 82%, transparent);
-	backdrop-filter: blur(18px);
+	background: var(--surface-base);
 	box-shadow: 0 14px 28px -26px rgb(0 0 0 / 60%);
 }
 

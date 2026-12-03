@@ -16,12 +16,19 @@ interface GridState {
 	maxRadius: number;
 }
 
+interface Ripple {
+	x: number;
+	y: number;
+	startedAt: number;
+}
+
 interface CardGrid {
 	card: HTMLElement;
 	overlay: HTMLDivElement;
 	canvas: HTMLCanvasElement;
 	context: CanvasRenderingContext2D | null;
 	state: GridState;
+	ripples: Ripple[];
 	width: number;
 	height: number;
 	contentHeight: number;
@@ -40,7 +47,9 @@ export class NeonGridEffectService {
 	private readonly grids = new Map<HTMLElement, CardGrid>();
 	private readonly frames = new Map<HTMLElement, number>();
 	private readonly activeCards = new Set<HTMLElement>();
+	private scrollFrame = 0;
 	private enabled = true;
+	private reducedMotion = false;
 	private selector = '.jk-card';
 	private root: Document | HTMLElement | null = null;
 	private installed = false;
@@ -61,6 +70,10 @@ export class NeonGridEffectService {
 		fromEvent<PointerEvent>(root, 'pointerout', { passive: true })
 			.pipe(filter((event) => !event.relatedTarget), takeUntilDestroyed(this.destroyRef))
 			.subscribe(() => this.releaseActiveCards());
+
+		fromEvent<MouseEvent>(root, 'click', { passive: true })
+			.pipe(takeUntilDestroyed(this.destroyRef))
+			.subscribe((event) => this.onClick(event));
 
 		fromEvent(window, 'blur')
 			.pipe(takeUntilDestroyed(this.destroyRef))
@@ -119,6 +132,21 @@ export class NeonGridEffectService {
 		else this.clearAll();
 	}
 
+	setReducedMotion(reducedMotion: boolean): void {
+		if (this.reducedMotion === reducedMotion) return;
+		this.reducedMotion = reducedMotion;
+		for (const grid of this.grids.values()) {
+			if (this.isReducedMotion()) {
+				this.cancelFrame(grid.card);
+				grid.ripples = [];
+				grid.state.radius = grid.state.maxRadius;
+				this.drawGrid(grid);
+			} else if (grid.visible && this.enabled) {
+				this.startPropagation(grid, grid.pointerInside ? grid.state.target : grid.state.origin);
+			}
+		}
+	}
+
 	private discoverCards(): void {
 		if (!this.enabled || !this.root) return;
 		if (this.root instanceof HTMLElement && this.root.matches(this.selector)) this.ensureCardGrid(this.root);
@@ -160,6 +188,7 @@ export class NeonGridEffectService {
 				radius: 0,
 				maxRadius: width + contentHeight,
 			},
+			ripples: [],
 			width: 0,
 			height: 0,
 			contentHeight: 0,
@@ -171,7 +200,7 @@ export class NeonGridEffectService {
 		this.resizeObserver?.observe(card);
 		this.intersectionObserver?.observe(card);
 		this.positionOverlay(grid);
-		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		if (this.isReducedMotion()) {
 			this.resizeGrid(grid);
 			grid.state.radius = grid.state.maxRadius;
 			this.drawGrid(grid);
@@ -199,6 +228,32 @@ export class NeonGridEffectService {
 			if (!hoveredSet.has(activeCard)) this.releaseCard(activeCard);
 		}
 		for (const card of hoveredCards) this.updateCardPointer(card, event);
+	}
+
+	private onClick(event: MouseEvent): void {
+		if (!this.enabled || this.isReducedMotion() || document.body.classList.contains('overlay-mode')) return;
+		for (const card of this.matchingAncestors(event.target)) {
+			const grid = this.grids.get(card) ?? this.ensureCardGrid(card);
+			const bounds = card.getBoundingClientRect();
+			grid.ripples.push({
+				x: event.clientX - bounds.left,
+				y: event.clientY - bounds.top + (card.matches('.main-scroll') ? card.scrollTop : 0),
+				startedAt: performance.now(),
+			});
+			if (grid.ripples.length > 3) grid.ripples.shift();
+			if (!this.frames.has(card)) this.animateRipples(grid);
+			else this.drawGrid(grid);
+		}
+	}
+
+	private animateRipples(grid: CardGrid): void {
+		const tick = (timestamp: number): void => {
+			grid.ripples = grid.ripples.filter((ripple) => timestamp - ripple.startedAt < 720);
+			this.drawGrid(grid);
+			if (grid.ripples.length) this.frames.set(grid.card, requestAnimationFrame(tick));
+			else this.frames.delete(grid.card);
+		};
+		this.frames.set(grid.card, requestAnimationFrame(tick));
 	}
 
 	private matchingAncestors(target: EventTarget | null): HTMLElement[] {
@@ -238,6 +293,14 @@ export class NeonGridEffectService {
 	}
 
 	private onScroll(): void {
+		if (this.scrollFrame) return;
+		this.scrollFrame = requestAnimationFrame(() => {
+			this.scrollFrame = 0;
+			this.paintScrolledGrids();
+		});
+	}
+
+	private paintScrolledGrids(): void {
 		for (const grid of this.grids.values()) {
 			if (!grid.card.matches('.main-scroll')) {
 				this.positionOverlay(grid);
@@ -310,7 +373,7 @@ export class NeonGridEffectService {
 		grid.state.radius = 0;
 		grid.hasStarted = true;
 		this.drawGrid(grid);
-		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		if (this.isReducedMotion()) {
 			grid.state.radius = grid.state.maxRadius;
 			this.drawGrid(grid);
 			return;
@@ -329,13 +392,14 @@ export class NeonGridEffectService {
 			else {
 				this.frames.delete(grid.card);
 				if (this.pointerDistance(grid) > 0.5) this.followPointer(grid);
+				else if (grid.ripples.length) this.animateRipples(grid);
 			}
 		};
 		this.frames.set(grid.card, requestAnimationFrame(tick));
 	}
 
 	private followPointer(grid: CardGrid): void {
-		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		if (this.isReducedMotion()) {
 			grid.state.cursor = { ...grid.state.target };
 			this.drawGrid(grid);
 			return;
@@ -344,8 +408,13 @@ export class NeonGridEffectService {
 		const tick = (): void => {
 			this.followCursor(grid);
 			this.drawGrid(grid);
-			if (this.pointerDistance(grid) > 0.5) this.frames.set(grid.card, requestAnimationFrame(tick));
-			else this.frames.delete(grid.card);
+			if (this.pointerDistance(grid) > 0.5) {
+				this.frames.set(grid.card, requestAnimationFrame(tick));
+			}
+			else {
+				this.frames.delete(grid.card);
+				if (grid.ripples.length) this.animateRipples(grid);
+			}
 		};
 		this.frames.set(grid.card, requestAnimationFrame(tick));
 	}
@@ -382,9 +451,33 @@ export class NeonGridEffectService {
 				x: state.cursor.x,
 				y: state.cursor.y - (grid.card.matches('.main-scroll') ? grid.card.scrollTop : 0),
 			};
-			this.drawPointerHighlight(grid, context, cursor);
+			this.drawPointerHighlight(grid, context, cursor, accent);
 		}
+		this.drawRipples(grid, context, width, height, accent);
 		context.shadowBlur = 0;
+	}
+
+	private drawRipples(
+		grid: CardGrid,
+		context: CanvasRenderingContext2D,
+		width: number,
+		height: number,
+		accent: string,
+	): void {
+		const now = performance.now();
+		const offsetY = grid.card.matches('.main-scroll') ? grid.card.scrollTop : 0;
+		context.lineWidth = 1.5;
+		for (const ripple of grid.ripples) {
+			const progress = Math.min(1, (now - ripple.startedAt) / 720);
+			const radius = 12 + progress * Math.max(width, height) * 0.45;
+			const alpha = 1 - progress;
+			context.strokeStyle = `color-mix(in srgb, ${accent} ${alpha * 100}%, transparent)`;
+			context.shadowColor = accent;
+			context.shadowBlur = 12 * (1 - progress);
+			context.beginPath();
+			context.arc(ripple.x, ripple.y - offsetY, radius, 0, Math.PI * 2);
+			context.stroke();
+		}
 	}
 
 	private syncReveal(grid: CardGrid): void {
@@ -453,11 +546,15 @@ export class NeonGridEffectService {
 		}
 	}
 
-	private drawPointerHighlight(grid: CardGrid, context: CanvasRenderingContext2D, pointer: Point): void {
+	private drawPointerHighlight(
+		grid: CardGrid,
+		context: CanvasRenderingContext2D,
+		pointer: Point,
+		accent: string,
+	): void {
 		const { x: pointerX, y: pointerY } = pointer;
 		const { width, height } = grid;
 		const subtle = grid.overlay.classList.contains('jk-neon-grid-overlay--subtle');
-		const accent = this.accentColor(grid.card);
 		const reach = GRID_SIZE * 3.5;
 		const minX = Math.max(0, Math.floor((pointerX - reach - GRID_SIZE) / GRID_SIZE) * GRID_SIZE);
 		const maxX = Math.min(width, Math.ceil((pointerX + reach + GRID_SIZE) / GRID_SIZE) * GRID_SIZE);
@@ -467,6 +564,8 @@ export class NeonGridEffectService {
 		context.shadowColor = accent;
 		context.shadowBlur = subtle ? 5 : 14;
 
+		const strokes: Point[][] = Array.from({ length: 5 }, () => []);
+		const heads: Point[] = [];
 		for (let x = minX; x <= maxX; x += GRID_SIZE) {
 			for (let y = minY; y <= maxY; y += GRID_SIZE) {
 				for (const [dx, dy] of [[1, 0], [0, 1]] as const) {
@@ -478,26 +577,28 @@ export class NeonGridEffectService {
 					if (distance > reach) continue;
 
 					const intensity = Math.exp(-distance / (GRID_SIZE * 2));
-					const alpha = intensity * (subtle ? 0.28 : 0.7);
-					const length = Math.hypot(endX - x, endY - y);
-					const closestT = length === 0
-						? 0.5
-						: Math.max(0, Math.min(1, ((closestX - x) * dx + (closestY - y) * dy) / length));
-					const gradient = context.createLinearGradient(x, y, endX, endY);
-					gradient.addColorStop(0, `color-mix(in srgb, ${accent} ${alpha * 16}%, transparent)`);
-					gradient.addColorStop(closestT, `color-mix(in srgb, white ${alpha * 100}%, ${accent})`);
-					gradient.addColorStop(1, `color-mix(in srgb, ${accent} ${alpha * 16}%, transparent)`);
-					context.strokeStyle = gradient;
-					context.beginPath();
-					context.moveTo(x, y);
-					context.lineTo(endX, endY);
-					context.stroke();
+					const bucket = Math.max(0, Math.min(4, Math.floor(intensity * 5)));
+					strokes[bucket].push({ x, y }, { x: endX, y: endY });
 					if (distance < GRID_SIZE * 0.6) {
-						this.drawBeamHead(context, closestX, closestY, alpha, subtle, accent);
+						heads.push({ x: closestX, y: closestY });
 					}
 				}
 			}
 		}
+		for (let bucket = 0; bucket < strokes.length; bucket++) {
+			const segments = strokes[bucket];
+			if (!segments.length) continue;
+			context.globalAlpha = (bucket + 1) / strokes.length * (subtle ? 0.28 : 0.7);
+			context.strokeStyle = accent;
+			context.beginPath();
+			for (let index = 0; index < segments.length; index += 2) {
+				context.moveTo(segments[index].x, segments[index].y);
+				context.lineTo(segments[index + 1].x, segments[index + 1].y);
+			}
+			context.stroke();
+		}
+		context.globalAlpha = 1;
+		for (const head of heads) this.drawBeamHead(context, head.x, head.y, subtle ? 0.28 : 0.7, subtle, accent);
 	}
 
 	private beamGradient(
@@ -538,6 +639,10 @@ export class NeonGridEffectService {
 		return getComputedStyle(element).getPropertyValue('--accent-primary').trim() || 'rgb(150, 90, 255)';
 	}
 
+	private isReducedMotion(): boolean {
+		return this.reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	}
+
 	private releaseCard(card: HTMLElement): void {
 		if (!this.activeCards.delete(card)) return;
 		const grid = this.grids.get(card);
@@ -571,6 +676,8 @@ export class NeonGridEffectService {
 	}
 
 	private clearAll(): void {
+		if (this.scrollFrame) cancelAnimationFrame(this.scrollFrame);
+		this.scrollFrame = 0;
 		this.activeCards.clear();
 		for (const [card, grid] of this.grids) {
 			this.cancelFrame(card);

@@ -229,7 +229,8 @@
 	padding: 0 var(--space-lg);
 	border-bottom: 1px solid var(--border-divider);
 	background: color-mix(in srgb, var(--surface-base) 82%, transparent);
-	backdrop-filter: blur(18px);
+
+	/* main-scroll is a separate grid row, so blur adds WebView repaint work without revealing useful content. */
 }
 
 .burger {

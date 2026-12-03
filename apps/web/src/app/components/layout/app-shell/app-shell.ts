@@ -555,6 +555,7 @@ export default class AppShell {
 		this.observeStickyOffsets();
 		afterNextRender(() => this.neonGridEffect.connect(document, '.main-scroll'));
 		effect(() => this.neonGridEffect.setEnabled(this.appSettings.neonGrid()));
+		effect(() => this.neonGridEffect.setReducedMotion(this.appSettings.reducedMotion()));
 		this.router.events
 			.pipe(
 				filter(
