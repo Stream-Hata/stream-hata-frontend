@@ -98,14 +98,14 @@ html[data-tauri] .switch-hit input[tuiSwitch] {
 
 .jk-page-header {
 	position: sticky;
-	top: calc(var(--layout-header) + 4px);
+	top: 0;
 	z-index: 20;
 	align-items: flex-start;
 	padding: var(--space-sm);
 	border: 1px solid var(--border-normal);
 	border-radius: var(--radius-lg);
-	background: color-mix(in srgb, var(--surface-elevated-1) 92%, transparent);
-	backdrop-filter: blur(14px);
+	background: color-mix(in srgb, var(--surface-elevated-1) 82%, transparent);
+	backdrop-filter: blur(18px);
 }
 
 .jk-page-actions {
@@ -197,7 +197,7 @@ html[data-tauri] .switch-hit input[tuiSwitch] {
 
 @media (width <= 600px) {
 	.jk-page-header {
-		top: var(--space-xs);
+		top: 0;
 	}
 }
 

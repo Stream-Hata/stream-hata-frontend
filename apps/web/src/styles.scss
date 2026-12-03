@@ -662,8 +662,8 @@ html[data-tauri] {
 }
 
 html[data-tauri] .topbar {
-	background: var(--surface-elevated-1);
-	backdrop-filter: none;
+	background: color-mix(in srgb, var(--surface-base) 82%, transparent);
+	backdrop-filter: blur(18px);
 }
 
 html[data-tauri] .sidebar,

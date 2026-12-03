@@ -354,7 +354,7 @@
 
 .jk-page-header {
 	position: sticky;
-	top: 0.625rem;
+	top: 0;
 	z-index: 35;
 	display: flex;
 	gap: var(--space-xl);
@@ -363,8 +363,8 @@
 	margin: calc(-1 * var(--page-gutter, var(--space-xl))) calc(-1 * var(--page-gutter, var(--space-xl))) var(--space-xl);
 	padding: var(--page-gutter, var(--space-xl));
 	border-bottom: 1px solid var(--border-divider);
-	background: color-mix(in srgb, var(--surface-base) 99%, transparent);
-	backdrop-filter: blur(14px);
+	background: color-mix(in srgb, var(--surface-base) 82%, transparent);
+	backdrop-filter: blur(18px);
 	box-shadow: 0 14px 28px -26px rgb(0 0 0 / 60%);
 }
 

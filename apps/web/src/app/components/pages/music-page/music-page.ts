@@ -1,7 +1,7 @@
 import type { HttpErrorResponse } from '@angular/common/http';
 import type { MusicControlAction } from '@api/music.service';
 import type { MusicListResponse, Track } from '@shared/types/music';
-import { afterNextRender, Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { AppSettingsService } from '@api/app-settings.service';
 import { DesktopHotkeysService } from '@api/desktop-hotkeys.service';
@@ -17,9 +17,12 @@ import {
 	TuiTableThead,
 } from '@taiga-ui/addon-table';
 import { TuiButton, TuiIcon, TuiInput, TuiSlider, TuiTextfield } from '@taiga-ui/core';
+import { TuiBadge } from '@taiga-ui/kit';
 import { catchError, firstValueFrom, merge, of, switchMap, timer } from 'rxjs';
 import { FeatureStatusNotice } from '../../ui/feature-status-notice';
 import { UnstableBadge } from '../../ui/unstable-badge/unstable-badge';
+
+type MusicTab = 'tracks' | 'streamer' | 'favorites' | 'shortcuts';
 
 interface GroupedStreamerTrack {
 	track: Track;
@@ -103,6 +106,7 @@ const EMPTY: MusicListResponse = {
 
 @Component({
 	imports: [
+		TuiBadge,
 		TuiButton,
 		TuiIcon,
 		TuiInput,
@@ -129,6 +133,7 @@ export default class MusicPage {
 	private readonly destroyRef = inject(DestroyRef);
 	private readonly refresh = signal(0);
 
+	readonly tab = signal<MusicTab>('tracks');
 	readonly link = signal('');
 	readonly playlistLink = signal('');
 	readonly streamerTrackLink = signal('');
@@ -140,7 +145,7 @@ export default class MusicPage {
 	readonly queueingTrackId = signal<string | null>(null);
 	readonly queueError = signal('');
 	readonly filter = signal('');
-	readonly musicToolsPinned = signal(false);
+	readonly musicToolsPinned = computed(() => this.tab() === 'tracks');
 	readonly stickySearchOpen = signal(false);
 	readonly adding = signal(false);
 	readonly error = signal<string | null>(null);
@@ -342,26 +347,9 @@ export default class MusicPage {
 			});
 	}
 
-	constructor() {
-		afterNextRender(() => {
-			const scroller = document.querySelector<HTMLElement>('.main-scroll');
-			if (!scroller) return;
-
-			const syncPinnedState = (): void => {
-				const trigger = document.querySelector<HTMLElement>('.music-library-search-trigger');
-				if (!trigger) {
-					this.musicToolsPinned.set(false);
-					return;
-				}
-				this.musicToolsPinned.set(
-					trigger.getBoundingClientRect().bottom <= scroller.getBoundingClientRect().top + 8,
-				);
-			};
-
-			scroller.addEventListener('scroll', syncPinnedState, { passive: true });
-			this.destroyRef.onDestroy(() => scroller.removeEventListener('scroll', syncPinnedState));
-			syncPinnedState();
-		});
+	selectTab(tab: MusicTab): void {
+		this.tab.set(tab);
+		this.stickySearchOpen.set(false);
 	}
 
 	toggleStickySearch(): void {
