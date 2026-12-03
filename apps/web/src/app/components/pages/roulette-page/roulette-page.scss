@@ -78,3 +78,142 @@ app-roulette-stage {
 	display: block;
 	width: 100%;
 }
+
+
+/* Roulette: give the game stage priority and keep its controls easy to reach. */
+.roulette-layout {
+	grid-template-columns: minmax(0, 1.45fr) minmax(18rem, 0.55fr);
+	gap: var(--space-lg);
+}
+
+.roulette-board {
+	gap: var(--space-lg);
+	min-width: 0;
+	padding: clamp(1rem, 2.4vw, 2rem);
+	border-color: var(--border-strong);
+	background:
+		radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--accent-primary) 10%, transparent), transparent 58%),
+		var(--surface-elevated-1);
+	box-shadow: 0 24px 56px -44px rgb(0 0 0 / 75%);
+}
+
+.roulette-controls {
+	gap: var(--space-md);
+	padding-top: var(--space-md);
+	border-top: 1px solid var(--border-divider);
+}
+
+.roulette-mode {
+	width: min(100%, 18rem);
+}
+
+.roulette-controls button {
+	min-width: 10rem;
+}
+
+.roulette-side {
+	gap: var(--space-md);
+	min-width: 0;
+}
+
+.roulette-summary,
+.roulette-history {
+	min-width: 0;
+	padding: var(--space-lg);
+	border-color: var(--border-normal);
+	background: var(--surface-elevated-1);
+}
+
+.roulette-summary h2,
+.roulette-history h2 {
+	margin: 0 0 var(--space-xs);
+}
+
+.roulette-summary > .jk-caption {
+	padding-top: var(--space-xs);
+	border-top: 1px solid var(--border-divider);
+	line-height: 1.45;
+}
+
+.roulette-history-row {
+	gap: var(--space-2xs);
+	padding: var(--space-sm);
+	border: 1px solid transparent;
+	border-bottom-color: var(--border-divider);
+	border-radius: var(--radius-md);
+	transition:
+		background-color var(--motion-fast) var(--ease-standard),
+		border-color var(--motion-fast) var(--ease-standard),
+		transform var(--motion-fast) var(--ease-standard);
+}
+
+.roulette-history-row:hover,
+.roulette-history-row:focus-visible {
+	border-color: var(--border-strong);
+	background: var(--surface-base);
+	transform: translateX(2px);
+}
+
+.roulette-history-row:focus-visible {
+	outline: 2px solid var(--accent-primary);
+	outline-offset: 2px;
+}
+
+.roulette-history-row:last-child {
+	border-bottom-color: transparent;
+}
+
+.roulette-history-title {
+	font-weight: 600;
+}
+
+.roulette-error {
+	margin: 0;
+	padding: var(--space-sm) var(--space-md);
+	border: 1px solid color-mix(in srgb, var(--status-negative) 28%, transparent);
+	border-radius: var(--radius-md);
+	background: color-mix(in srgb, var(--status-negative) 8%, transparent);
+}
+
+@media (width <= 1024px) {
+	.roulette-layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.roulette-side {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (width <= 640px) {
+	.roulette-board {
+		padding: var(--space-md);
+	}
+
+	.roulette-controls {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.roulette-mode,
+	.roulette-controls button {
+		width: 100%;
+		max-width: none;
+	}
+
+	.roulette-side {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.roulette-summary,
+	.roulette-history {
+		padding: var(--space-md);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.roulette-history-row {
+		transition: none;
+	}
+}

@@ -584,7 +584,12 @@ export default class GamesPage {
 		this.pageControl.setValue(page, { emitEvent: false });
 		this.load();
 		this.updateQueryParams(page);
-		window.scrollTo({ top: 0, behavior: 'smooth' });
+		const scrollContainer = document.querySelector<HTMLElement>('.main-scroll');
+		if (scrollContainer) {
+			scrollContainer.scrollTo({ top: 0, behavior: 'smooth' });
+		} else {
+			window.scrollTo({ top: 0, behavior: 'smooth' });
+		}
 	}
 
 	goToPage(): void {

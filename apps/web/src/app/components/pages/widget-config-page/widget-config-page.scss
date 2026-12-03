@@ -390,3 +390,154 @@
 	padding-right: 2.4rem !important;
 	padding-left: 2.9rem !important;
 }
+
+
+/* Widget settings: clear control groups, stable preview, and compact responsive rows. */
+.config-page {
+	--config-control-width: 16rem;
+}
+
+.config-grid {
+	grid-template-columns: minmax(0, 1.2fr) minmax(21rem, 0.8fr);
+	gap: var(--space-2xl);
+}
+
+.config-panel {
+	gap: var(--space-md);
+}
+
+.cfg-section {
+	padding: clamp(1rem, 2vw, 1.5rem);
+	border: 1px solid var(--border-normal);
+	border-radius: var(--radius-lg);
+	background: var(--surface-elevated-1);
+	box-shadow: 0 18px 42px -36px rgb(0 0 0 / 65%);
+}
+
+.cfg-head {
+	gap: var(--space-2xs);
+	margin-bottom: var(--space-sm);
+	padding-bottom: var(--space-sm);
+	border-bottom: 1px solid var(--border-divider);
+}
+
+.cfg-title {
+	margin: 0;
+}
+
+.cfg-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, var(--config-control-width));
+	gap: var(--space-lg);
+	min-height: 60px;
+}
+
+.cfg-row-column {
+	grid-template-columns: minmax(0, 1fr);
+	align-items: stretch;
+}
+
+.cfg-control,
+.cfg-slider {
+	justify-self: end;
+	width: 100%;
+	max-width: var(--config-control-width);
+}
+
+.cfg-row > tui-textfield,
+.cfg-row > tui-segmented,
+.cfg-row > .scene-background-actions {
+	justify-self: end;
+	max-width: 100%;
+}
+
+.cfg-row-column > tui-textfield,
+.cfg-row-column > tui-segmented,
+.cfg-row-column > .scene-background-actions,
+.cfg-row-column > .font-upload {
+	width: 100%;
+	max-width: none;
+}
+
+.preview-panel {
+	top: calc(var(--layout-header) + 0.625rem);
+	gap: var(--space-md);
+	padding: var(--space-lg);
+	border-color: var(--border-strong);
+	box-shadow: 0 24px 54px -40px rgb(0 0 0 / 75%);
+}
+
+.preview-head {
+	min-height: 2rem;
+}
+
+.preview-stage {
+	min-height: 320px;
+	border: 1px solid var(--border-divider);
+}
+
+@media (width <= 1024px) {
+	.config-grid {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-lg);
+	}
+
+	.preview-panel {
+		order: 0;
+	}
+}
+
+@media (width <= 760px) {
+	.config-grid {
+		gap: var(--space-md);
+	}
+
+	.cfg-section {
+		padding: var(--space-md);
+	}
+
+	.cfg-row {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 12rem);
+		gap: var(--space-sm);
+		align-items: center;
+	}
+
+	.cfg-row-column {
+		grid-template-columns: minmax(0, 1fr);
+		align-items: stretch;
+	}
+
+	.cfg-control,
+	.cfg-slider,
+	.config-page tui-textfield {
+		width: 100%;
+		min-width: 0;
+	}
+
+	.preview-stage {
+		min-height: 240px;
+		padding: var(--space-md);
+	}
+}
+
+@media (width <= 480px) {
+	.cfg-row {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-xs);
+		align-items: start;
+	}
+
+	.cfg-control,
+	.cfg-slider,
+	.cfg-row > tui-textfield,
+	.cfg-row > tui-segmented,
+	.cfg-row > .scene-background-actions {
+		justify-self: stretch;
+		width: 100%;
+		max-width: none;
+	}
+
+	.preview-panel {
+		padding: var(--space-md);
+	}
+}

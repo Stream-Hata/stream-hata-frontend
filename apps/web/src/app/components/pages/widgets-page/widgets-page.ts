@@ -1,3 +1,4 @@
+import type { HttpErrorResponse } from '@angular/common/http';
 import type { WidgetConfig } from '@api/widgets.service';
 import type { RouletteConfig } from '@shared/types/roulette';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
@@ -126,8 +127,13 @@ export default class WidgetsPage {
 					}
 					this.widgetToken.set(token);
 				},
-				error: () => {
-					this.tokenError.set('Не удалось создать токен. Проверь, что ты вошёл в приложение.');
+				error: (error: HttpErrorResponse) => {
+					const message = error.status === 401
+						? this.i18n.t('widgetsPage.tokenAuthError')
+						: error.status >= 500
+							? this.i18n.t('widgetsPage.tokenServerError')
+							: this.i18n.t('widgetsPage.tokenRequestError', { status: error.status || '—' });
+					this.tokenError.set(message);
 					this.tokenBusy.set(false);
 				},
 				complete: () => this.tokenBusy.set(false),

@@ -276,7 +276,7 @@ html[data-tauri] .switch-hit input[tuiSwitch] {
 
 .automation-nav {
 	position: sticky;
-	top: 0;
+	top: 0.625rem;
 	display: grid;
 	gap: 4px;
 	padding: var(--space-xs);
@@ -346,7 +346,7 @@ html[data-tauri] .switch-hit input[tuiSwitch] {
 
 .commands-sticky-actions {
 	position: sticky;
-	top: 0;
+	top: 0.625rem;
 	z-index: 45;
 	grid-column: 1 / -1;
 	display: flex;
@@ -382,7 +382,11 @@ html[data-tauri] .switch-hit input[tuiSwitch] {
 }
 
 .command-tools-mode .automation-nav {
-	top: 64px;
+	top: 0.625rem;
+}
+
+.command-tools-pinned .automation-nav {
+	top: calc(56px + 1.25rem);
 }
 
 .automation-shell > .automation-grid,
@@ -412,7 +416,7 @@ html[data-tauri] .switch-hit input[tuiSwitch] {
 
 	.automation-nav {
 		position: sticky;
-		top: 0;
+		top: 0.625rem;
 		display: flex;
 		gap: 4px;
 		overflow-x: auto;
@@ -421,7 +425,11 @@ html[data-tauri] .switch-hit input[tuiSwitch] {
 	}
 
 	.command-tools-mode .automation-nav {
-		top: 64px;
+		top: 0.625rem;
+	}
+
+	.command-tools-pinned .automation-nav {
+		top: calc(56px + 1.25rem);
 	}
 
 	.automation-nav-item {

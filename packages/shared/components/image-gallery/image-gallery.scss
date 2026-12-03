@@ -118,9 +118,12 @@
 }
 
 .image-gallery-viewer-image {
+	display: block;
 	object-fit: contain;
-	max-width: calc(100vw - 144px);
-	max-height: calc(100dvh - 96px);
+	width: min(calc(100vw - 144px), 1600px);
+	max-width: none;
+	height: min(calc(100dvh - 96px), 1000px);
+	max-height: none;
 }
 
 .image-gallery-viewer-image.viewer-image-next {
@@ -177,8 +180,8 @@
 	}
 
 	.image-gallery-viewer-image {
-		max-width: calc(100vw - 88px);
-		max-height: calc(100dvh - 88px);
+		width: calc(100vw - 112px);
+		height: calc(100dvh - 96px);
 	}
 
 	.image-gallery-viewer-arrow {

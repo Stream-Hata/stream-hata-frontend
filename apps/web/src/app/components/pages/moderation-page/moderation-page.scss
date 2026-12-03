@@ -159,3 +159,149 @@
 		grid-template-columns: minmax(0, 1fr);
 	}
 }
+
+
+/* Moderation workspace: settings stay scannable while the action log remains in view. */
+.moderation-grid {
+	grid-template-columns: minmax(21rem, 0.82fr) minmax(0, 1.18fr);
+	gap: var(--space-lg);
+}
+
+.filters-card,
+.log-section {
+	min-width: 0;
+	border: 1px solid var(--border-normal);
+	border-radius: var(--radius-lg);
+	background: var(--surface-elevated-1);
+	box-shadow: 0 18px 42px -36px rgb(0 0 0 / 65%);
+}
+
+.filters-card {
+	gap: 0;
+	padding: var(--space-lg);
+}
+
+.log-section {
+	position: sticky;
+	top: calc(var(--layout-header) + 0.625rem);
+	overflow: hidden;
+	max-height: calc(100dvh - var(--layout-header) - 1.25rem);
+	padding: var(--space-lg);
+}
+
+.log-section h2 {
+	margin: 0;
+}
+
+.log-section .table-wrap {
+	overflow: auto;
+	max-height: calc(100dvh - var(--layout-header) - 6rem);
+}
+
+.dry-run-row {
+	margin-bottom: var(--space-sm);
+	padding: var(--space-md);
+}
+
+.cfg-row {
+	gap: var(--space-lg);
+	min-height: 56px;
+}
+
+.cfg-row:has(tui-segmented),
+.cfg-row:has(.cfg-control) {
+	flex-direction: column;
+	align-items: start;
+}
+
+.cfg-control,
+.cfg-slider {
+	width: min(100%, 14rem);
+}
+
+.words-editor {
+	gap: var(--space-md);
+	border-top: 1px solid var(--border-divider);
+	border-bottom-color: var(--border-divider);
+	margin-block: var(--space-sm);
+	padding-block: var(--space-lg);
+}
+
+.words-head {
+	align-items: center;
+}
+
+.words-toolbar {
+	gap: var(--space-xs);
+}
+
+.words-file {
+	display: inline-flex;
+	gap: var(--space-xs);
+	align-items: center;
+	min-width: 0;
+	min-height: 2.5rem;
+	cursor: pointer;
+}
+
+.words-textarea textarea {
+	min-height: 14rem;
+	font-family: var(--tui-font-text-mono);
+	line-height: 1.55;
+}
+
+.words-import {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: var(--space-sm);
+}
+
+.words-preset,
+.words-url {
+	width: 100%;
+	min-width: 0;
+}
+
+.name-cell {
+	overflow: hidden;
+	max-width: 12rem;
+	text-overflow: ellipsis;
+}
+
+@media (width <= 1024px) {
+	.moderation-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.log-section {
+		position: static;
+		max-height: none;
+	}
+
+	.log-section .table-wrap {
+		max-height: min(60vh, 36rem);
+	}
+}
+
+@media (width <= 560px) {
+	.filters-card,
+	.log-section {
+		padding: var(--space-md);
+	}
+
+	.words-import {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.words-import > button {
+		width: 100%;
+	}
+
+	.words-toolbar > button {
+		flex: 1 1 auto;
+	}
+
+	.log-section .table-wrap {
+		overflow-x: auto;
+	}
+}
