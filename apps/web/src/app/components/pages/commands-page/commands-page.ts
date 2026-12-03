@@ -35,7 +35,7 @@ import {
 	TuiTextfield,
 } from '@taiga-ui/core';
 import { TuiBadge, TuiChevron, TuiDataListWrapper, TuiSwitch, TuiTextarea } from '@taiga-ui/kit';
-import { catchError, firstValueFrom, merge, of, switchMap, timer } from 'rxjs';
+import { catchError, firstValueFrom, fromEvent, merge, of, switchMap, timer } from 'rxjs';
 
 const TRIGGER_ACTIONS: { action: string; description: string }[] = [
 	{ action: 'say', description: 'Сообщение в чат' },
@@ -671,6 +671,27 @@ export default class CommandsPage {
 	private triggersLoaded = false;
 
 	constructor() {
+		fromEvent<KeyboardEvent>(window, 'keydown')
+			.pipe(takeUntilDestroyed(this.destroyRef))
+			.subscribe((event) => {
+				if (
+					this.tab() !== 'commands' ||
+					!event.ctrlKey ||
+					(event.key.toLowerCase() !== 'l' && event.code !== 'KeyL')
+				) {
+					return;
+				}
+				event.preventDefault();
+				event.stopPropagation();
+				if (this.commandToolsPinned()) {
+					this.stickySearchOpen.set(true);
+					requestAnimationFrame(() =>
+						document.querySelector<HTMLInputElement>('.command-sticky-search input')?.focus(),
+					);
+					return;
+				}
+				document.querySelector<HTMLInputElement>('.command-search input')?.focus();
+			});
 		afterNextRender(() => {
 			const scroller = document.querySelector<HTMLElement>('.main-scroll');
 			if (!scroller) return;
@@ -681,9 +702,7 @@ export default class CommandsPage {
 					this.commandToolsPinned.set(false);
 					return;
 				}
-				this.commandToolsPinned.set(
-					trigger.getBoundingClientRect().bottom <= scroller.getBoundingClientRect().top + 8,
-				);
+				this.commandToolsPinned.set(this.isSearchCoveredByStickyHeader(scroller, trigger));
 			};
 
 			scroller.addEventListener('scroll', syncPinnedState, { passive: true });
@@ -712,10 +731,17 @@ export default class CommandsPage {
 			const scroller = document.querySelector<HTMLElement>('.main-scroll');
 			const trigger = document.querySelector<HTMLElement>('.commands-search-trigger');
 			if (!scroller || !trigger || tab !== 'commands') return;
-			this.commandToolsPinned.set(
-				trigger.getBoundingClientRect().bottom <= scroller.getBoundingClientRect().top + 8,
-			);
+			this.commandToolsPinned.set(this.isSearchCoveredByStickyHeader(scroller, trigger));
 		});
+	}
+
+	private isSearchCoveredByStickyHeader(scroller: HTMLElement, trigger: HTMLElement): boolean {
+		const headerHeight =
+			Number.parseFloat(getComputedStyle(scroller).getPropertyValue('--sticky-page-header-height')) || 0;
+		return (
+			trigger.getBoundingClientRect().bottom <=
+			scroller.getBoundingClientRect().top + headerHeight + 8
+		);
 	}
 
 	toggleStickySearch(): void {

@@ -1,4 +1,4 @@
-<div class="jk-page automation-shell" [class.command-tools-mode]="tab() === 'commands'" [class.command-tools-pinned]="commandToolsPinned()">
+<div class="jk-page automation-shell jk-workspace-shell" [class.jk-workspace-actions-pinned]="commandToolsPinned()">
   <header class="jk-page-header">
     <div class="jk-page-header-text">
       <h1 class="jk-h1">{{ ('commands.title' | translate) }}</h1>
@@ -21,10 +21,10 @@
     </div>
   </header>
 
-  <nav class="automation-nav" [attr.aria-label]="('commands.title' | translate)">
+  <nav class="automation-nav jk-workspace-nav" [attr.aria-label]="('commands.title' | translate)">
     <button
       type="button"
-      class="automation-nav-item"
+      class="automation-nav-item jk-workspace-nav-item"
       appearance="flat"
       tuiButton
       [class.selected]="tab() === 'commands'"
@@ -33,11 +33,11 @@
     >
       <tui-icon icon="@tui.terminal" />
       <span>{{ 'commands.commands' | translate }}</span>
-      <span class="automation-nav-count" tuiBadge>{{ commands().commands.length }}</span>
+      <span class="automation-nav-count jk-workspace-nav-count" tuiBadge>{{ commands().commands.length }}</span>
     </button>
     <button
       type="button"
-      class="automation-nav-item"
+      class="automation-nav-item jk-workspace-nav-item"
       appearance="flat"
       tuiButton
       [class.selected]="tab() === 'timers'"
@@ -46,11 +46,11 @@
     >
       <tui-icon icon="@tui.clock-3" />
       <span>{{ 'commands.timers' | translate }}</span>
-      <span class="automation-nav-count" tuiBadge>{{ timers().timers.length }}</span>
+      <span class="automation-nav-count jk-workspace-nav-count" tuiBadge>{{ timers().timers.length }}</span>
     </button>
     <button
       type="button"
-      class="automation-nav-item"
+      class="automation-nav-item jk-workspace-nav-item"
       appearance="flat"
       tuiButton
       [class.selected]="tab() === 'triggers'"
@@ -59,11 +59,11 @@
     >
       <tui-icon icon="@tui.zap" />
       <span>{{ 'commands.triggers' | translate }}</span>
-      <span class="automation-nav-count" tuiBadge>{{ triggerDraft().length }}</span>
+      <span class="automation-nav-count jk-workspace-nav-count" tuiBadge>{{ triggerDraft().length }}</span>
     </button>
     <button
       type="button"
-      class="automation-nav-item"
+      class="automation-nav-item jk-workspace-nav-item"
       appearance="flat"
       tuiButton
       [class.selected]="tab() === 'rewards'"
@@ -72,11 +72,11 @@
     >
       <tui-icon icon="@tui.gift" />
       <span>{{ 'commands.rewards' | translate }}</span>
-      <span class="automation-nav-count" tuiBadge>{{ twitchRewards().rewards.length }}</span>
+      <span class="automation-nav-count jk-workspace-nav-count" tuiBadge>{{ twitchRewards().rewards.length }}</span>
     </button>
     <button
       type="button"
-      class="automation-nav-item"
+      class="automation-nav-item jk-workspace-nav-item"
       appearance="flat"
       tuiButton
       [class.selected]="tab() === 'variables'"
@@ -85,11 +85,11 @@
     >
       <tui-icon icon="@tui.variable" />
       <span>{{ 'commands.variables' | translate }}</span>
-      <span class="automation-nav-count" tuiBadge>{{ customVariables().variables.length }}</span>
+      <span class="automation-nav-count jk-workspace-nav-count" tuiBadge>{{ customVariables().variables.length }}</span>
     </button>
     <button
       type="button"
-      class="automation-nav-item"
+      class="automation-nav-item jk-workspace-nav-item"
       appearance="flat"
       tuiButton
       [class.selected]="tab() === 'telegram'"
@@ -98,14 +98,14 @@
     >
       <tui-icon icon="@tui.send" />
       <span>Telegram</span>
-      <span class="automation-nav-count" tuiBadge>{{ telegramCommands().commands.length }}</span>
+      <span class="automation-nav-count jk-workspace-nav-count" tuiBadge>{{ telegramCommands().commands.length }}</span>
     </button>
   </nav>
 
   @if (tab() === 'commands') {
     <div
-      class="commands-sticky-actions"
-      [class.commands-sticky-actions-visible]="commandToolsPinned()"
+      class="commands-sticky-actions jk-workspace-actions"
+      [class.jk-workspace-actions-visible]="commandToolsPinned()"
       [attr.inert]="commandToolsPinned() ? null : ''"
       [attr.aria-hidden]="!commandToolsPinned()"
     >

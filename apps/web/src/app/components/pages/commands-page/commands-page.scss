@@ -16,6 +16,11 @@
 	min-width: 0;
 }
 
+.command-sticky-search {
+	flex: 1;
+	min-width: min(220px, 42vw);
+}
+
 .table-wrap {
 	overflow: hidden;
 	border: 1px solid var(--border-normal);
@@ -266,127 +271,6 @@ html[data-tauri] .switch-hit input[tuiSwitch] {
 	inset: 0;
 }
 
-/* Section navigation is separate from row actions so it reads as the workspace structure. */
-.automation-shell {
-	display: grid;
-	grid-template-columns: minmax(190px, 220px) minmax(0, 1fr);
-	gap: var(--space-lg);
-	align-items: start;
-}
-
-.automation-nav {
-	position: sticky;
-	top: calc(var(--layout-header) + var(--space-sm));
-	display: grid;
-	gap: 4px;
-	padding: var(--space-xs);
-	border: 1px solid var(--border-normal);
-	border-radius: var(--radius-lg);
-	background: var(--surface-elevated-1);
-}
-
-.automation-nav-item {
-	position: relative;
-	display: grid;
-	grid-template-columns: 20px minmax(0, 1fr) auto;
-	gap: var(--space-sm);
-	align-items: center;
-	min-height: 42px;
-	padding: 0 var(--space-sm);
-	border: 0;
-	border-radius: var(--radius-md);
-	background: transparent;
-	color: var(--text-secondary);
-	text-align: left;
-	cursor: pointer;
-	transition: background 160ms ease, color 160ms ease;
-}
-
-.automation-nav-item:hover {
-	background: var(--neutral-1);
-	color: var(--text-primary);
-}
-
-.automation-nav-item.selected {
-	background: color-mix(in srgb, var(--accent-primary) 12%, var(--surface-elevated-1));
-	color: var(--text-primary);
-	font-weight: 600;
-}
-
-.automation-nav-item.selected:before {
-	content: '';
-	position: absolute;
-	top: 8px;
-	bottom: 8px;
-	left: 0;
-	width: 3px;
-	border-radius: 0 3px 3px 0;
-	background: var(--accent-primary);
-}
-
-.automation-nav-item tui-icon {
-	color: var(--text-tertiary);
-}
-
-.automation-nav-item.selected tui-icon {
-	color: var(--accent-primary);
-}
-
-.automation-nav-count {
-	justify-content: center;
-	min-width: 24px;
-	font-variant-numeric: tabular-nums;
-}
-
-.automation-shell > .jk-page-header {
-	grid-column: 1 / -1;
-}
-
-.commands-sticky-actions {
-	position: sticky;
-	top: calc(var(--layout-header) + var(--space-sm));
-	z-index: 45;
-	grid-column: 1 / -1;
-	display: flex;
-	gap: var(--space-xs);
-	align-items: center;
-	min-height: 56px;
-	padding: var(--space-xs);
-	border-bottom: 1px solid var(--border-divider);
-	border-radius: var(--radius-lg);
-	background: color-mix(in srgb, var(--surface-base) 94%, transparent);
-	backdrop-filter: blur(14px);
-	box-shadow: 0 12px 26px -22px rgb(0 0 0 / 65%);
-	opacity: 0;
-	visibility: hidden;
-	pointer-events: none;
-	transition:
-		opacity var(--motion-fast) var(--ease-standard),
-		transform var(--motion-fast) var(--ease-standard),
-		visibility var(--motion-fast);
-	transform: translateY(-8px);
-}
-
-.commands-sticky-actions-visible {
-	opacity: 1;
-	visibility: visible;
-	pointer-events: auto;
-	transform: translateY(0);
-}
-
-.command-sticky-search {
-	flex: 1;
-	min-width: min(220px, 42vw);
-}
-
-.command-tools-mode .automation-nav {
-	top: calc(var(--layout-header) + var(--space-sm));
-}
-
-.command-tools-pinned .automation-nav {
-	top: calc(var(--layout-header) + 56px + var(--space-lg));
-}
-
 .automation-shell > .automation-grid,
 .automation-shell > .automation-main {
 	grid-column: 2;
@@ -394,72 +278,15 @@ html[data-tauri] .switch-hit input[tuiSwitch] {
 }
 
 @media (width <= 900px) {
-	.automation-shell {
-		grid-template-columns: minmax(0, 1fr);
-		gap: var(--space-md);
-	}
-
 	.automation-shell > .automation-grid,
 	.automation-shell > .automation-main {
 		grid-column: 1;
 	}
 
-	.commands-sticky-actions {
-		border-radius: var(--radius-md);
-	}
-
 	.command-sticky-search {
 		min-width: 0;
 	}
-
-	.automation-nav {
-		position: sticky;
-		top: calc(var(--layout-header) + var(--space-sm));
-		display: flex;
-		gap: 4px;
-		overflow-x: auto;
-		padding: 4px;
-		scrollbar-width: thin;
-	}
-
-	.command-tools-mode .automation-nav {
-		top: 0.625rem;
-	}
-
-	.command-tools-pinned .automation-nav {
-		top: calc(56px + 1.25rem);
-	}
-
-	.automation-nav-item {
-		grid-template-columns: 18px auto auto;
-		flex: 0 0 auto;
-		min-height: 40px;
-		white-space: nowrap;
-	}
-
-	.automation-nav-item.selected:before {
-		top: auto;
-		right: 8px;
-		bottom: 0;
-		left: 8px;
-		width: auto;
-		height: 2px;
-		border-radius: 2px 2px 0 0;
-	}
 }
-
-@media (width <= 520px) {
-	.automation-nav-item {
-		gap: 6px;
-		padding-inline: 10px;
-	}
-
-	.automation-nav-count {
-		min-width: 20px;
-		padding-inline: 5px;
-	}
-}
-
 
 .commands-heading {
 	display: flex;

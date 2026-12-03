@@ -18,7 +18,7 @@ import {
 } from '@taiga-ui/addon-table';
 import { TuiButton, TuiIcon, TuiInput, TuiSlider, TuiTextfield } from '@taiga-ui/core';
 import { TuiBadge } from '@taiga-ui/kit';
-import { catchError, firstValueFrom, merge, of, switchMap, timer } from 'rxjs';
+import { catchError, firstValueFrom, fromEvent, merge, of, switchMap, timer } from 'rxjs';
 import { FeatureStatusNotice } from '../../ui/feature-status-notice';
 import { UnstableBadge } from '../../ui/unstable-badge/unstable-badge';
 
@@ -154,6 +154,27 @@ export default class MusicPage {
 	readonly playbackCommandBusy = signal(false);
 	readonly seekPosition = signal<number | null>(null);
 	private readonly playbackClock = toSignal(timer(0, 1000), { initialValue: 0 });
+
+	constructor() {
+		fromEvent<KeyboardEvent>(window, 'keydown')
+			.pipe(takeUntilDestroyed(this.destroyRef))
+			.subscribe((event) => {
+				if (
+					this.tab() !== 'tracks' ||
+					!event.ctrlKey ||
+					(event.key.toLowerCase() !== 'l' && event.code !== 'KeyL')
+				) {
+					return;
+				}
+				event.preventDefault();
+				event.stopPropagation();
+				this.stickySearchOpen.set(true);
+				requestAnimationFrame(() =>
+					document.querySelector<HTMLInputElement>('.music-sticky-search input')?.focus(),
+				);
+			});
+	}
+
 	readonly playback = toSignal(
 		timer(0, 3000).pipe(
 			switchMap(() => this.service.current().pipe(catchError(() => of(null)))),

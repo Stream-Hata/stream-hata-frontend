@@ -1,6 +1,6 @@
 import type { SteamLibraryGame, SteamMe } from '@api/steam.service';
 import type { SearchItem } from '../app-search/app-search';
-import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AccountsService } from '@api/accounts.service';
@@ -106,6 +106,43 @@ export default class AppShell {
 
 	onMainScroll(event: Event): void {
 		this.showScrollToTop.set((event.currentTarget as HTMLElement).scrollTop > 480);
+	}
+
+	private observeStickyOffsets(): void {
+		afterNextRender(() => {
+			const scroller = document.querySelector<HTMLElement>('.main-scroll');
+			if (!scroller) return;
+
+			let header: HTMLElement | null = null;
+			let actions: HTMLElement | null = null;
+			let resizeObserver: ResizeObserver;
+			const syncOffsets = (): void => {
+				const nextHeader = scroller.querySelector<HTMLElement>('.jk-page-header');
+				const nextActions = scroller.querySelector<HTMLElement>('.jk-workspace-actions');
+				if (nextHeader !== header) {
+					if (header) resizeObserver.unobserve(header);
+					header = nextHeader;
+					if (header) resizeObserver.observe(header);
+				}
+				if (nextActions !== actions) {
+					if (actions) resizeObserver.unobserve(actions);
+					actions = nextActions;
+					if (actions) resizeObserver.observe(actions);
+				}
+				const headerHeight = header?.getBoundingClientRect().height ?? 0;
+				const actionsHeight = actions?.getBoundingClientRect().height ?? 0;
+				scroller.style.setProperty('--sticky-page-header-height', `${headerHeight}px`);
+				scroller.style.setProperty('--sticky-workspace-actions-height', `${actionsHeight}px`);
+			};
+			resizeObserver = new ResizeObserver(syncOffsets);
+			const mutationObserver = new MutationObserver(syncOffsets);
+			mutationObserver.observe(scroller, { childList: true, subtree: true });
+			syncOffsets();
+			this.destroyRef.onDestroy(() => {
+				resizeObserver.disconnect();
+				mutationObserver.disconnect();
+			});
+		});
 	}
 
 	scrollToTop(): void {
@@ -499,6 +536,7 @@ export default class AppShell {
 	private routeTransitionFrame = 0;
 
 	constructor() {
+		this.observeStickyOffsets();
 		this.router.events
 			.pipe(
 				filter(

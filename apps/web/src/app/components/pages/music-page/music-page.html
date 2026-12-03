@@ -1,4 +1,4 @@
-<div class="jk-page music-page-shell" [class.music-tools-mode]="tab() === 'tracks'" [class.music-tools-pinned]="tab() === 'tracks'">
+<div class="jk-page music-page-shell jk-workspace-shell" [class.jk-workspace-actions-pinned]="tab() === 'tracks'">
   <header class="jk-page-header">
     <div class="jk-page-header-text">
       <h1 class="jk-h1">{{ 'wheel.lot.music' | translate }}</h1>
@@ -16,23 +16,23 @@
     </div>
   </header>
 
-  <nav class="music-nav" [attr.aria-label]="'musicPage.tabsLabel' | translate">
-    <button type="button" class="music-nav-item" appearance="flat" tuiButton [class.selected]="tab() === 'tracks'" [attr.aria-pressed]="tab() === 'tracks'" (click)="selectTab('tracks')">
-      <tui-icon icon="@tui.music-2" /><span>{{ 'musicPage.tracksTab' | translate }}</span><span class="music-nav-count" tuiBadge>{{ tracks().length }}</span>
+  <nav class="music-nav jk-workspace-nav" [attr.aria-label]="'musicPage.tabsLabel' | translate">
+    <button type="button" class="music-nav-item jk-workspace-nav-item" appearance="flat" tuiButton [class.selected]="tab() === 'tracks'" [attr.aria-pressed]="tab() === 'tracks'" (click)="selectTab('tracks')">
+      <tui-icon icon="@tui.music-2" /><span>{{ 'musicPage.tracksTab' | translate }}</span><span class="music-nav-count jk-workspace-nav-count" tuiBadge>{{ tracks().length }}</span>
     </button>
-    <button type="button" class="music-nav-item" appearance="flat" tuiButton [class.selected]="tab() === 'streamer'" [attr.aria-pressed]="tab() === 'streamer'" (click)="selectTab('streamer')">
-      <tui-icon icon="@tui.list" /><span>{{ 'musicPage.streamerPlaylist' | translate }}</span><span class="music-nav-count" tuiBadge>{{ streamerTracks().length }}</span>
+    <button type="button" class="music-nav-item jk-workspace-nav-item" appearance="flat" tuiButton [class.selected]="tab() === 'streamer'" [attr.aria-pressed]="tab() === 'streamer'" (click)="selectTab('streamer')">
+      <tui-icon icon="@tui.list" /><span>{{ 'musicPage.streamerPlaylist' | translate }}</span><span class="music-nav-count jk-workspace-nav-count" tuiBadge>{{ streamerTracks().length }}</span>
     </button>
-    <button type="button" class="music-nav-item" appearance="flat" tuiButton [class.selected]="tab() === 'favorites'" [attr.aria-pressed]="tab() === 'favorites'" (click)="selectTab('favorites')">
-      <tui-icon icon="@tui.heart" /><span>{{ 'musicPage.favorites' | translate }}</span><span class="music-nav-count" tuiBadge>{{ favoriteTracks().length }}</span>
+    <button type="button" class="music-nav-item jk-workspace-nav-item" appearance="flat" tuiButton [class.selected]="tab() === 'favorites'" [attr.aria-pressed]="tab() === 'favorites'" (click)="selectTab('favorites')">
+      <tui-icon icon="@tui.heart" /><span>{{ 'musicPage.favorites' | translate }}</span><span class="music-nav-count jk-workspace-nav-count" tuiBadge>{{ favoriteTracks().length }}</span>
     </button>
-    <button type="button" class="music-nav-item" appearance="flat" tuiButton [class.selected]="tab() === 'shortcuts'" [attr.aria-pressed]="tab() === 'shortcuts'" (click)="selectTab('shortcuts')">
+    <button type="button" class="music-nav-item jk-workspace-nav-item" appearance="flat" tuiButton [class.selected]="tab() === 'shortcuts'" [attr.aria-pressed]="tab() === 'shortcuts'" (click)="selectTab('shortcuts')">
       <tui-icon icon="@tui.keyboard" /><span>{{ 'musicPage.shortcutsTitle' | translate }}</span>
     </button>
   </nav>
   @if (tab() === 'tracks') {
     <div
-      class="music-sticky-actions"
+      class="music-sticky-actions jk-workspace-actions jk-workspace-actions-visible"
     >
       <button
         type="button"

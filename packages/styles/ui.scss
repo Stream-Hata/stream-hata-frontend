@@ -346,6 +346,177 @@
 }
 
 /* ── Page scaffolding ───────────────────────────────────────── */
+
+/* Shared sticky workspace layout for multi-section pages. Offsets are measured by app shell. */
+.jk-page.jk-workspace-shell {
+	display: grid;
+	grid-template-columns: minmax(190px, 220px) minmax(0, 1fr);
+	gap: var(--space-lg);
+	align-items: start;
+}
+
+.jk-workspace-shell > .jk-page-header {
+	grid-column: 1 / -1;
+	margin-bottom: 0;
+}
+
+.jk-workspace-nav {
+	position: sticky;
+	top: calc(var(--sticky-page-header-height, 0px) + 0.625rem);
+	z-index: 40;
+	grid-column: 1;
+	display: grid;
+	gap: 4px;
+	padding: var(--space-xs);
+	border: 1px solid var(--border-normal);
+	border-radius: var(--radius-lg);
+	background: color-mix(in srgb, var(--surface-elevated-1) 94%, transparent);
+	backdrop-filter: blur(14px);
+}
+
+.jk-workspace-nav-item {
+	position: relative;
+	display: grid;
+	grid-template-columns: 20px minmax(0, 1fr) auto;
+	gap: var(--space-sm);
+	align-items: center;
+	min-height: 42px;
+	padding: 0 var(--space-sm);
+	border: 0;
+	border-radius: var(--radius-md);
+	background: transparent;
+	color: var(--text-secondary);
+	text-align: left;
+	cursor: pointer;
+	transition: background var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
+}
+
+.jk-workspace-nav-item:hover {
+	background: var(--neutral-1);
+	color: var(--text-primary);
+}
+
+.jk-workspace-nav-item.selected {
+	background: color-mix(in srgb, var(--accent-primary) 12%, var(--surface-elevated-1));
+	color: var(--text-primary);
+	font-weight: 600;
+}
+
+.jk-workspace-nav-item.selected:before {
+	content: '';
+	position: absolute;
+	top: 8px;
+	bottom: 8px;
+	left: 0;
+	width: 3px;
+	border-radius: 0 3px 3px 0;
+	background: var(--accent-primary);
+}
+
+.jk-workspace-nav-item tui-icon,
+.jk-workspace-nav-count {
+	color: var(--text-tertiary);
+}
+
+.jk-workspace-nav-item.selected tui-icon {
+	color: var(--accent-primary);
+}
+
+.jk-workspace-nav-count {
+	justify-content: center;
+	min-width: 24px;
+	font-variant-numeric: tabular-nums;
+}
+
+.jk-workspace-actions {
+	position: sticky;
+	top: calc(var(--sticky-page-header-height, 0px) + 0.625rem);
+	z-index: 45;
+	grid-column: 1 / -1;
+	display: flex;
+	gap: var(--space-xs);
+	align-items: center;
+	min-height: 56px;
+	padding: var(--space-xs);
+	border: 1px solid var(--border-normal);
+	border-radius: var(--radius-lg);
+	background: color-mix(in srgb, var(--surface-base) 94%, transparent);
+	backdrop-filter: blur(14px);
+	box-shadow: 0 12px 26px -22px rgb(0 0 0 / 65%);
+	transition: opacity var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-standard), visibility var(--motion-fast);
+}
+
+.jk-workspace-actions:not(.jk-workspace-actions-visible) {
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	transform: translateY(-8px);
+}
+
+.jk-workspace-actions-visible {
+	opacity: 1;
+	visibility: visible;
+	pointer-events: auto;
+	transform: translateY(0);
+}
+
+.jk-workspace-actions-pinned .jk-workspace-nav {
+	top: calc(var(--sticky-page-header-height, 0px) + var(--sticky-workspace-actions-height, 56px) + 0.625rem);
+}
+
+@media (width <= 900px) {
+	.jk-page.jk-workspace-shell {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-md);
+	}
+
+	.jk-workspace-nav,
+	.jk-workspace-actions {
+		grid-column: 1;
+	}
+
+	.jk-workspace-nav {
+		display: flex;
+		gap: 4px;
+		overflow-x: auto;
+		padding: 4px;
+		scrollbar-width: thin;
+	}
+
+	.jk-workspace-nav-item {
+		grid-template-columns: 18px auto auto;
+		flex: 0 0 auto;
+		min-height: 40px;
+		white-space: nowrap;
+	}
+
+	.jk-workspace-nav-item.selected:before {
+		top: auto;
+		right: 8px;
+		bottom: 0;
+		left: 8px;
+		width: auto;
+		height: 2px;
+		border-radius: 2px 2px 0 0;
+	}
+
+	.jk-workspace-actions-pinned .jk-workspace-nav {
+		top: calc(var(--sticky-page-header-height, 0px) + var(--sticky-workspace-actions-height, 56px) + 0.625rem);
+	}
+}
+
+@media (width <= 520px) {
+	.jk-workspace-nav-item {
+		gap: 6px;
+		padding-inline: 10px;
+	}
+
+	.jk-workspace-nav-count {
+		min-width: 20px;
+		padding-inline: 5px;
+	}
+}
+
 .jk-page {
 	display: flex;
 	gap: var(--space-xl);
