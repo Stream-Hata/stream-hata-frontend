@@ -183,9 +183,9 @@
 
 .log-section {
 	position: sticky;
-	top: calc(var(--layout-header) + 0.625rem);
+	top: calc(var(--sticky-page-header-height, 0px) + 0.625rem);
 	overflow: hidden;
-	max-height: calc(100dvh - var(--layout-header) - 1.25rem);
+	max-height: calc(100dvh - var(--sticky-page-header-height, 0px) - 1.25rem);
 	padding: var(--space-lg);
 }
 
@@ -195,7 +195,7 @@
 
 .log-section .table-wrap {
 	overflow: auto;
-	max-height: calc(100dvh - var(--layout-header) - 6rem);
+	max-height: calc(100dvh - var(--sticky-page-header-height, 0px) - 6rem);
 }
 
 .dry-run-row {

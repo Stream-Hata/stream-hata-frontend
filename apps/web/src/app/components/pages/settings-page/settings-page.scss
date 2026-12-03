@@ -11,11 +11,11 @@
 
 .settings-nav {
 	position: sticky;
-	top: 88px;
+	top: calc(var(--sticky-page-header-height, 0px) + 0.625rem);
 	z-index: 20;
 	align-self: start;
 	overflow-y: auto;
-	max-height: calc(100dvh - 104px);
+	max-height: calc(100dvh - var(--sticky-page-header-height, 0px) - 1.25rem);
 	padding: var(--space-2xs);
 	border: 1px solid var(--border-divider);
 	border-radius: var(--radius-lg);
@@ -24,8 +24,8 @@
 }
 
 html[data-tauri] .settings-nav {
-	top: 88px;
-	max-height: calc(100dvh - 104px);
+	top: calc(var(--sticky-page-header-height, 0px) + 0.625rem);
+	max-height: calc(100dvh - var(--sticky-page-header-height, 0px) - 1.25rem);
 }
 
 @media (width <= 1024px) {

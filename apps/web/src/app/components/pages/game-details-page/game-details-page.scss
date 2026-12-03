@@ -331,7 +331,7 @@
 
 .game-toc {
 	position: sticky;
-	top: var(--space-sm);
+	top: calc(var(--sticky-page-header-height, 0px) + 0.625rem);
 	z-index: 3;
 	display: flex;
 	gap: 6px;

@@ -34,6 +34,7 @@ interface PersistedSettings {
 	musicPlayerCompact: boolean;
 	musicPlayerShowCover: boolean;
 	musicPlayerShowAlbum: boolean;
+	neonGrid: boolean;
 	musicPauseHotkey: string;
 	musicNextHotkey: string;
 	musicRewindHotkey: string;
@@ -61,6 +62,7 @@ const DEFAULTS: PersistedSettings = {
 	musicPlayerCompact: false,
 	musicPlayerShowCover: true,
 	musicPlayerShowAlbum: true,
+	neonGrid: true,
 	musicPauseHotkey: 'Ctrl+Alt+P',
 	musicNextHotkey: 'Ctrl+Alt+N',
 	musicRewindHotkey: 'Ctrl+Alt+R',
@@ -129,6 +131,7 @@ export class AppSettingsService {
 	readonly musicPlayerCompact = signal(DEFAULTS.musicPlayerCompact);
 	readonly musicPlayerShowCover = signal(DEFAULTS.musicPlayerShowCover);
 	readonly musicPlayerShowAlbum = signal(DEFAULTS.musicPlayerShowAlbum);
+	readonly neonGrid = signal(DEFAULTS.neonGrid);
 	readonly musicPauseHotkey = signal(DEFAULTS.musicPauseHotkey);
 	readonly musicNextHotkey = signal(DEFAULTS.musicNextHotkey);
 	readonly musicRewindHotkey = signal(DEFAULTS.musicRewindHotkey);
@@ -176,6 +179,7 @@ export class AppSettingsService {
 			musicPlayerCompact: this.musicPlayerCompact(),
 			musicPlayerShowCover: this.musicPlayerShowCover(),
 			musicPlayerShowAlbum: this.musicPlayerShowAlbum(),
+			neonGrid: this.neonGrid(),
 			musicPauseHotkey: this.musicPauseHotkey(),
 			musicNextHotkey: this.musicNextHotkey(),
 			musicRewindHotkey: this.musicRewindHotkey(),
@@ -232,6 +236,7 @@ export class AppSettingsService {
 		requestAnimationFrame(applyTuiRoot);
 		root.classList.toggle('reduce-motion', settings.reducedMotion);
 		root.classList.toggle('high-contrast', settings.highContrast);
+		root.classList.toggle('neon-grid-disabled', !settings.neonGrid);
 	}
 
 	saveNow(): Observable<unknown> {
@@ -348,6 +353,7 @@ export class AppSettingsService {
 			this.musicPlayerCompact.set(parsed.musicPlayerCompact ?? DEFAULTS.musicPlayerCompact);
 			this.musicPlayerShowCover.set(parsed.musicPlayerShowCover ?? DEFAULTS.musicPlayerShowCover);
 			this.musicPlayerShowAlbum.set(parsed.musicPlayerShowAlbum ?? DEFAULTS.musicPlayerShowAlbum);
+			this.neonGrid.set(parsed.neonGrid ?? DEFAULTS.neonGrid);
 			this.musicPauseHotkey.set(parsed.musicPauseHotkey ?? DEFAULTS.musicPauseHotkey);
 			this.musicNextHotkey.set(
 				parsed.musicNextHotkey === 'Ctrl+Alt+ArrowRight'

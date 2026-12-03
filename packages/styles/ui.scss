@@ -109,8 +109,79 @@
 	border-radius: var(--radius-lg);
 	background:
 		linear-gradient(145deg, color-mix(in srgb, var(--accent-primary) 3%, transparent), transparent 58%),
-		var(--surface-elevated-1);
+		color-mix(in srgb, var(--surface-elevated-1) 65%, transparent);
+	backdrop-filter: blur(4px);
 	box-shadow: var(--elevation-subtle);
+}
+
+.jk-page :is([class*='card'], [class*='panel'], .settings-grid, .cfg-row, .form-section, .widget-preview) {
+	background-color: color-mix(in srgb, var(--surface-elevated-1) 65%, transparent) !important;
+	backdrop-filter: blur(4px);
+}
+
+.jk-neon-grid-overlay {
+	position: fixed;
+	z-index: 20;
+	display: block;
+	overflow: hidden;
+	background-image:
+		linear-gradient(0deg, color-mix(in srgb, var(--accent-primary) 11%, transparent) 1px, transparent 1px),
+		linear-gradient(90deg, color-mix(in srgb, var(--accent-primary) 11%, transparent) 1px, transparent 1px);
+	background-position: left top;
+	background-size: 32px 32px;
+	pointer-events: none;
+	mix-blend-mode: screen;
+	contain: paint;
+}
+
+.jk-neon-grid-overlay--page {
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 0;
+	overflow: visible;
+	background-image:
+		linear-gradient(0deg, color-mix(in srgb, var(--accent-primary) 40%, transparent) 1px, transparent 1px),
+		linear-gradient(90deg, color-mix(in srgb, var(--accent-primary) 40%, transparent) 1px, transparent 1px);
+	contain: none;
+	clip-path: polygon(
+		var(--grid-origin-x, 100%) calc(var(--grid-origin-y, 50%) - var(--grid-radius, 0px)),
+		calc(var(--grid-origin-x, 100%) + var(--grid-radius, 0px)) var(--grid-origin-y, 50%),
+		var(--grid-origin-x, 100%) calc(var(--grid-origin-y, 50%) + var(--grid-radius, 0px)),
+		calc(var(--grid-origin-x, 100%) - var(--grid-radius, 0px)) var(--grid-origin-y, 50%)
+	);
+}
+
+.jk-neon-grid-overlay--subtle {
+	background-image:
+		linear-gradient(0deg, color-mix(in srgb, var(--accent-primary) 40%, transparent) 1px, transparent 1px),
+		linear-gradient(90deg, color-mix(in srgb, var(--accent-primary) 40%, transparent) 1px, transparent 1px);
+}
+
+.jk-neon-grid-overlay.jk-neon-grid-overlay--page > canvas {
+	position: sticky;
+	height: var(--grid-viewport-height, 100%);
+	inset: 0 0 auto;
+}
+
+.jk-neon-grid-overlay > canvas {
+	position: absolute;
+	display: block;
+	width: 100%;
+	height: 100%;
+	inset: 0;
+}
+
+.neon-grid-disabled .jk-neon-grid-overlay {
+	display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.jk-neon-grid-overlay {
+		background-image:
+			linear-gradient(0deg, color-mix(in srgb, var(--accent-primary) 40%, transparent) 1px, transparent 1px),
+			linear-gradient(90deg, color-mix(in srgb, var(--accent-primary) 40%, transparent) 1px, transparent 1px);
+	}
 }
 
 /* ── Select (нативный, вне Taiga-контролов) ─────────────────── */
@@ -578,7 +649,6 @@
 		height: 2px;
 		border-radius: 2px 2px 0 0;
 	}
-
 }
 
 @media (width <= 520px) {

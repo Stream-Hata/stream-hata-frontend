@@ -1,0 +1,102 @@
+<div
+  class="wheel-frame"
+  [class.wheel-frame-spinning]="spinning()"
+  [class.wheel-frame-refreshing]="refreshing()"
+  [style.--wheel-rim-color]="appearance().borderColor"
+  [style.--wheel-glow-color]="appearance().glowColor"
+  [style.--wheel-glow-size.px]="appearance().glowSize"
+  [style.--wheel-pointer-color]="appearance().pointerColor"
+  [style.--wheel-bg]="appearance().background"
+  [style.--wheel-center-bg]="appearance().centerColor"
+  [style.--wheel-center-text]="appearance().centerTextColor"
+  [style.--wheel-label-color]="appearance().labelColor"
+  [style.--wheel-border-width.px]="appearance().borderWidth"
+>
+  <span class="wheel-pointer" aria-hidden="true"></span>
+  @if (refreshing()) {
+    <span class="wheel-recalc-sweep" aria-hidden="true"></span>
+  }
+
+  <div class="wheel-rotor">
+    <svg
+      class="wheel-svg"
+      role="img"
+      aria-label="{{ 'wheelPage.wheelAria' | translate }}"
+      viewBox="0 0 400 400"
+      [class.wheel-has-hover]="hoveredIndex() !== null"
+    >
+      <defs>
+        @for (sector of sectors(); track sector.id) {
+          <linearGradient [attr.id]="'wheel-sector-gradient-' + sector.index" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" [attr.stop-color]="sector.color" stop-opacity=".62" />
+            <stop offset=".52" [attr.stop-color]="sector.color" stop-opacity=".34" />
+            <stop offset="1" [attr.stop-color]="sector.color" stop-opacity=".52" />
+          </linearGradient>
+        }
+        <radialGradient id="wheel-glass-wash" cx="32%" cy="22%" r="78%">
+          <stop offset="0" stop-color="#fff" stop-opacity=".36" />
+          <stop offset=".48" stop-color="#fff" stop-opacity=".08" />
+          <stop offset="1" stop-color="#fff" stop-opacity=".02" />
+        </radialGradient>
+        <linearGradient id="wheel-hub-wash" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".22" />
+          <stop offset=".52" stop-color="#fff" stop-opacity="0" />
+          <stop offset="1" stop-color="#22e0ff" stop-opacity=".24" />
+        </linearGradient>
+      </defs>
+
+      <circle class="wheel-disc" cx="200" cy="200" r="194" />
+      @if (sectors().length === 1) {
+        <circle class="wheel-sector" cx="200" cy="200" r="190" [attr.fill]="'url(#wheel-sector-gradient-' + sectors()[0].index + ')'" />
+      } @else {
+        @for (sector of sectors(); track sector.id) {
+          <path
+            class="wheel-sector"
+            [class.wheel-sector-hovered]="hoveredIndex() === sector.index"
+            [attr.d]="sector.path"
+            [attr.fill]="'url(#wheel-sector-gradient-' + sector.index + ')'"
+            (mouseenter)="setHovered(sector.index)"
+            (mouseleave)="setHovered(null)"
+            />
+            @if (appearance().showLabels) {
+              <text
+                class="wheel-sector-text"
+                [attr.x]="sector.labelX"
+                [attr.y]="sector.labelY"
+                [style.fill]="appearance().labelColor"
+                [style.font-size.px]="appearance().labelSize"
+                [style.font-family]="fontFamily()"
+                [style.stroke]="appearance().labelStrokeColor"
+                [style.stroke-width.px]="appearance().labelStrokeWidth"
+                paint-order="stroke fill"
+              >
+                <tspan [attr.x]="sector.labelX">{{ sector.label }}</tspan>
+                @if (appearance().showChances) {
+                  <tspan [attr.x]="sector.labelX" dy="12" class="wheel-sector-chance">{{ sector.chance | number: '1.0-0' }}%</tspan>
+                }
+              </text>
+            }
+          }
+        }
+        <circle class="wheel-glass" cx="200" cy="200" r="190" />
+        <circle class="wheel-hub-base" cx="200" cy="200" r="44" />
+        <circle class="wheel-hub-glass" cx="200" cy="200" r="44" />
+      </svg>
+    </div>
+
+    <span class="wheel-hub" [class.wheel-hub-image]="!!centerImageUrl()">
+      @if (centerImageUrl()) {
+        <img alt="{{ 'attrs.207' | translate }}" [src]="centerImageUrl()">
+      } @else {
+        {{ appearance().centerText || 'NS' }}
+      }
+    </span>
+
+    @if (hoveredSector(); as sector) {
+      <div class="sector-tooltip">
+        <span class="sector-tooltip-dot" [style.background]="sector.color"></span>
+        <strong>{{ sector.label }}</strong>
+        <span>{{ sector.chance | number: '1.0-1' }}%</span>
+      </div>
+    }
+  </div>

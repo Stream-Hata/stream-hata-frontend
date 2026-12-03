@@ -19,7 +19,7 @@
 
 .side-col {
 	position: sticky;
-	top: calc(var(--layout-header) + var(--space-xl));
+	top: calc(var(--sticky-page-header-height, 0px) + 0.625rem);
 	padding: var(--space-lg);
 }
 

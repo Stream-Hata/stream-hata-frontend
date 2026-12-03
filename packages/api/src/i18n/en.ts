@@ -2824,6 +2824,8 @@ export const EN = {
 	'settings.musicPlayerCompact': 'Compact layout',
 	'settings.musicPlayerShowCover': 'Show album cover',
 	'settings.musicPlayerShowAlbum': 'Show album name',
+	'settings.neonGrid': 'Animated neon grid on cards',
+	'settings.neonGridHint': 'Reveals a glowing grid around the pointer and fades it from the center when you leave a card.',
 	'settings.musicAlbumCovers': 'Show album covers in music lists',
 	'settings.musicAlbumCoversHint': 'Small previews are hidden by default.',
 	'moderationPage.exceptions': 'Exempt users',

@@ -65,7 +65,7 @@
 
 .faq-sidebar {
 	position: sticky;
-	top: var(--space-lg);
+	top: calc(var(--sticky-page-header-height, 0px) + 0.625rem);
 	display: flex;
 	gap: 4px;
 	flex-direction: column;

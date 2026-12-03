@@ -2827,6 +2827,8 @@ export const RU = {
 	'settings.musicPlayerCompact': 'Компактный вид',
 	'settings.musicPlayerShowCover': 'Показывать обложку альбома',
 	'settings.musicPlayerShowAlbum': 'Показывать название альбома',
+	'settings.neonGrid': 'Анимированная неоновая сетка на карточках',
+	'settings.neonGridHint': 'Сетка раскрывается от курсора при входе и расходится из центра карточки при выходе.',
 	'settings.musicAlbumCovers': 'Показывать обложки в списках музыки',
 	'settings.musicAlbumCoversHint': 'Небольшие превью по умолчанию скрыты.',
 	'moderationPage.exceptions': 'Исключения',

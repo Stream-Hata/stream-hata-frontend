@@ -52,7 +52,7 @@
 }
 
 .games-page-public .games-sticky {
-	top: 64px;
+	top: calc(64px + 0.625rem);
 }
 
 .games-page-public {
@@ -79,19 +79,19 @@
 }
 
 .games-page .games-sticky {
-	top: 0;
+	top: calc(var(--sticky-page-header-height, 0px) + 0.625rem);
 }
 
 html[data-tauri] .games-page .games-sticky {
-	top: 0;
+	top: calc(var(--sticky-page-header-height, 0px) + 0.625rem);
 }
 
 html[data-tauri] .games-sticky {
-	top: 0;
+	top: 0.625rem;
 }
 
 html[data-tauri] .games-page-public .games-sticky {
-	top: 64px;
+	top: calc(64px + 0.625rem);
 }
 
 .games-page .jk-page-header {

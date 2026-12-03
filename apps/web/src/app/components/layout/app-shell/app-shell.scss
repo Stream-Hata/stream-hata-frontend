@@ -207,9 +207,11 @@
 .main-scroll {
 	--sticky-page-header-height: var(--layout-header, 4.5rem);
 	--sticky-workspace-actions-height: 0px;
+	position: relative;
 	flex: 1 1 auto;
 	overflow-y: auto;
 	min-height: 0;
+	isolation: isolate;
 	scrollbar-gutter: stable;
 	overscroll-behavior: contain;
 }
@@ -303,6 +305,8 @@
 .page {
 	--page-gutter: clamp(20px, 2.4vw, 36px);
 
+	position: relative;
+	z-index: 1;
 	width: 100%;
 	max-width: 1520px;
 	margin: 0 auto;

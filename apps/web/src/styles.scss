@@ -176,6 +176,16 @@ html.high-contrast .cfg-row {
 	border-color: #fff;
 }
 
+html.high-contrast .jk-card {
+	background-color: var(--surface-elevated-1) !important;
+	backdrop-filter: none;
+}
+
+html.high-contrast .jk-page :is([class*='card'], [class*='panel'], .settings-grid, .cfg-row, .form-section, .widget-preview) {
+	background-color: var(--surface-elevated-1) !important;
+	backdrop-filter: none;
+}
+
 /* Rich lot hover card */
 tui-hint:has(.lot-hint) {
 	padding: 0;

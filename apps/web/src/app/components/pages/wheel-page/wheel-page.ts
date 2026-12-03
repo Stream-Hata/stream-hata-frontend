@@ -7,6 +7,8 @@ import type {
 	WheelSegment,
 	WheelState,
 } from '@shared/types/automation';
+import type { WheelSpinRequest } from './wheel-spinner';
+import type { WheelSector, WheelSectorInput } from './wheel-spinner-geometry';
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -35,8 +37,10 @@ import {
 } from '@taiga-ui/kit';
 import { catchError, of, switchMap, timer } from 'rxjs';
 import { WheelBoostDialog } from './wheel-boost-dialog/wheel-boost-dialog';
+import { WheelSpinner } from './wheel-spinner';
+import { createWheelSectors } from './wheel-spinner-geometry';
 
-const DEFAULT_SEGMENTS: WheelSegment[] = [
+export const DEFAULT_SEGMENTS: WheelSegment[] = [
 	{ id: 'zero', label: 'ноль', multiplier: 0, weight: 35, color: '#FF2EA6' },
 	{ id: 'x1_5', label: '×1.5', multiplier: 1.5, weight: 30, color: '#22E0FF' },
 	{ id: 'x2', label: '×2', multiplier: 2, weight: 20, color: '#FFE14D' },
@@ -65,29 +69,6 @@ const DEFAULT_APPEARANCE: WheelAppearance = {
 	fontUrl: '',
 };
 
-function arcPath(
-	cx: number,
-	cy: number,
-	radius: number,
-	startAngle: number,
-	endAngle: number,
-): string {
-	const start = polar(cx, cy, radius, startAngle);
-	const end = polar(cx, cy, radius, endAngle);
-	const largeArc = endAngle - startAngle > 180 ? 1 : 0;
-
-	return `M ${cx} ${cy} L ${start.x} ${start.y} A ${radius} ${radius} 0 ${largeArc} 1 ${end.x} ${end.y} Z`;
-}
-
-function polar(cx: number, cy: number, radius: number, angle: number): { x: number; y: number } {
-	const radians = (angle * Math.PI) / 180;
-
-	return {
-		x: cx + radius * Math.cos(radians),
-		y: cy + radius * Math.sin(radians),
-	};
-}
-
 @Component({
 	imports: [
 		DecimalPipe,
@@ -105,6 +86,7 @@ function polar(cx: number, cy: number, radius: number, angle: number): { x: numb
 		TuiSwitch,
 		TuiTextfield,
 		WheelBoostDialog,
+		WheelSpinner,
 		TranslatePipe,
 	],
 	selector: 'app-wheel-page',
@@ -212,7 +194,6 @@ export default class WheelPage {
 	readonly flashUserId = signal<string | null>(null);
 	readonly chanceFlash = signal(false);
 	readonly spinning = signal(false);
-	readonly hovered = signal<number | null>(null);
 	readonly soundUrl = signal('');
 	readonly soundError = signal('');
 	readonly soundResolving = signal(false);
@@ -379,7 +360,7 @@ export default class WheelPage {
 		const palette = ['#FF2EA6', '#22E0FF', '#FFE14D', '#7C5CFF', '#2EE6A8', '#FF8A3D'];
 		const fallbackSegments = this.displaySegments();
 		const fallbackTotal = fallbackSegments.reduce((sum, item) => sum + item.weight, 0);
-		const items: { id: string; label: string; color: string; chance: number }[] = [];
+		const items: WheelSectorInput[] = [];
 
 		if (participants.length > 0) {
 			for (const [index, participant] of participants.entries()) {
@@ -404,53 +385,14 @@ export default class WheelPage {
 			}
 		}
 
-		const total = items.reduce((sum, item) => sum + item.chance, 0);
-		let cursor = -90;
-		const firstSize = (items[0]?.chance / total) * 360;
-		cursor -= firstSize / 2;
-
-		return items.map((item, index) => {
-			const size = (item.chance / total) * 360;
-			const start = cursor;
-			const end = start + size;
-			const mid = start + size / 2;
-			const radians = (mid * Math.PI) / 180;
-			const labelRadius = 128;
-
-			cursor = end;
-
-			return {
-				...item,
-				index,
-				start,
-				end,
-				mid,
-				textColor: luminance(item.color) > 0.45 ? '#0F0817' : '#FFFFFF',
-				path: arcPath(200, 200, 190, start, end),
-				labelX: 200 + labelRadius * Math.cos(radians),
-				labelY: 200 + labelRadius * Math.sin(radians),
-				labelRotate: 0,
-			};
-		});
+		return createWheelSectors(items, (color) => luminance(color) > 0.45);
 	}
-
-	readonly wheelGlow = computed(() => {
-		const value = this.appearance();
-
-		return `0 0 ${value.glowSize}px ${value.glowColor}, 0 24px 70px rgb(0 0 0 / 55%)`;
-	});
 
 	sectorItemsFor() {
 		return this.sectors();
 	}
 
 	readonly displaySectors = computed(() => this.frozenSectors() ?? this.sectors());
-
-	readonly hoveredSector = computed(() => {
-		const index = this.hovered();
-
-		return index === null ? null : (this.displaySectors()[index] ?? null);
-	});
 
 	readonly resultRotation = computed(() => {
 		const round = this.round();
@@ -649,13 +591,10 @@ export default class WheelPage {
 
 	readonly removingLots = signal<Set<string>>(new Set());
 	readonly lastEliminationRotation = signal(0);
-	readonly wheelAngle = signal(0);
-	readonly frozenSectors = signal<ReturnType<WheelPage['sectorItemsFor']> | null>(null);
+	readonly frozenSectors = signal<WheelSector[] | null>(null);
 	readonly refreshingWheel = signal(false);
 	readonly spinActive = computed(() => this.spinning() || this.roundState() === 'spinning');
-	readonly spinDuration = signal(4);
-	readonly spinFrom = signal(0);
-	readonly animating = signal(false);
+	readonly spinRequest = signal<WheelSpinRequest | null>(null);
 	readonly hintUserId = signal<string | null>(null);
 	readonly hintRow = computed(
 		() => this.lotRows().find((row) => row.userId === this.hintUserId()) ?? null,
@@ -804,19 +743,6 @@ export default class WheelPage {
 		timer(0, 500)
 			.pipe(takeUntilDestroyed(this.destroyRef))
 			.subscribe(() => this.now.set(Date.now()));
-
-		timer(0, 50)
-			.pipe(takeUntilDestroyed(this.destroyRef))
-			.subscribe(() => {
-				if (
-					!this.spinning() &&
-					!this.winnerView() &&
-					!this.recentEliminated() &&
-					!this.spinPending()
-				) {
-					this.wheelAngle.update((angle) => angle + 0.35);
-				}
-			});
 
 		effect(() => {
 			const appearance = this.appearance();
@@ -1214,48 +1140,33 @@ export default class WheelPage {
 		const duration = Math.max(0.6, (endsAt - Math.max(Date.now(), spinAt)) / 1000);
 
 		this.spinning.set(true);
-		this.spinDuration.set(duration);
 		this.frozenSectors.set(this.buildSectors(round.participants, round.title));
 
 		timer(delay)
 			.pipe(takeUntilDestroyed(this.destroyRef))
 			.subscribe(() => {
 				this.playSound();
-
-				const startAngle = this.wheelAngle();
-				const base = this.sectorRotation(target?.userId);
-				const delta = (((base - startAngle) % 360) + 360) % 360;
-				const targetAngle = startAngle + 360 * 5 + delta;
-
-				this.spinFrom.set(startAngle);
-				this.wheelAngle.set(targetAngle);
-				this.animating.set(true);
-
-				timer(duration * 1000 + 120)
-					.pipe(takeUntilDestroyed(this.destroyRef))
-					.subscribe(() => {
-						this.animating.set(false);
-						this.spinning.set(false);
-						this.refreshingWheel.set(true);
-
-						timer(450)
-							.pipe(takeUntilDestroyed(this.destroyRef))
-							.subscribe(() => {
-								this.frozenSectors.set(null);
-								this.refreshingWheel.set(false);
-							});
-					});
+				this.spinRequest.set({
+					key,
+					sectorId: target?.userId ?? '',
+					durationMs: duration * 1000,
+				});
 			});
 	}
 
-	private sectorRotation(userId?: string): number {
-		if (!userId) {
-			return 0;
+	onSpinFinished(key: string): void {
+		if (key !== this.lastSpinKey) {
+			return;
 		}
 
-		const sector = this.displaySectors().find((item) => item.id === userId);
-
-		return sector ? -90 - sector.mid : 0;
+		this.spinning.set(false);
+		this.refreshingWheel.set(true);
+		timer(450)
+			.pipe(takeUntilDestroyed(this.destroyRef))
+			.subscribe(() => {
+				this.frozenSectors.set(null);
+				this.refreshingWheel.set(false);
+			});
 	}
 
 	testSpin(): void {
@@ -1427,7 +1338,7 @@ export default class WheelPage {
 		this.spinning.set(false);
 		this.frozenSectors.set(null);
 		this.refreshingWheel.set(false);
-		this.wheelAngle.set(0);
+		this.spinRequest.set(null);
 	}
 
 	resetWheel(): void {

@@ -45,6 +45,7 @@ import { FAQ_ITEMS } from '../../pages/faq-page/faq.data';
 import { IdleCat } from '../../ui/idle-cat/idle-cat';
 import { IdleWarrant } from '../../ui/idle-warrant/idle-warrant';
 import { Logo } from '../../ui/logo/logo';
+import { NeonGridEffectService } from '../../ui/neon-grid-effect.service';
 import { AppSearch } from '../app-search/app-search';
 import { MAIN_NAV, resolveTitle, SETTINGS_SECTIONS, WIDGET_ITEMS } from './app-shell.nav';
 
@@ -94,6 +95,7 @@ export default class AppShell {
 	readonly hotkeys = inject(DesktopHotkeysService);
 	private readonly accounts = inject(AccountsService);
 	private savedAccount = '';
+	private readonly neonGridEffect = inject(NeonGridEffectService);
 	readonly messagingNotifications = inject(MessagingNotificationsService);
 	readonly formatUnread = (count: number): string =>
 		count > 9999 ? '9999+' : count > 99 ? '99+' : String(count);
@@ -129,9 +131,12 @@ export default class AppShell {
 					actions = nextActions;
 					if (actions) resizeObserver.observe(actions);
 				}
-				const headerHeight = header?.getBoundingClientRect().height;
+				const headerHeight =
+					header && getComputedStyle(header).position === 'sticky'
+						? header.getBoundingClientRect().height
+						: 0;
 				const actionsHeight = actions?.getBoundingClientRect().height ?? 0;
-				if (headerHeight && headerHeight > 0) {
+				if (headerHeight > 0) {
 					scroller.style.setProperty('--sticky-page-header-height', `${headerHeight}px`);
 				} else {
 					scroller.style.removeProperty('--sticky-page-header-height');
@@ -329,7 +334,9 @@ export default class AppShell {
 		};
 
 		for (const event of ['keydown', 'click', 'scroll', 'touchstart']) {
-			document.addEventListener(event, (domEvent: Event) => reset(domEvent), { passive: true });
+			fromEvent(document, event, { passive: true })
+				.pipe(takeUntilDestroyed(this.destroyRef))
+				.subscribe((domEvent) => reset(domEvent));
 		}
 
 		this.scheduleCat();
@@ -373,11 +380,16 @@ export default class AppShell {
 			this.speakCat(this.catPhrase());
 		};
 
-		window.addEventListener('streamhata-cat-summon', summon);
+		fromEvent(window, 'streamhata-cat-summon')
+			.pipe(takeUntilDestroyed(this.destroyRef))
+			.subscribe(summon);
 		const globalTauri = (window as unknown as Record<string, unknown>)['__TAURI__'] as
-			{ event?: { listen?: (event: string, handler: () => void) => Promise<unknown> } } | undefined;
+			{ event?: { listen?: (event: string, handler: () => void) => Promise<() => void> } } | undefined;
 
-		void globalTauri?.event?.listen?.('cat-summon', summon);
+		void globalTauri?.event?.listen?.('cat-summon', summon).then((unlisten) => {
+			if (this.destroyRef.destroyed) unlisten();
+			else this.destroyRef.onDestroy(unlisten);
+		}).catch(() => undefined);
 	}
 
 	private setCatTray(active: boolean): void {
@@ -541,6 +553,8 @@ export default class AppShell {
 
 	constructor() {
 		this.observeStickyOffsets();
+		afterNextRender(() => this.neonGridEffect.connect(document, '.main-scroll'));
+		effect(() => this.neonGridEffect.setEnabled(this.appSettings.neonGrid()));
 		this.router.events
 			.pipe(
 				filter(
@@ -585,8 +599,12 @@ export default class AppShell {
 		timer(0, 15_000)
 			.pipe(takeUntilDestroyed(this.destroyRef))
 			.subscribe(() => this.appLock.checkIdle());
-		window.addEventListener('pointerdown', () => this.appLock.touch(), { passive: true });
-		window.addEventListener('keydown', () => this.appLock.touch());
+		fromEvent(window, 'pointerdown', { passive: true })
+			.pipe(takeUntilDestroyed(this.destroyRef))
+			.subscribe(() => this.appLock.touch());
+		fromEvent(window, 'keydown')
+			.pipe(takeUntilDestroyed(this.destroyRef))
+			.subscribe(() => this.appLock.touch());
 		effect(() => {
 			const user = this.twitch()?.user;
 			if (!this.desktop || !user?.username || this.savedAccount === user.username) {
