@@ -1,7 +1,7 @@
 import type { HttpErrorResponse } from '@angular/common/http';
 import type { WidgetConfig } from '@api/widgets.service';
 import type { RouletteConfig } from '@shared/types/roulette';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { I18nService } from '@api/i18n.service';
@@ -64,6 +64,7 @@ export default class WidgetsPage {
 	readonly state = signal<Record<string, boolean>>({});
 	readonly channelId = signal('');
 	readonly widgetToken = signal('');
+	readonly tokenCopyDisabled = computed(() => !this.widgetToken());
 	readonly tokenBusy = signal(false);
 	readonly tokenError = signal('');
 	readonly hotbarConfig = signal<WidgetConfig>({});
@@ -76,6 +77,7 @@ export default class WidgetsPage {
 				if (!profile.valid || !profile.user?.twitchId) return;
 				const channelId = profile.user.twitchId;
 				this.channelId.set(channelId);
+				this.restoreWidgetToken(channelId);
 				this.createWidgetToken();
 			},
 			error: () => this.tokenError.set('Войди в Twitch, чтобы настроить доступ OBS.'),
@@ -105,6 +107,15 @@ export default class WidgetsPage {
 
 	private tokenStorageKey(channelId: string): string {
 		return `${WIDGET_TOKEN_KEY}:${channelId}`;
+	}
+
+	private restoreWidgetToken(channelId: string): void {
+		try {
+			const token = localStorage.getItem(this.tokenStorageKey(channelId));
+			if (token) this.widgetToken.set(token);
+		} catch {
+			this.tokenError.set('Не удалось прочитать токен из этого браузера.');
+		}
 	}
 
 	createWidgetToken(): void {
