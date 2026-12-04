@@ -16,10 +16,11 @@ interface GridState {
 	maxRadius: number;
 }
 
-interface Ripple {
+interface GridWave {
 	x: number;
 	y: number;
 	startedAt: number;
+	maxRadius: number;
 }
 
 interface CardGrid {
@@ -28,7 +29,7 @@ interface CardGrid {
 	canvas: HTMLCanvasElement;
 	context: CanvasRenderingContext2D | null;
 	state: GridState;
-	ripples: Ripple[];
+	waves: GridWave[];
 	width: number;
 	height: number;
 	contentHeight: number;
@@ -40,6 +41,7 @@ interface CardGrid {
 const GRID_SIZE = 32;
 const PROPAGATION_SPEED = 0.9;
 const CURSOR_SMOOTHING = 1;
+const CLICK_WAVE_INITIAL_RADIUS = 10;
 
 @Injectable({ providedIn: 'root' })
 export class NeonGridEffectService {
@@ -138,7 +140,7 @@ export class NeonGridEffectService {
 		for (const grid of this.grids.values()) {
 			if (this.isReducedMotion()) {
 				this.cancelFrame(grid.card);
-				grid.ripples = [];
+				grid.waves = [];
 				grid.state.radius = grid.state.maxRadius;
 				this.drawGrid(grid);
 			} else if (grid.visible && this.enabled) {
@@ -188,7 +190,7 @@ export class NeonGridEffectService {
 				radius: 0,
 				maxRadius: width + contentHeight,
 			},
-			ripples: [],
+			waves: [],
 			width: 0,
 			height: 0,
 			contentHeight: 0,
@@ -234,23 +236,33 @@ export class NeonGridEffectService {
 		if (!this.enabled || this.isReducedMotion() || document.body.classList.contains('overlay-mode')) return;
 		for (const card of this.matchingAncestors(event.target)) {
 			const grid = this.grids.get(card) ?? this.ensureCardGrid(card);
+			this.positionOverlay(grid);
 			const bounds = card.getBoundingClientRect();
-			grid.ripples.push({
-				x: event.clientX - bounds.left,
-				y: event.clientY - bounds.top + (card.matches('.main-scroll') ? card.scrollTop : 0),
-				startedAt: performance.now(),
-			});
-			if (grid.ripples.length > 3) grid.ripples.shift();
-			if (!this.frames.has(card)) this.animateRipples(grid);
+			const x = Math.max(0, Math.min(grid.width, event.clientX - bounds.left));
+			const y = Math.max(0, Math.min(
+				grid.contentHeight,
+				event.clientY - bounds.top + (card.matches('.main-scroll') ? card.scrollTop : 0),
+			));
+			const maxRadius = Math.max(
+				x + y,
+				grid.width - x + y,
+				x + grid.contentHeight - y,
+				grid.width - x + grid.contentHeight - y,
+			);
+			grid.waves.push({ x, y, startedAt: performance.now(), maxRadius });
+			if (grid.waves.length > 2) grid.waves.shift();
+			if (!this.frames.has(card)) this.animateClickWaves(grid);
 			else this.drawGrid(grid);
 		}
 	}
 
-	private animateRipples(grid: CardGrid): void {
+	private animateClickWaves(grid: CardGrid): void {
 		const tick = (timestamp: number): void => {
-			grid.ripples = grid.ripples.filter((ripple) => timestamp - ripple.startedAt < 720);
+			grid.waves = grid.waves.filter((wave) =>
+				timestamp - wave.startedAt < (wave.maxRadius - CLICK_WAVE_INITIAL_RADIUS) / PROPAGATION_SPEED,
+			);
 			this.drawGrid(grid);
-			if (grid.ripples.length) this.frames.set(grid.card, requestAnimationFrame(tick));
+			if (grid.waves.length) this.frames.set(grid.card, requestAnimationFrame(tick));
 			else this.frames.delete(grid.card);
 		};
 		this.frames.set(grid.card, requestAnimationFrame(tick));
@@ -392,7 +404,7 @@ export class NeonGridEffectService {
 			else {
 				this.frames.delete(grid.card);
 				if (this.pointerDistance(grid) > 0.5) this.followPointer(grid);
-				else if (grid.ripples.length) this.animateRipples(grid);
+				else if (grid.waves.length) this.animateClickWaves(grid);
 			}
 		};
 		this.frames.set(grid.card, requestAnimationFrame(tick));
@@ -413,7 +425,7 @@ export class NeonGridEffectService {
 			}
 			else {
 				this.frames.delete(grid.card);
-				if (grid.ripples.length) this.animateRipples(grid);
+				if (grid.waves.length) this.animateClickWaves(grid);
 			}
 		};
 		this.frames.set(grid.card, requestAnimationFrame(tick));
@@ -453,30 +465,34 @@ export class NeonGridEffectService {
 			};
 			this.drawPointerHighlight(grid, context, cursor, accent);
 		}
-		this.drawRipples(grid, context, width, height, accent);
+		this.drawClickWaves(grid, context, width, height, subtle, accent);
 		context.shadowBlur = 0;
 	}
 
-	private drawRipples(
+	private drawClickWaves(
 		grid: CardGrid,
 		context: CanvasRenderingContext2D,
 		width: number,
 		height: number,
+		subtle: boolean,
 		accent: string,
 	): void {
 		const now = performance.now();
 		const offsetY = grid.card.matches('.main-scroll') ? grid.card.scrollTop : 0;
-		context.lineWidth = 1.5;
-		for (const ripple of grid.ripples) {
-			const progress = Math.min(1, (now - ripple.startedAt) / 720);
-			const radius = 12 + progress * Math.max(width, height) * 0.45;
-			const alpha = 1 - progress;
-			context.strokeStyle = `color-mix(in srgb, ${accent} ${alpha * 100}%, transparent)`;
-			context.shadowColor = accent;
-			context.shadowBlur = 12 * (1 - progress);
-			context.beginPath();
-			context.arc(ripple.x, ripple.y - offsetY, radius, 0, Math.PI * 2);
-			context.stroke();
+		for (const wave of grid.waves) {
+			const radius = Math.min(
+				wave.maxRadius,
+				CLICK_WAVE_INITIAL_RADIUS + (now - wave.startedAt) * PROPAGATION_SPEED,
+			);
+			this.drawWaveFront(
+				context,
+				width,
+				height,
+				{ x: wave.x, y: wave.y - offsetY },
+				radius,
+				subtle,
+				accent,
+			);
 		}
 	}
 

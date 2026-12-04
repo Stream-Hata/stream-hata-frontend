@@ -8,6 +8,7 @@ describe('neon grid effect service', () => {
 	let service: NeonGridEffectService;
 	let getContext: ReturnType<typeof vi.spyOn>;
 	let drawHead: ReturnType<typeof vi.fn>;
+	let drawSegment: ReturnType<typeof vi.fn>;
 	let clearCanvas: ReturnType<typeof vi.fn>;
 	let previousMatchMedia: PropertyDescriptor | undefined;
 	let previousIntersectionObserver: PropertyDescriptor | undefined;
@@ -15,6 +16,7 @@ describe('neon grid effect service', () => {
 	beforeEach(() => {
 		const gradient = { addColorStop: vi.fn() };
 		drawHead = vi.fn();
+		drawSegment = vi.fn();
 		clearCanvas = vi.fn();
 		const context = {
 			arc: drawHead,
@@ -22,7 +24,7 @@ describe('neon grid effect service', () => {
 			clearRect: clearCanvas,
 			createLinearGradient: vi.fn(() => gradient),
 			fill: vi.fn(),
-			lineTo: vi.fn(),
+			lineTo: drawSegment,
 			moveTo: vi.fn(),
 			restore: vi.fn(),
 			save: vi.fn(),
@@ -167,9 +169,13 @@ describe('neon grid effect service', () => {
 		page.remove();
 	});
 
-	it('sends an animated grid ripple from the clicked point', () => {
+	it('propagates the neon grid lines from the clicked point', () => {
 		Object.defineProperty(window, 'matchMedia', { configurable: true, value: vi.fn(() => ({ matches: false })) });
-		vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(1);
+		const pendingFrames: FrameRequestCallback[] = [];
+		vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+			pendingFrames.push(callback);
+			return pendingFrames.length;
+		});
 		const page = document.createElement('div');
 		page.className = 'main-scroll';
 		page.getBoundingClientRect = vi.fn(() => ({
@@ -190,10 +196,19 @@ describe('neon grid effect service', () => {
 		});
 		document.body.append(page);
 		service.connect(document, '.main-scroll');
+		const initialFrame = pendingFrames.shift();
+		expect(initialFrame).toBeDefined();
+		initialFrame?.(performance.now() + 1_000);
+
 		const click = new MouseEvent('click', { bubbles: true, clientX: 72, clientY: 64 });
 		page.dispatchEvent(click);
+		const clickWaveFrame = pendingFrames.shift();
+		expect(clickWaveFrame).toBeDefined();
+		clickWaveFrame?.(performance.now() + 16);
 
+		expect(drawSegment).toHaveBeenCalled();
 		expect(drawHead).toHaveBeenCalled();
+		expect(pendingFrames).toHaveLength(1);
 		expect(document.querySelector('.jk-neon-grid-overlay')).not.toBeNull();
 		page.remove();
 	});
