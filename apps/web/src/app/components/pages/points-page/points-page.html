@@ -642,6 +642,15 @@
 
                     <aside class="jk-card side-col">
                       <h2 class="jk-h4">{{ 'pointsPage.19' | translate }}</h2>
+                      <p class="jk-caption">{{ 'pointsPage.rewardMappingHelp' | translate }}</p>
+                      <a
+                        appearance="jkit-tint"
+                        tuiButton
+                        [routerLink]="['/app/commands']"
+                        [queryParams]="{ reward: 'new' }"
+                      >
+                        {{ 'pointsPage.createTwitchReward' | translate }}
+                      </a>
 
                       <span class="jk-label">{{ 'pointsPage.17' | translate }}</span>
                       <tui-textfield>

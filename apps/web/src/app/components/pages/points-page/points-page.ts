@@ -8,6 +8,7 @@ import type {
 import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import {
 	GamesService,
 	PointsService,
@@ -86,6 +87,7 @@ const DATE_FORMAT: Intl.DateTimeFormatOptions = {
 		TuiTextarea,
 		TuiTextfield,
 		TranslatePipe,
+		RouterLink,
 	],
 	selector: 'app-points-page',
 	providers: [
@@ -191,8 +193,15 @@ export default class PointsPage {
 
 	readonly mappingAction = signal('say');
 	readonly mappingActionControl = new FormControl('say', { nonNullable: true });
-	readonly mappingActionValues = ['say', 'points', 'timeout', 'wheel'];
-	readonly mappingActionLabels = ['Сообщение в чат', 'Начислить баллы', 'Таймаут', 'Колесо'];
+	readonly mappingActionValues = ['say', 'points', 'timeout', 'wheel', 'command'];
+	readonly mappingActionLabels = [
+		this.i18n.t('commands.actionSay'),
+		this.i18n.t('commands.actionPoints'),
+		this.i18n.t('commands.actionTimeout'),
+		this.i18n.t('commands.actionWheel'),
+		this.i18n.t('commands.actionCommand'),
+	];
+
 	readonly mappingPayload = signal('');
 
 	readonly gameMinBet = signal(10);
