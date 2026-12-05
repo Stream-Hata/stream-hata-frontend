@@ -52,7 +52,7 @@
 	will-change: transform;
 }
 
-.wheel-frame:not(.wheel-frame-spinning) .wheel-rotor {
+.wheel-frame-idle .wheel-rotor {
 	animation: wheel-idle 48s linear infinite;
 }
 

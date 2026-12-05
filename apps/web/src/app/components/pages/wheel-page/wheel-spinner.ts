@@ -29,6 +29,7 @@ export class WheelSpinner {
 	readonly hoveredIndex = signal<number | null>(null);
 	readonly hoveredSector = signal<WheelSector | null>(null);
 	readonly spinning = signal(false);
+	readonly settled = signal(false);
 
 	private readonly host = inject(ElementRef<HTMLElement>);
 	private readonly destroyRef = inject(DestroyRef);
@@ -40,7 +41,17 @@ export class WheelSpinner {
 		effect(() => {
 			const request = this.spinRequest();
 
-			if (!request || request.key === this.lastRequestKey) {
+			if (!request) {
+				this.activeAnimation?.cancel();
+				this.activeAnimation = null;
+				this.lastRequestKey = '';
+				this.spinning.set(false);
+				this.settled.set(false);
+
+				return;
+			}
+
+			if (request.key === this.lastRequestKey) {
 				return;
 			}
 
@@ -66,28 +77,23 @@ export class WheelSpinner {
 			return;
 		}
 
-		this.activeAnimation?.cancel();
 		this.rotation = this.readCurrentRotation(rotor);
+		this.activeAnimation?.cancel();
 		this.host.nativeElement.style.setProperty('--wheel-rest-angle', `${this.rotation}deg`);
 		rotor.style.transform = `rotate(${this.rotation}deg)`;
 
 		const startAngle = this.rotation;
 		const turns = Math.max(1, Math.min(7, Math.floor(request.durationMs / 750)));
 		const targetAngle = wheelTargetRotation(startAngle, sector.mid, turns);
-		const accelerationAngle = startAngle + 360 * 1.15;
-		const decelerationStart = targetAngle - 360 * 1.2;
-		const frames: Keyframe[] = [
-			{ transform: `rotate(${startAngle}deg)`, offset: 0, easing: 'cubic-bezier(0.55, 0, 0.75, 0.12)' },
-			{ transform: `rotate(${accelerationAngle}deg)`, offset: 0.16, easing: 'linear' },
-			{ transform: `rotate(${decelerationStart}deg)`, offset: 0.76, easing: 'cubic-bezier(0.08, 0.72, 0.16, 1)' },
-			{ transform: `rotate(${targetAngle}deg)`, offset: 1 },
-		];
-
 		this.spinning.set(true);
-		const animation = rotor.animate(frames, {
-			duration: Math.max(600, request.durationMs),
-			fill: 'forwards',
-		});
+		const animation = rotor.animate(
+			[{ transform: `rotate(${startAngle}deg)` }, { transform: `rotate(${targetAngle}deg)` }],
+			{
+				duration: Math.max(600, request.durationMs),
+				easing: 'cubic-bezier(0.18, 0.02, 0.18, 1)',
+				fill: 'forwards',
+			},
+		);
 		this.activeAnimation = animation;
 		animation.onfinish = () => {
 			if (this.activeAnimation !== animation) {
@@ -99,6 +105,7 @@ export class WheelSpinner {
 			rotor.style.transform = `rotate(${this.rotation}deg)`;
 			animation.cancel();
 			this.activeAnimation = null;
+			this.settled.set(true);
 			this.spinning.set(false);
 			this.spinFinished.emit(request.key);
 		};

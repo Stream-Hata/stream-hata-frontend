@@ -751,8 +751,66 @@
 	display: inline-flex;
 	gap: 4px;
 	align-items: center;
+	padding: 0;
+	border: 0;
+	background: none;
 	color: var(--status-warning);
+	font: inherit;
 	cursor: pointer;
+}
+
+.lot-luck-track {
+	position: relative;
+	width: 46px;
+	height: 24px;
+	border: 1px solid var(--border-normal);
+	border-radius: 999px;
+	background: var(--surface-elevated-2);
+}
+
+.lot-luck-track:after {
+	content: '';
+	position: absolute;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: var(--text-secondary);
+	transition: inset-inline-start 160ms ease;
+	inset-block-start: 3px;
+	inset-inline-start: 3px;
+}
+
+.lot-luck-toggle[aria-checked='true'] .lot-luck-track {
+	background: var(--accent-primary);
+}
+
+.lot-luck-toggle[aria-checked='true'] .lot-luck-track:after {
+	background: #fff;
+	inset-inline-start: 25px;
+}
+
+.lot-luck-toggle:focus-visible {
+	border-radius: var(--radius-sm);
+	outline: 2px solid var(--accent-primary);
+	outline-offset: 3px;
+}
+
+.wheel-reward-heading {
+	display: flex;
+	gap: var(--space-sm);
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.wheel-reward-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: var(--space-sm);
+	align-items: center;
+	border-top: 1px solid var(--border-divider);
+	overflow-wrap: anywhere;
+	padding-block: var(--space-xs);
 }
 
 .lot-type-row {
@@ -964,15 +1022,16 @@
 
 .page-wheel-popup {
 	position: absolute;
-	top: 44%;
+	top: 50%;
 	left: 50%;
 	z-index: 20;
 	display: flex;
 	gap: 2px;
 	flex-direction: column;
 	align-items: center;
-	min-width: 190px;
-	padding: 12px 22px;
+	box-sizing: border-box;
+	width: min(190px, 100%);
+	padding: 12px 16px;
 	border: 1px solid rgb(255, 255, 255, 0.18);
 	border-radius: 18px;
 	background: rgb(18, 18, 24, 0.72);
@@ -1008,10 +1067,9 @@
 }
 
 .page-wheel-popup-winner {
-	top: 46%;
 	overflow: hidden;
-	min-width: 250px;
-	padding: 18px 28px 16px;
+	width: min(250px, 100%);
+	padding: 18px 16px 16px;
 	border: 1px solid rgb(255, 209, 102, 0.6);
 	background:
 		radial-gradient(circle at 50% 0%, rgb(255, 209, 102, 0.22), transparent 62%),
@@ -1020,6 +1078,7 @@
 		0 0 0 1px rgb(255, 209, 102, 0.12),
 		0 0 50px rgb(255, 166, 0, 0.3),
 		0 24px 70px rgb(0, 0, 0, 0.65);
+	overflow-wrap: anywhere;
 }
 
 .page-wheel-popup-winner:before,
@@ -1334,6 +1393,10 @@
 }
 
 /* Wheel page dashboard layout */
+.jk-page {
+	container: wheel-page / inline-size;
+}
+
 .wheel-layout {
 	display: grid;
 	grid-template-areas:
@@ -1363,10 +1426,16 @@
 	align-self: start;
 }
 
-.wheel-big-wrap {
+.wheel-spinner-stage {
+	position: relative;
 	grid-row: 2;
 	grid-column: 1;
-	width: min(100%, 520px);
+	min-width: 0;
+	padding: var(--space-sm);
+}
+
+.wheel-big-wrap {
+	max-width: min(100%, 520px);
 	margin-inline: auto;
 }
 
@@ -1403,6 +1472,7 @@
 	padding: var(--space-lg);
 	border-color: color-mix(in srgb, var(--accent-primary) 24%, var(--border-normal));
 	background: linear-gradient(155deg, color-mix(in srgb, var(--accent-primary) 5%, var(--surface-elevated-1)), var(--surface-elevated-1) 52%);
+	container: wheel-lots / inline-size;
 }
 
 .rewards-card {
@@ -1519,8 +1589,8 @@
 
 .lot-header,
 .lot-row {
-	grid-template-columns: 24px minmax(80px, 1fr) 56px minmax(72px, 1.1fr) 38px 56px 28px;
-	column-gap: var(--space-xs);
+	grid-template-columns: 20px minmax(0, 1fr) 48px minmax(0, 1.1fr) 34px 50px 28px;
+	column-gap: var(--space-2xs);
 }
 
 .lot-header {
@@ -1549,7 +1619,7 @@
 	background: var(--surface-elevated-1);
 }
 
-@media (width <= 1120px) {
+@container wheel-page (width <= 1000px) {
 	.wheel-layout {
 		grid-template-areas: 'stage' 'lots' 'rewards';
 		grid-template-columns: minmax(0, 1fr);
@@ -1560,7 +1630,7 @@
 	}
 }
 
-@media (width <= 760px) {
+@container wheel-page (width <= 640px) {
 	.wheel-stage-card {
 		grid-template-rows: auto auto auto;
 		grid-template-columns: minmax(0, 1fr);
@@ -1569,9 +1639,7 @@
 	}
 
 	.wheel-big-wrap {
-		grid-row: 2;
-		grid-column: 1;
-		width: min(100%, 440px);
+		max-width: min(100%, 440px);
 	}
 
 	.stage-bottom {
@@ -1603,16 +1671,6 @@
 		padding: var(--space-md);
 	}
 
-	.lot-header {
-		display: none;
-	}
-
-	.lot-row {
-		grid-template-columns: 22px minmax(0, 1fr) 48px 46px 24px 48px 28px;
-		padding: 8px 6px;
-		font-size: 11px;
-	}
-
 	.segment-row {
 		grid-template-columns: 38px minmax(0, 1fr) 56px 56px 32px;
 	}
@@ -1620,6 +1678,33 @@
 	.segment-actions {
 		justify-content: flex-start;
 	}
+}
+
+@container wheel-lots (width <= 340px) {
+	.lots-head,
+	.lots-head-actions {
+		flex-wrap: wrap;
+	}
+
+	.lot-header {
+		display: none;
+	}
+
+	.lot-row {
+		grid-template-areas:
+			'rank name name luck remove'
+			'. lot bet chance remove';
+		grid-template-columns: 20px minmax(0, 1fr) 44px 48px 28px;
+		row-gap: var(--space-2xs);
+	}
+
+	.lot-rank { grid-area: rank; }
+	.lot-name { grid-area: name; }
+	.lot-lot { grid-area: lot; }
+	.lot-bet { grid-area: bet; }
+	.lot-luck-cell { grid-area: luck; }
+	.lot-chance { grid-area: chance; }
+	.lot-remove { grid-area: remove; }
 }
 
 .wheel-stage-card {
@@ -1651,7 +1736,7 @@
 }
 
 .wheel-stage-card > .stage-top,
-.wheel-stage-card > .wheel-big-wrap,
+.wheel-stage-card > .wheel-spinner-stage,
 .wheel-stage-card > .stage-bottom {
 	position: relative;
 	z-index: 1;

@@ -495,6 +495,20 @@
                 (input)="rewardPayload.set(value($event))"
                 /></tui-textfield>
             }
+            <label class="editor-switch">
+              <span class="jk-label">{{ 'commands.rewardInputRequired' | translate }}</span>
+              <input type="checkbox" [checked]="rewardInputRequired()" (change)="rewardInputRequired.set(!rewardInputRequired())">
+            </label>
+            @if (rewardAction() === 'wheel') {
+              <p class="jk-caption">{{ 'commands.rewardWheelHelp' | translate }}</p>
+            }
+            @for (limit of rewardLimits; track limit.label) {
+              <span class="jk-label">{{ limit.label | translate }}</span>
+              <tui-textfield>
+                <input tuiInput type="number" min="0" step="1" [attr.aria-label]="limit.label | translate" [value]="limit.value()" (input)="limit.value.set(+value($event))">
+              </tui-textfield>
+            }
+            <p class="jk-caption">{{ 'commands.rewardLimitsHint' | translate }}</p>
             <div class="editor-switch">
               <span class="jk-label">{{ ('commands.rewardEnabled' | translate) }}</span>
               <div class="switch-hit">

@@ -33,61 +33,63 @@
         <span class="stage-countdown">{{ countdown() }}</span>
       </div>
 
-      <app-wheel-spinner
-        class="wheel-big-wrap"
-        [style.width.px]="appearance().size"
-        [sectors]="displaySectors()"
-        [appearance]="appearance()"
-        [fontFamily]="fontFamilyCss()"
-        [centerImageUrl]="centerUrl()"
-        [refreshing]="refreshingWheel()"
-        [spinRequest]="spinRequest()"
-        (spinFinished)="onSpinFinished($event)"
-      />
+      <div class="wheel-spinner-stage">
+        <app-wheel-spinner
+          class="wheel-big-wrap"
+          [style.width.px]="appearance().size"
+          [sectors]="displaySectors()"
+          [appearance]="appearance()"
+          [fontFamily]="fontFamilyCss()"
+          [centerImageUrl]="centerUrl()"
+          [refreshing]="refreshingWheel()"
+          [spinRequest]="spinRequest()"
+          (spinFinished)="onSpinFinished($event)"
+        />
 
-      @if (spinPending()) {
-        <div class="page-wheel-popup page-wheel-popup-pending">
-          <span class="page-wheel-popup-kicker">{{ 'wheelPage.preparing' | translate }}</span>
-          <strong>{{ 'wheelPage.31' | translate }}</strong>
-        </div>
-      }
+        @if (spinPending()) {
+          <div class="page-wheel-popup page-wheel-popup-pending">
+            <span class="page-wheel-popup-kicker">{{ 'wheelPage.preparing' | translate }}</span>
+            <strong>{{ 'wheelPage.31' | translate }}</strong>
+          </div>
+        }
 
-            @if (isElimination() && !spinActive() && recentEliminated()) {
-              <div class="page-wheel-popup page-wheel-popup-eliminated">
-                <span class="page-wheel-popup-kicker">{{ 'wheelPage.eliminated' | translate }}</span>
-                <strong>{{ recentEliminated()?.lot || recentEliminated()?.displayName || eliminatedView()[eliminatedView().length - 1]?.label }}</strong>
-              </div>
-            }
+              @if (isElimination() && !spinActive() && recentEliminated()) {
+                <div class="page-wheel-popup page-wheel-popup-eliminated">
+                  <span class="page-wheel-popup-kicker">{{ 'wheelPage.eliminated' | translate }}</span>
+                  <strong>{{ recentEliminated()?.lot || recentEliminated()?.displayName || eliminatedView()[eliminatedView().length - 1]?.label }}</strong>
+                </div>
+              }
 
-            @if (winnerView(); as champion) {
-              @if (!spinActive()) {
-              <div class="page-wheel-popup page-wheel-popup-winner">
-                <div class="winner-particles" aria-hidden="true">
-                  @for (particle of winnerParticles; track $index) {
-                    <span
-                      [style.left.%]="particle.left"
-                      [style.background]="particle.color"
-                      [style.width.px]="particle.size"
-                      [style.height.px]="particle.size"
-                      [style.animation-delay.s]="particle.delay"
-                      [style.animation-duration.s]="particle.duration"
-                    ></span>
+              @if (winnerView(); as champion) {
+                @if (!spinActive()) {
+                <div class="page-wheel-popup page-wheel-popup-winner">
+                  <div class="winner-particles" aria-hidden="true">
+                    @for (particle of winnerParticles; track $index) {
+                      <span
+                        [style.left.%]="particle.left"
+                        [style.background]="particle.color"
+                        [style.width.px]="particle.size"
+                        [style.height.px]="particle.size"
+                        [style.animation-delay.s]="particle.delay"
+                        [style.animation-duration.s]="particle.duration"
+                      ></span>
+                    }
+                  </div>
+                  <tui-icon class="page-wheel-winner-icon" icon="@tui.crown" />
+                  <span class="page-wheel-popup-kicker">{{ 'wheelPage.winner' | translate }}</span>
+                  <strong class="page-wheel-winner-name">{{ champion.label }}</strong>
+                  @if (labelMode() === 'lot') {
+                    <span class="page-wheel-winner-sub">{{ champion.displayName }}</span>
+                  } @else if (champion.lot) {
+                    <span class="page-wheel-winner-sub">{{ champion.lot }}</span>
+                  }
+                  @if (winnerLuck() > 1) {
+                    <span class="page-wheel-winner-luck">🍀 ×{{ winnerLuck() }}</span>
                   }
                 </div>
-                <tui-icon class="page-wheel-winner-icon" icon="@tui.crown" />
-                <span class="page-wheel-popup-kicker">{{ 'wheelPage.winner' | translate }}</span>
-                <strong class="page-wheel-winner-name">{{ champion.label }}</strong>
-                @if (labelMode() === 'lot') {
-                  <span class="page-wheel-winner-sub">{{ champion.displayName }}</span>
-                } @else if (champion.lot) {
-                  <span class="page-wheel-winner-sub">{{ champion.lot }}</span>
                 }
-                @if (winnerLuck() > 1) {
-                  <span class="page-wheel-winner-luck">🍀 ×{{ winnerLuck() }}</span>
-                }
-              </div>
               }
-            }
+      </div>
 
             <div class="stage-bottom">
               <div class="stage-info">
@@ -121,15 +123,40 @@
           </section>
 
           <section class="jk-card rewards-card">
-            <h2 class="jk-h4">{{ 'wheelPage.23' | translate }}</h2>
-            <p class="jk-body-sm jk-muted">
-              {{ 'wheelPage.6' | translate }} <strong>{{ 'wheelPage.3' | translate }}</strong>. {{ 'wheelPage.payloadIntro' | translate }}
-              например <code>TBoI</code>{{ 'wheelPage.50' | translate }}
-            </p>
-            <p class="jk-body-sm jk-muted">
-              {{ i18n.t('wheelPage.luckRewardIntro', { word: i18n.t('wheelPage.4') }) }}
-              {{ 'wheelPage.luckRewardEnd' | translate }}
-            </p>
+            <div class="wheel-reward-heading">
+              <h2 class="jk-h4">{{ 'wheelPage.23' | translate }}</h2>
+              <a appearance="secondary" size="s" tuiButton routerLink="/app/commands" [queryParams]="{ reward: 'new' }">
+                {{ 'wheelPage.createTwitchReward' | translate }}
+              </a>
+            </div>
+            @if (rewardError(); as message) {
+              <p class="jk-body-sm error-text" role="status">{{ message }}</p>
+            }
+            @if (channelRewards()) {
+              @for (row of rewardRows(); track row.reward.id) {
+                <div class="wheel-reward-row">
+                  <div>
+                    <a routerLink="/app/commands" [queryParams]="{ reward: row.reward.id }">{{ row.reward.title }}</a>
+                    @if (row.luck) { <span aria-label="{{ 'wheelPage.luckAria' | translate }}">🍀</span> }
+                    <div class="jk-caption">{{ row.reward.cost }} · {{ row.reward.prompt }}</div>
+                  </div>
+                  @if (row.mapping && row.mapping.action !== 'wheel') {
+                    <span class="jk-caption">{{ 'wheelPage.rewardOtherAction' | translate }}</span>
+                  } @else {
+                    <button appearance="secondary" size="s" tuiButton type="button"
+                      [disabled]="rewardSaving()"
+                      (click)="setWheelReward(row.reward, row.mapping)"
+                    >
+                      {{ (row.mapping?.enabled ? 'wheelPage.rewardUnlink' : 'wheelPage.rewardLink') | translate }}
+                    </button>
+                  }
+                </div>
+              } @empty {
+                <p class="jk-caption">{{ 'wheelPage.rewardsEmpty' | translate }}</p>
+              }
+            } @else if (!rewardError()) {
+              <tui-loader size="s" />
+            }
           </section>
 
           <aside class="jk-card lots-card">
@@ -161,7 +188,7 @@
                   animate.enter="lot-enter"
                   animate.leave="lot-leave"
                   class="lot-row"
-                  [class.lot-winner]="round()?.winner?.userId === participant.userId"
+                  [class.lot-winner]="!spinActive() && round()?.winner?.userId === participant.userId"
                   [class.lot-gold-row]="participant.boostAvailable"
                   [class.lot-flash]="flashUserId() === participant.userId"
                   [class.lot-removing]="removingLots().has(participant.userId)"
@@ -246,16 +273,17 @@
                   (input)="lotBet.set(+$any($event.target).value)"
                 >
               </tui-textfield>
-              <label class="lot-luck-toggle">
-                <input
-                  type="checkbox"
-                  aria-label="{{ 'wheelPage.luckAria' | translate }}"
-                  [checked]="lotLuck()"
-                  (change)="lotLuck.set($any($event.target).checked)"
-                  tuiSwitch
-                >
-                🍀
-              </label>
+              <button
+                class="lot-luck-toggle"
+                type="button"
+                role="switch"
+                aria-label="{{ 'wheelPage.luckAria' | translate }}"
+                [attr.aria-checked]="lotLuck()"
+                (click)="lotLuck.set(!lotLuck())"
+              >
+                <span class="lot-luck-track" aria-hidden="true"></span>
+                <span aria-hidden="true">🍀</span>
+              </button>
               <button appearance="secondary" size="m" tuiButton type="button" (click)="addLot()">
                 {{ 'wheelPage.12' | translate }}
               </button>

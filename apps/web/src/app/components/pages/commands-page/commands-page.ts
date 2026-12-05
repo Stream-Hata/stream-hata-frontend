@@ -10,7 +10,7 @@ import type {
 } from '@shared/types/automation';
 import { afterNextRender, Component, computed, DestroyRef, effect, inject, Injector, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AppSettingsService } from '@api/app-settings.service';
 import { CommandsService } from '@api/commands.service';
 import { I18nService } from '@api/i18n.service';
@@ -35,7 +35,7 @@ import {
 	TuiTextfield,
 } from '@taiga-ui/core';
 import { TuiBadge, TuiChevron, TuiDataListWrapper, TuiSwitch, TuiTextarea } from '@taiga-ui/kit';
-import { catchError, firstValueFrom, fromEvent, merge, of, switchMap, timer } from 'rxjs';
+import { catchError, filter, firstValueFrom, fromEvent, map, merge, of, switchMap, take, timer } from 'rxjs';
 
 const TRIGGER_ACTIONS: { action: string; description: string }[] = [
 	{ action: 'say', description: 'Сообщение в чат' },
@@ -153,6 +153,7 @@ const LEVEL_LABELS: Record<string, string> = {
 })
 export default class CommandsPage {
 	private readonly service = inject(CommandsService);
+	private readonly route = inject(ActivatedRoute);
 	readonly i18n = inject(I18nService);
 	readonly accent = inject(AppSettingsService).accent;
 
@@ -554,6 +555,16 @@ export default class CommandsPage {
 	readonly rewardTitle = signal('');
 	readonly rewardCost = signal(100);
 	readonly rewardPrompt = signal('');
+	readonly rewardInputRequired = signal(false);
+	readonly rewardCooldown = signal(0);
+	readonly rewardPerStream = signal(0);
+	readonly rewardPerViewer = signal(0);
+	readonly rewardLimits = [
+		{ label: 'commands.rewardCooldown', value: this.rewardCooldown },
+		{ label: 'commands.rewardPerStream', value: this.rewardPerStream },
+		{ label: 'commands.rewardPerViewer', value: this.rewardPerViewer },
+	] as const;
+
 	readonly rewardEnabled = signal(true);
 	readonly rewardAction = signal('say');
 	readonly rewardPayload = signal('');
@@ -598,6 +609,13 @@ export default class CommandsPage {
 		this.rewardTitle.set(reward.title);
 		this.rewardCost.set(reward.cost);
 		this.rewardPrompt.set(reward.prompt);
+		this.rewardInputRequired.set(reward.is_user_input_required ?? false);
+		const cooldown = reward.global_cooldown_setting;
+		const stream = reward.max_per_stream_setting;
+		const viewer = reward.max_per_user_per_stream_setting;
+		this.rewardCooldown.set(cooldown?.is_enabled ? cooldown.global_cooldown_seconds : 0);
+		this.rewardPerStream.set(stream?.is_enabled ? stream.max_per_stream : 0);
+		this.rewardPerViewer.set(viewer?.is_enabled ? viewer.max_per_user_per_stream : 0);
 		this.rewardEnabled.set(reward.is_enabled);
 		this.rewardAction.set(mapping?.action ?? 'say');
 		this.rewardPayload.set(mapping?.payload ?? '');
@@ -608,6 +626,10 @@ export default class CommandsPage {
 		this.rewardTitle.set('');
 		this.rewardCost.set(100);
 		this.rewardPrompt.set('');
+		this.rewardInputRequired.set(false);
+		this.rewardCooldown.set(0);
+		this.rewardPerStream.set(0);
+		this.rewardPerViewer.set(0);
 		this.rewardEnabled.set(true);
 		this.rewardAction.set('say');
 		this.rewardPayload.set('');
@@ -628,6 +650,10 @@ export default class CommandsPage {
 				title,
 				cost: this.rewardCost(),
 				prompt: this.rewardPrompt().trim(),
+				is_user_input_required: this.rewardInputRequired(),
+				global_cooldown_seconds: this.rewardCooldown(),
+				max_per_stream: this.rewardPerStream(),
+				max_per_user_per_stream: this.rewardPerViewer(),
 				is_enabled: this.rewardEnabled(),
 				action: this.rewardAction(),
 				payload: this.rewardPayload(),
@@ -671,6 +697,26 @@ export default class CommandsPage {
 	private triggersLoaded = false;
 
 	constructor() {
+		const rewardId = this.route.snapshot.queryParamMap.get('reward');
+
+		if (rewardId) {
+			this.tab.set('rewards');
+
+			if (rewardId === 'new') {
+				this.rewardAction.set('wheel');
+				this.rewardInputRequired.set(true);
+			} else {
+				toObservable(this.twitchRewards)
+					.pipe(
+						map(({ rewards }) => rewards.find((item) => item.id === rewardId)),
+						filter((reward) => reward !== undefined),
+						take(1),
+						takeUntilDestroyed(this.destroyRef),
+					)
+					.subscribe((reward) => this.editReward(reward));
+			}
+		}
+
 		fromEvent<KeyboardEvent>(window, 'keydown')
 			.pipe(takeUntilDestroyed(this.destroyRef))
 			.subscribe((event) => {
@@ -879,7 +925,13 @@ export default class CommandsPage {
 		const index = this.rewardActionLabels().indexOf(label);
 
 		if (index >= 0) {
-			this.rewardAction.set(this.rewardActionValues[index]);
+			const action = this.rewardActionValues[index];
+
+			if (action === 'wheel' && this.rewardAction() !== 'wheel') {
+				this.rewardInputRequired.set(true);
+			}
+
+			this.rewardAction.set(action);
 		}
 	}
 

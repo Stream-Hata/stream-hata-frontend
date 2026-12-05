@@ -1,6 +1,7 @@
 <div
   class="wheel-frame"
   [class.wheel-frame-spinning]="spinning()"
+  [class.wheel-frame-idle]="!spinning() && !settled()"
   [class.wheel-frame-refreshing]="refreshing()"
   [style.--wheel-rim-color]="appearance().borderColor"
   [style.--wheel-glow-color]="appearance().glowColor"

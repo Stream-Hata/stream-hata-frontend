@@ -169,7 +169,7 @@ describe('neon grid effect service', () => {
 		page.remove();
 	});
 
-	it('propagates the neon grid lines from the clicked point', () => {
+	it('distorts the grid from the clicked point and restores it after the ripple fades', () => {
 		Object.defineProperty(window, 'matchMedia', { configurable: true, value: vi.fn(() => ({ matches: false })) });
 		const pendingFrames: FrameRequestCallback[] = [];
 		vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
@@ -196,20 +196,23 @@ describe('neon grid effect service', () => {
 		});
 		document.body.append(page);
 		service.connect(document, '.main-scroll');
-		const initialFrame = pendingFrames.shift();
-		expect(initialFrame).toBeDefined();
-		initialFrame?.(performance.now() + 1_000);
+		pendingFrames.shift()?.(performance.now() + 1_000);
+		const segmentsBeforeClick = drawSegment.mock.calls.length;
+		const headsBeforeClick = drawHead.mock.calls.length;
 
-		const click = new MouseEvent('click', { bubbles: true, clientX: 72, clientY: 64 });
-		page.dispatchEvent(click);
-		const clickWaveFrame = pendingFrames.shift();
-		expect(clickWaveFrame).toBeDefined();
-		clickWaveFrame?.(performance.now() + 16);
+		page.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 72, clientY: 64 }));
+		expect(document.querySelector('.jk-neon-grid-overlay--distorting')).not.toBeNull();
+		pendingFrames.shift()?.(performance.now() + 16);
 
-		expect(drawSegment).toHaveBeenCalled();
-		expect(drawHead).toHaveBeenCalled();
+		const distortedSegments = drawSegment.mock.calls.slice(segmentsBeforeClick);
+		expect(distortedSegments.length).toBeGreaterThan(0);
+		expect(distortedSegments.some(([x, y]) => Number(x) % 1 !== 0 || Number(y) % 1 !== 0)).toBe(true);
+		expect(drawHead).toHaveBeenCalledTimes(headsBeforeClick);
 		expect(pendingFrames).toHaveLength(1);
-		expect(document.querySelector('.jk-neon-grid-overlay')).not.toBeNull();
+
+		pendingFrames.shift()?.(performance.now() + 1_000);
+		expect(document.querySelector('.jk-neon-grid-overlay--distorting')).toBeNull();
+		expect(pendingFrames).toHaveLength(0);
 		page.remove();
 	});
 });

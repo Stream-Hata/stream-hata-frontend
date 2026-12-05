@@ -276,6 +276,10 @@ export interface Quote {
 }
 
 export interface TwitchReward {
+	is_user_input_required?: boolean;
+	global_cooldown_setting?: { is_enabled: boolean; global_cooldown_seconds: number };
+	max_per_stream_setting?: { is_enabled: boolean; max_per_stream: number };
+	max_per_user_per_stream_setting?: { is_enabled: boolean; max_per_user_per_stream: number };
 	id: string;
 	title: string;
 	prompt: string;

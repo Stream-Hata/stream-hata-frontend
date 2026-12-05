@@ -53,7 +53,13 @@ export class CommandsService {
 		return this.http.get<TwitchRewardsState>('rgg-sync/twitch-rewards');
 	}
 
-	saveReward(reward: Partial<TwitchReward> & { action?: string; payload?: string }) {
+	saveReward(reward: Partial<TwitchReward> & {
+		action?: string;
+		payload?: string;
+		global_cooldown_seconds?: number;
+		max_per_stream?: number;
+		max_per_user_per_stream?: number;
+	}) {
 		return reward.id
 			? this.http.patch<{ reward: TwitchReward }>('rgg-sync/twitch-rewards', reward)
 			: this.http.post<{ reward: TwitchReward }>('rgg-sync/twitch-rewards', reward);

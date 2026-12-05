@@ -1,6 +1,9 @@
 import type { LotMeta } from '@api/lots.service';
 import type {
 	GamesSettings,
+	RedemptionMapping,
+	TwitchReward,
+	TwitchRewardsState,
 	WheelAppearance,
 	WheelBoost,
 	WheelRound,
@@ -13,7 +16,9 @@ import { DecimalPipe } from '@angular/common';
 import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { GamesService } from '@api/engagement.services';
+import { RouterLink } from '@angular/router';
+import { CommandsService } from '@api/commands.service';
+import { GamesService, RedemptionsService } from '@api/engagement.services';
 import { I18nService } from '@api/i18n.service';
 import { LotsService } from '@api/lots.service';
 import { MediaService } from '@api/media.service';
@@ -35,7 +40,7 @@ import {
 	TuiSegmented,
 	TuiSwitch,
 } from '@taiga-ui/kit';
-import { catchError, of, switchMap, timer } from 'rxjs';
+import { catchError, concatMap, EMPTY, finalize, from, last, merge, of, Subject, switchMap, tap, timer } from 'rxjs';
 import { WheelBoostDialog } from './wheel-boost-dialog/wheel-boost-dialog';
 import { WheelSpinner } from './wheel-spinner';
 import { createWheelSectors } from './wheel-spinner-geometry';
@@ -73,6 +78,7 @@ const DEFAULT_APPEARANCE: WheelAppearance = {
 	imports: [
 		DecimalPipe,
 		ReactiveFormsModule,
+		RouterLink,
 		TuiBadge,
 		TuiButton,
 		TuiButtonCopy,
@@ -97,11 +103,14 @@ export default class WheelPage {
 	private readonly games = inject(GamesService);
 	private readonly lots = inject(LotsService);
 	readonly i18n = inject(I18nService);
+	private readonly commands = inject(CommandsService);
+	private readonly redemptions = inject(RedemptionsService);
 	private readonly media = inject(MediaService);
 	private readonly destroyRef = inject(DestroyRef);
 	private base: GamesSettings | null = null;
 	private autoSaveTimer: ReturnType<typeof setTimeout> | null = null;
 	private autoSaveStarted = false;
+	private readonly wheelUpdates = new Subject<WheelState>();
 	private lastRoundId = '';
 	private lastSpinKey = '';
 	private lastSectorKey = '';
@@ -204,6 +213,22 @@ export default class WheelPage {
 	readonly lotName = signal('');
 	readonly lotBet = signal(100);
 	readonly lotLuck = signal(false);
+	readonly channelRewards = signal<TwitchRewardsState | null>(null);
+	readonly rewardError = signal('');
+	readonly rewardSaving = signal(false);
+	readonly rewardRows = computed(() => {
+		const state = this.channelRewards();
+
+		return (state?.rewards ?? []).map((reward) => {
+			const mapping = state?.mappings.find((item) => item.id === reward.id)
+				?? state?.mappings.find(
+					(item) => item.rewardTitle.toLowerCase() === reward.title.toLowerCase(),
+				);
+
+			return { reward, mapping, luck: /удач|luck/i.test(`${reward.title} ${reward.prompt}`) };
+		});
+	});
+
 	readonly lotViewer = signal('');
 	readonly lotType = signal('auto');
 	readonly lotMeta = signal<LotMeta | null>(null);
@@ -235,12 +260,6 @@ export default class WheelPage {
 		const next = this.round()?.nextSpinAt;
 
 		return next ? Math.max(0, Math.ceil((new Date(next).getTime() - this.now()) / 1000)) : 0;
-	});
-
-	readonly spinExpired = computed(() => {
-		const round = this.round();
-
-		return !!round?.spinEndsAt && this.now() >= new Date(round.spinEndsAt).getTime();
 	});
 
 	readonly wheelSpinning = computed(
@@ -423,12 +442,14 @@ export default class WheelPage {
 	});
 
 	readonly state = toSignal(
-		timer(0, 2000).pipe(
-			switchMap(() =>
-				this.games.wheelState().pipe(catchError(() => of(null as WheelState | null))),
+		merge(timer(0, 2000), this.wheelUpdates).pipe(
+			switchMap((update) =>
+				typeof update === 'number'
+					? this.games.wheelState().pipe(catchError(() => EMPTY))
+					: of(update),
 			),
 		),
-		{ initialValue: null as WheelState | null },
+		{ initialValue: null },
 	);
 
 	readonly round = computed(() => this.state()?.round ?? null);
@@ -647,14 +668,13 @@ export default class WheelPage {
 			const round = this.round();
 			const id = round?.id ?? '';
 
-			if (round?.state === 'spinning') {
-				untracked(() => this.beginSpin(round));
-			}
-
 			if (id !== this.lastRoundId) {
 				this.lastRoundId = id;
-				this.frozenSectors.set(null);
-				this.refreshingWheel.set(false);
+				this.clearWheelSnapshot();
+			}
+
+			if (round?.state === 'spinning') {
+				untracked(() => this.beginSpin(round));
 			}
 		});
 
@@ -768,15 +788,17 @@ export default class WheelPage {
 		effect(() => {
 			const state = this.roundState();
 
-			if (state === 'finished' || this.spinExpired()) {
-				this.spinning.set(false);
-			}
-
-			if (state === 'collecting' || state === 'finished') {
+			if (!this.spinning() && (state === 'collecting' || state === 'finished')) {
 				this.stopSound();
-				this.clearWheelSnapshot();
 			}
 		});
+
+		this.commands.rewards()
+			.pipe(takeUntilDestroyed(this.destroyRef))
+			.subscribe({
+				next: (state) => this.channelRewards.set(state),
+				error: () => this.rewardError.set(this.i18n.t('wheelPage.rewardsLoadError')),
+			});
 
 		this.games
 			.getSettings()
@@ -1117,11 +1139,7 @@ export default class WheelPage {
 		this.games
 			.spinWheel()
 			.pipe(takeUntilDestroyed(this.destroyRef))
-			.subscribe((state) => {
-				if (state.round) {
-					this.beginSpin(state.round);
-				}
-			});
+			.subscribe((state) => this.wheelUpdates.next(state));
 	}
 
 	private beginSpin(round: WheelRound): void {
@@ -1137,7 +1155,6 @@ export default class WheelPage {
 		const spinAt = new Date(round.spinAt).getTime();
 		const endsAt = new Date(round.spinEndsAt).getTime();
 		const delay = Math.max(0, spinAt - Date.now());
-		const duration = Math.max(0.6, (endsAt - Math.max(Date.now(), spinAt)) / 1000);
 
 		this.spinning.set(true);
 		this.frozenSectors.set(this.buildSectors(round.participants, round.title));
@@ -1145,11 +1162,15 @@ export default class WheelPage {
 		timer(delay)
 			.pipe(takeUntilDestroyed(this.destroyRef))
 			.subscribe(() => {
+				if (key !== this.lastSpinKey) {
+					return;
+				}
+
 				this.playSound();
 				this.spinRequest.set({
 					key,
 					sectorId: target?.userId ?? '',
-					durationMs: duration * 1000,
+					durationMs: Math.max(600, endsAt - Date.now()),
 				});
 			});
 	}
@@ -1164,28 +1185,63 @@ export default class WheelPage {
 		timer(450)
 			.pipe(takeUntilDestroyed(this.destroyRef))
 			.subscribe(() => {
-				this.frozenSectors.set(null);
-				this.refreshingWheel.set(false);
+				if (key === this.lastSpinKey) {
+					this.frozenSectors.set(null);
+					this.refreshingWheel.set(false);
+				}
 			});
 	}
 
 	testSpin(): void {
 		this.clearWheelSnapshot();
-		this.playSound();
 		this.persist(false);
-		this.spinning.set(true);
 
-		timer(400)
+		this.games.startWheel(this.i18n.t('wheelPage.testWheel'), 100, 60, this.mode(), true)
 			.pipe(
-				switchMap(() => this.games.startWheel(this.i18n.t('wheelPage.testWheel'), 100, 60, this.mode(), true)),
-				switchMap(() => this.games.addWheelLot(this.i18n.t('wheelPage.testLot', { num: 1 }), 100, false)),
-				switchMap(() => this.games.addWheelLot(this.i18n.t('wheelPage.testLot', { num: 2 }), 250, false)),
-				switchMap(() => this.games.addWheelLot(this.i18n.t('wheelPage.testLot', { num: 3 }), 500, true)),
-				switchMap(() => timer(900)),
+				switchMap(() =>
+					from([100, 250, 500]).pipe(
+						concatMap((bet, index) =>
+							timer(320).pipe(
+								switchMap(() =>
+									this.games.addWheelLot(this.i18n.t('wheelPage.testLot', { num: index + 1 }), bet, bet === 500),
+								),
+								tap((state) => this.wheelUpdates.next(state)),
+							),
+						),
+						last(),
+					),
+				),
+				switchMap(() => timer(400)),
+				switchMap(() => this.games.spinWheel()),
 				takeUntilDestroyed(this.destroyRef),
 			)
-			.subscribe(() => {
-				this.games.spinWheel().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+			.subscribe((state) => this.wheelUpdates.next(state));
+	}
+
+	setWheelReward(reward: TwitchReward, mapping: RedemptionMapping | undefined): void {
+		if (this.rewardSaving() || (mapping && mapping.action !== 'wheel')) {
+			return;
+		}
+
+		this.rewardError.set('');
+		this.rewardSaving.set(true);
+		this.redemptions.saveMapping({
+			id: mapping?.id ?? reward.id,
+			rewardTitle: reward.title,
+			action: 'wheel',
+			payload: mapping?.payload ?? '',
+			enabled: !mapping?.enabled,
+		})
+			.pipe(
+				finalize(() => this.rewardSaving.set(false)),
+				takeUntilDestroyed(this.destroyRef),
+			)
+			.subscribe({
+				next: (saved) => this.channelRewards.update((state) => state && ({
+					...state,
+					mappings: [...state.mappings.filter((item) => item.id !== saved.id), saved],
+				})),
+				error: () => this.rewardError.set(this.i18n.t('wheelPage.rewardSaveError')),
 			});
 	}
 
@@ -1335,6 +1391,7 @@ export default class WheelPage {
 	}
 
 	private clearWheelSnapshot(): void {
+		this.lastSpinKey = '';
 		this.spinning.set(false);
 		this.frozenSectors.set(null);
 		this.refreshingWheel.set(false);
@@ -1424,7 +1481,8 @@ export default class WheelPage {
 		this.games
 			.addWheelLot(name, this.lotBet(), this.lotLuck(), this.lotViewer(), key)
 			.pipe(takeUntilDestroyed(this.destroyRef))
-			.subscribe(() => {
+			.subscribe((state) => {
+				this.wheelUpdates.next(state);
 				this.lotName.set('');
 				this.lotViewer.set('');
 				this.lotLuck.set(false);
@@ -1439,7 +1497,8 @@ export default class WheelPage {
 				this.games
 					.removeWheelLot(userId)
 					.pipe(takeUntilDestroyed(this.destroyRef))
-					.subscribe(() => {
+					.subscribe((state) => {
+						this.wheelUpdates.next(state);
 						this.removingLots.update((set) => {
 							const next = new Set(set);
 							next.delete(userId);

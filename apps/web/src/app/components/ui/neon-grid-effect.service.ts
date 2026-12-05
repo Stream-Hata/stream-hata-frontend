@@ -16,11 +16,11 @@ interface GridState {
 	maxRadius: number;
 }
 
-interface GridWave {
+interface GridDistortion {
 	x: number;
 	y: number;
 	startedAt: number;
-	maxRadius: number;
+	elapsed: number;
 }
 
 interface CardGrid {
@@ -29,7 +29,7 @@ interface CardGrid {
 	canvas: HTMLCanvasElement;
 	context: CanvasRenderingContext2D | null;
 	state: GridState;
-	waves: GridWave[];
+	distortion?: GridDistortion;
 	width: number;
 	height: number;
 	contentHeight: number;
@@ -41,7 +41,10 @@ interface CardGrid {
 const GRID_SIZE = 32;
 const PROPAGATION_SPEED = 0.9;
 const CURSOR_SMOOTHING = 1;
-const CLICK_WAVE_INITIAL_RADIUS = 10;
+const CLICK_DISTORTION_DURATION = 900;
+const CLICK_DISTORTION_SPEED = 0.62;
+const CLICK_DISTORTION_WAVELENGTH = 46;
+const CLICK_DISTORTION_AMPLITUDE = 9;
 
 @Injectable({ providedIn: 'root' })
 export class NeonGridEffectService {
@@ -140,7 +143,8 @@ export class NeonGridEffectService {
 		for (const grid of this.grids.values()) {
 			if (this.isReducedMotion()) {
 				this.cancelFrame(grid.card);
-				grid.waves = [];
+				grid.distortion = undefined;
+				grid.overlay.classList.remove('jk-neon-grid-overlay--distorting');
 				grid.state.radius = grid.state.maxRadius;
 				this.drawGrid(grid);
 			} else if (grid.visible && this.enabled) {
@@ -190,7 +194,7 @@ export class NeonGridEffectService {
 				radius: 0,
 				maxRadius: width + contentHeight,
 			},
-			waves: [],
+			distortion: undefined,
 			width: 0,
 			height: 0,
 			contentHeight: 0,
@@ -243,27 +247,33 @@ export class NeonGridEffectService {
 				grid.contentHeight,
 				event.clientY - bounds.top + (card.matches('.main-scroll') ? card.scrollTop : 0),
 			));
-			const maxRadius = Math.max(
-				x + y,
-				grid.width - x + y,
-				x + grid.contentHeight - y,
-				grid.width - x + grid.contentHeight - y,
-			);
-			grid.waves.push({ x, y, startedAt: performance.now(), maxRadius });
-			if (grid.waves.length > 2) grid.waves.shift();
-			if (!this.frames.has(card)) this.animateClickWaves(grid);
+			grid.distortion = { x, y, startedAt: performance.now(), elapsed: 0 };
+			grid.overlay.classList.add('jk-neon-grid-overlay--distorting');
+			if (!this.frames.has(card)) this.animateClickDistortion(grid);
 			else this.drawGrid(grid);
 		}
 	}
 
-	private animateClickWaves(grid: CardGrid): void {
+	private animateClickDistortion(grid: CardGrid): void {
 		const tick = (timestamp: number): void => {
-			grid.waves = grid.waves.filter((wave) =>
-				timestamp - wave.startedAt < (wave.maxRadius - CLICK_WAVE_INITIAL_RADIUS) / PROPAGATION_SPEED,
-			);
+			const distortion = grid.distortion;
+			if (!distortion) {
+				this.frames.delete(grid.card);
+				return;
+			}
+			if (grid.pointerInside) this.followCursor(grid);
+			if (timestamp - distortion.startedAt >= CLICK_DISTORTION_DURATION) {
+				grid.distortion = undefined;
+				grid.overlay.classList.remove('jk-neon-grid-overlay--distorting');
+				this.drawGrid(grid);
+				this.frames.delete(grid.card);
+				if (grid.pointerInside && this.pointerDistance(grid) > 0.5) this.followPointer(grid);
+				else if (grid.state.radius < grid.state.maxRadius) this.animatePropagation(grid);
+				return;
+			}
+			distortion.elapsed = timestamp - distortion.startedAt;
 			this.drawGrid(grid);
-			if (grid.waves.length) this.frames.set(grid.card, requestAnimationFrame(tick));
-			else this.frames.delete(grid.card);
+			this.frames.set(grid.card, requestAnimationFrame(tick));
 		};
 		this.frames.set(grid.card, requestAnimationFrame(tick));
 	}
@@ -396,6 +406,7 @@ export class NeonGridEffectService {
 	private animatePropagation(grid: CardGrid): void {
 		const tick = (timestamp: number): void => {
 			if (grid.pointerInside) this.followCursor(grid);
+			if (grid.distortion) grid.distortion.elapsed = timestamp - grid.distortion.startedAt;
 			grid.state.radius = Math.min(grid.state.maxRadius, (timestamp - grid.state.startedAt) * PROPAGATION_SPEED);
 			this.drawGrid(grid);
 			if (grid.state.radius < grid.state.maxRadius) {
@@ -404,7 +415,7 @@ export class NeonGridEffectService {
 			else {
 				this.frames.delete(grid.card);
 				if (this.pointerDistance(grid) > 0.5) this.followPointer(grid);
-				else if (grid.waves.length) this.animateClickWaves(grid);
+				else if (grid.distortion) this.animateClickDistortion(grid);
 			}
 		};
 		this.frames.set(grid.card, requestAnimationFrame(tick));
@@ -417,15 +428,16 @@ export class NeonGridEffectService {
 			return;
 		}
 		if (this.frames.has(grid.card)) return;
-		const tick = (): void => {
+		const tick = (timestamp: number): void => {
 			this.followCursor(grid);
+			if (grid.distortion) grid.distortion.elapsed = timestamp - grid.distortion.startedAt;
 			this.drawGrid(grid);
 			if (this.pointerDistance(grid) > 0.5) {
 				this.frames.set(grid.card, requestAnimationFrame(tick));
 			}
 			else {
 				this.frames.delete(grid.card);
-				if (grid.waves.length) this.animateClickWaves(grid);
+				if (grid.distortion) this.animateClickDistortion(grid);
 			}
 		};
 		this.frames.set(grid.card, requestAnimationFrame(tick));
@@ -458,6 +470,7 @@ export class NeonGridEffectService {
 		};
 		this.syncReveal(grid);
 		this.drawWaveFront(context, width, height, origin, state.radius, subtle, accent);
+		if (grid.distortion) this.drawDistortedGrid(grid, context, width, height, subtle, accent);
 		if (grid.pointerInside) {
 			const cursor = {
 				x: state.cursor.x,
@@ -465,11 +478,10 @@ export class NeonGridEffectService {
 			};
 			this.drawPointerHighlight(grid, context, cursor, accent);
 		}
-		this.drawClickWaves(grid, context, width, height, subtle, accent);
 		context.shadowBlur = 0;
 	}
 
-	private drawClickWaves(
+	private drawDistortedGrid(
 		grid: CardGrid,
 		context: CanvasRenderingContext2D,
 		width: number,
@@ -477,23 +489,42 @@ export class NeonGridEffectService {
 		subtle: boolean,
 		accent: string,
 	): void {
-		const now = performance.now();
+		const distortion = grid.distortion;
+		if (!distortion) return;
+		const elapsed = distortion.elapsed;
 		const offsetY = grid.card.matches('.main-scroll') ? grid.card.scrollTop : 0;
-		for (const wave of grid.waves) {
-			const radius = Math.min(
-				wave.maxRadius,
-				CLICK_WAVE_INITIAL_RADIUS + (now - wave.startedAt) * PROPAGATION_SPEED,
-			);
-			this.drawWaveFront(
-				context,
-				width,
-				height,
-				{ x: wave.x, y: wave.y - offsetY },
-				radius,
-				subtle,
-				accent,
-			);
-		}
+		const center = { x: distortion.x, y: distortion.y - offsetY };
+		const opacity = subtle ? 0.3 : 0.48;
+		context.lineWidth = subtle ? 1 : 1.15;
+		context.strokeStyle = `color-mix(in srgb, ${accent} ${opacity * 100}%, transparent)`;
+		context.shadowColor = accent;
+		context.shadowBlur = subtle ? 2 : 5;
+		const point = (x: number, y: number): Point => {
+			const dx = x - center.x;
+			const dy = y - center.y;
+			const distance = Math.hypot(dx, dy);
+			if (!distance) return { x, y };
+			const phase = (distance - elapsed * CLICK_DISTORTION_SPEED) / CLICK_DISTORTION_WAVELENGTH;
+			const envelope = Math.exp(-distance / 480) * Math.exp(-elapsed / 650);
+			const displacement = Math.sin(phase * Math.PI * 2) * CLICK_DISTORTION_AMPLITUDE * envelope;
+			return { x: x + (dx / distance) * displacement, y: y + (dy / distance) * displacement };
+		};
+		const drawLine = (horizontal: boolean, fixed: number): void => {
+			const length = horizontal ? width : height;
+			const sampleStep = 8;
+			context.beginPath();
+			for (let offset = 0; offset <= length; offset += sampleStep) {
+				const position = point(horizontal ? offset : fixed, horizontal ? fixed : offset);
+				if (offset === 0) context.moveTo(position.x, position.y);
+				else context.lineTo(position.x, position.y);
+			}
+			const end = point(horizontal ? length : fixed, horizontal ? fixed : length);
+			context.lineTo(end.x, end.y);
+			context.stroke();
+		};
+		const firstVisibleRow = grid.card.matches('.main-scroll') ? (GRID_SIZE - (grid.card.scrollTop % GRID_SIZE)) % GRID_SIZE : 0;
+		for (let y = firstVisibleRow; y <= height; y += GRID_SIZE) drawLine(true, y);
+		for (let x = 0; x <= width; x += GRID_SIZE) drawLine(false, x);
 	}
 
 	private syncReveal(grid: CardGrid): void {
