@@ -303,7 +303,13 @@
       @if (tab() === 'tracks') {
         <app-unstable-badge featureId="viewer-playlists" />
         <app-feature-status-notice [featureIds]="['viewer-playlists']" />
-        <section class="add-row music-add-track">
+        <section
+          class="add-row music-add-track"
+          [class.music-add-track--drop-active]="trackDropActive()"
+          (dragover)="onTrackDragOver($event)"
+          (dragleave)="onTrackDragLeave()"
+          (drop)="onTrackDrop($event)"
+        >
           <tui-textfield class="add-input">
             <tui-icon icon="@tui.music" />
             <input

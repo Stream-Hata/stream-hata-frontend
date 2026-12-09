@@ -48,6 +48,12 @@
 	width: min(520px, 100%);
 }
 
+.music-add-track--drop-active {
+	border-radius: 12px;
+	outline: 2px dashed var(--accent-primary);
+	outline-offset: 6px;
+}
+
 .add-error {
 	color: var(--tui-text-negative);
 	font: var(--font-caption);

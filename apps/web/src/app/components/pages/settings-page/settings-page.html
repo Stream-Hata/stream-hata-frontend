@@ -1015,7 +1015,7 @@
                                                                   [attr.aria-label]="i18n.t('settings.detail.ariaWelcome')"
                                                                   type="checkbox"
                                                                   [ngModel]="welcomeEnabled()"
-                                                                  (ngModelChange)="welcomeEnabled.set($event)"
+                                                                  (ngModelChange)="onWelcomeEnabledChange($event)"
                                                                   tuiSwitch
                                                                   />
                                                                 </div>

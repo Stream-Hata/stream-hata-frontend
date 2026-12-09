@@ -98,6 +98,28 @@ function countUniqueArtists(tracks: Track[]): number {
 	return artists.length;
 }
 
+export function extractDroppedUrl(dataTransfer: DataTransfer | null): string {
+	if (!dataTransfer) return '';
+
+	for (const type of ['text/uri-list', 'text/plain']) {
+		const value = dataTransfer.getData(type)
+			.split(/\r?\n/)
+			.map((line) => line.trim())
+			.find((line) => line && !line.startsWith('#'));
+
+		if (!value) continue;
+
+		try {
+			const url = new URL(value);
+			if (url.protocol === 'http:' || url.protocol === 'https:') return url.href;
+		} catch {
+			// Ignore non-URL drag payloads and try the next supported MIME type.
+		}
+	}
+
+	return '';
+}
+
 const EMPTY: MusicListResponse = {
 	tracks: [],
 	stats: { totalTracks: 0, totalDurationSeconds: 0, uniqueAuthors: 0 },
@@ -135,6 +157,7 @@ export default class MusicPage {
 
 	readonly tab = signal<MusicTab>('tracks');
 	readonly link = signal('');
+	readonly trackDropActive = signal(false);
 	readonly playlistLink = signal('');
 	readonly streamerTrackLink = signal('');
 	readonly streamerPlaylistCollapsed = signal(false);
@@ -386,6 +409,22 @@ export default class MusicPage {
 	scrollToTrackEntry(): void {
 		const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 		document.querySelector<HTMLElement>('.music-add-track')?.scrollIntoView({ behavior, block: 'center' });
+	}
+
+	onTrackDragOver(event: DragEvent): void {
+		event.preventDefault();
+		this.trackDropActive.set(true);
+	}
+
+	onTrackDragLeave(): void {
+		this.trackDropActive.set(false);
+	}
+
+	onTrackDrop(event: DragEvent): void {
+		event.preventDefault();
+		this.trackDropActive.set(false);
+		const url = extractDroppedUrl(event.dataTransfer);
+		if (url) this.link.set(url);
 	}
 
 	readonly data = toSignal(

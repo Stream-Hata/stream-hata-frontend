@@ -541,6 +541,11 @@ export default class SettingsPage {
 		}
 	}
 
+	onWelcomeEnabledChange(enabled: boolean): void {
+		this.welcomeEnabled.set(enabled);
+		this.saveWelcome();
+	}
+
 	onWelcomeFile(file: File | null): void {
 		if (!file) return;
 
