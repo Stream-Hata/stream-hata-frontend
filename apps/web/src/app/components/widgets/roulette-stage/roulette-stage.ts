@@ -17,6 +17,7 @@ import { TuiBadge } from '@taiga-ui/kit';
 import { timer } from 'rxjs';
 
 const CELL_HEIGHT = 92;
+const WINDOW_HEIGHT = 276;
 const SPIN_MS = 6500;
 
 @Component({
@@ -81,7 +82,7 @@ export class RouletteStage {
 					return;
 				}
 
-				const max = Math.max(0, this.tape().length * CELL_HEIGHT - 276);
+				const max = Math.max(0, this.tape().length * CELL_HEIGHT - WINDOW_HEIGHT);
 				this.offset.update((value) => (value >= max ? 0 : value + 0.7));
 			});
 
@@ -114,7 +115,7 @@ export class RouletteStage {
 			}
 
 			list[winnerIndex] = round.game;
-			const target = winnerIndex * CELL_HEIGHT;
+			const target = winnerIndex * CELL_HEIGHT - (WINDOW_HEIGHT - CELL_HEIGHT) / 2;
 
 			this.offset.set(current);
 			this.tape.set(list);
