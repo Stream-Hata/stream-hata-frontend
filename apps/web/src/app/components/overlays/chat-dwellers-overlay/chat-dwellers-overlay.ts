@@ -7,7 +7,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ChatLiveService } from '@api/chat-live.service';
 import { TwitchService } from '@api/twitch.service';
 import { WidgetConfigService } from '@api/widgets.service';
-import { catchError, EMPTY, exhaustMap, of, timeout, timer } from 'rxjs';
+import { catchError, EMPTY, exhaustMap, retry, timeout, timer } from 'rxjs';
 import { ChatDwellerCharacter } from './chat-dweller-character';
 
 type ChatCommandAction = 'jump' | 'hit' | 'dance' | 'wave' | 'spin';
@@ -75,7 +75,7 @@ export class ChatDwellersOverlay {
 	private readonly now = signal(Date.now());
 
 	readonly config = toSignal(
-		this.widgetConfig.watch('chat-dwellers').pipe(catchError(() => of({ config: {} as WidgetConfig }))),
+		this.widgetConfig.watch('chat-dwellers').pipe(retry({ delay: 3000 })),
 		{ initialValue: { config: {} as WidgetConfig } },
 	);
 

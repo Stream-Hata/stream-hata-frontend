@@ -149,6 +149,43 @@ export default class WidgetConfigPage {
 	readonly chatFontIndex = () =>
 		({ system: 0, arial: 1, serif: 2, mono: 3 }[this.genericForm.controls.chatFontFamily.value] ?? 0);
 
+	private readonly dwellersModelOptions = ['blob', 'robot', 'ghost', 'custom'] as const;
+
+	readonly dwellersModelIndex = computed(() => {
+		const model = this.genericConfig().dwellersModel ?? 'blob';
+
+		return Math.max(0, this.dwellersModelOptions.indexOf(model));
+	});
+
+	setDwellersModel(index: number): void {
+		const value = this.dwellersModelOptions[index];
+		if (value) this.genericForm.controls.dwellersModel.setValue(value);
+	}
+
+	private readonly dwellersSizeModeOptions = ['streak', 'points'] as const;
+
+	dwellersSizeModeIndex(): number {
+		return Math.max(0, this.dwellersSizeModeOptions.indexOf(this.genericForm.controls.dwellersSizeMode.value));
+	}
+
+	setDwellersSizeMode(index: number): void {
+		const value = this.dwellersSizeModeOptions[index];
+		if (value) this.genericForm.controls.dwellersSizeMode.setValue(value);
+	}
+
+	private readonly dwellersBubbleAnimationOptions = ['pop', 'float', 'fade', 'none'] as const;
+
+	dwellersBubbleAnimationIndex(): number {
+		const value = this.genericForm.controls.dwellersBubbleAnimation.value;
+
+		return Math.max(0, this.dwellersBubbleAnimationOptions.indexOf(value));
+	}
+
+	setDwellersBubbleAnimation(index: number): void {
+		const value = this.dwellersBubbleAnimationOptions[index];
+		if (value) this.genericForm.controls.dwellersBubbleAnimation.setValue(value);
+	}
+
 	setChatAnimationStyle(index: number): void {
 		this.genericForm.controls.chatAnimationStyle.setValue((['slide', 'fade', 'none'] as const)[index] ?? 'slide');
 		this.genericForm.controls.chatAnimation.setValue(index !== 2);
@@ -182,6 +219,12 @@ export default class WidgetConfigPage {
 		const controls = this.genericForm.controls;
 
 		return `color-mix(in srgb, ${controls.dwellersNameBackground.value} ${controls.dwellersNameOpacity.value}%, transparent)`;
+	}
+
+	removeDwellersSprite(): void {
+		const controls = this.genericForm.controls;
+		controls.dwellersSpriteUrl.setValue('');
+		if (controls.dwellersModel.value === 'custom') controls.dwellersModel.setValue('blob');
 	}
 
 	setDwellersSprite(event: Event): void {
@@ -793,6 +836,7 @@ export default class WidgetConfigPage {
 	}
 
 	save(): void {
+		const submitted = this.genericConfig();
 		const config =
 			this.kind() === 'hotbar'
 				? { ...this.genericConfig(), ...this.hotbarConfig() }
@@ -848,6 +892,8 @@ export default class WidgetConfigPage {
 			.pipe(takeUntilDestroyed(this.destroyRef))
 			.subscribe({
 				next: (response) => {
+					if (this.kind() === 'chat-dwellers' && submitted !== this.genericConfig()) return;
+
 					this.genericConfig.set(response.config);
 					this.saved.set(true);
 					timer(1500).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.saved.set(false));

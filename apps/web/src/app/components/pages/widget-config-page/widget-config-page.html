@@ -13,7 +13,7 @@
           {{ 'widgetConfig.checkWebgl' | translate }}
         </button>
       }
-      <button appearance="primary" tuiButton type="button" [disabled]="saving()" (click)="save()">
+      <button appearance="primary" tuiButton type="button" [disabled]="saving() || dwellersSpriteUploading()" (click)="save()">
         {{ (saving() ? 'widgetConfig.savingSettings' : saved() ? 'widgetConfig.settingsSaved' : 'common.save') | translate }}
       </button>
     </div>
@@ -333,11 +333,11 @@
                                             @if (kind() === 'chat-dwellers') {
                                               <div class="cfg-row cfg-row-column">
                                                 <span class="cfg-label">{{ 'widgetConfig.dwellersModel' | translate }}</span>
-                                                <tui-segmented [formControl]="genericForm.controls.dwellersModel">
-                                                  <button type="button">{{ 'widgetConfig.dwellersBlob' | translate }}</button>
-                                                  <button type="button">{{ 'widgetConfig.dwellersRobot' | translate }}</button>
-                                                  <button type="button">{{ 'widgetConfig.dwellersGhost' | translate }}</button>
-                                                  <button type="button">{{ 'widgetConfig.dwellersCustom' | translate }}</button>
+                                                <tui-segmented [activeItemIndex]="dwellersModelIndex()" (activeItemIndexChange)="setDwellersModel($event)">
+                                                  <button type="button" [attr.aria-pressed]="dwellersModelIndex() === 0">{{ 'widgetConfig.dwellersBlob' | translate }}</button>
+                                                  <button type="button" [attr.aria-pressed]="dwellersModelIndex() === 1">{{ 'widgetConfig.dwellersRobot' | translate }}</button>
+                                                  <button type="button" [attr.aria-pressed]="dwellersModelIndex() === 2">{{ 'widgetConfig.dwellersGhost' | translate }}</button>
+                                                  <button type="button" [attr.aria-pressed]="dwellersModelIndex() === 3">{{ 'widgetConfig.dwellersCustom' | translate }}</button>
                                                 </tui-segmented>
                                               </div>
                                               <div class="cfg-row cfg-row-column">
@@ -348,7 +348,7 @@
                                                     {{ dwellersSpriteUploading() ? ('common.loading' | translate) : ('widgetConfig.uploadDwellersSprite' | translate) }}
                                                   </button>
                                                   @if (genericForm.controls.dwellersSpriteUrl.value) {
-                                                    <button type="button" appearance="flat" tuiButton (click)="genericForm.controls.dwellersSpriteUrl.setValue('')">{{ 'common.delete' | translate }}</button>
+                                                    <button type="button" appearance="flat" tuiButton (click)="removeDwellersSprite()">{{ 'common.delete' | translate }}</button>
                                                   }
                                                 </div>
                                                 @if (genericForm.controls.dwellersSpriteUrl.value) {
@@ -358,7 +358,7 @@
                                               </div>
                                               <div class="cfg-row cfg-row-column">
                                                 <span class="cfg-label">{{ 'widgetConfig.dwellersGrowth' | translate }}</span>
-                                                <tui-segmented [formControl]="genericForm.controls.dwellersSizeMode">
+                                                <tui-segmented [activeItemIndex]="dwellersSizeModeIndex()" (activeItemIndexChange)="setDwellersSizeMode($event)">
                                                   <button type="button">{{ 'widgetConfig.dwellersStreak' | translate }}</button>
                                                   <button type="button">{{ 'widgetConfig.dwellersPoints' | translate }}</button>
                                                 </tui-segmented>
@@ -474,7 +474,7 @@
                                               </div>
                                               <div class="cfg-row cfg-row-column">
                                                 <span class="cfg-label">{{ 'widgetConfig.dwellersBubbleAnimation' | translate }}</span>
-                                                <tui-segmented [formControl]="genericForm.controls.dwellersBubbleAnimation">
+                                                <tui-segmented [activeItemIndex]="dwellersBubbleAnimationIndex()" (activeItemIndexChange)="setDwellersBubbleAnimation($event)">
                                                   <button type="button">{{ 'widgetConfig.dwellersPop' | translate }}</button>
                                                   <button type="button">{{ 'widgetConfig.dwellersFloat' | translate }}</button>
                                                   <button type="button">{{ 'widgetConfig.dwellersFade' | translate }}</button>
