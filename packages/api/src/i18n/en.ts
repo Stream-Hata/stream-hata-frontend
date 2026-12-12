@@ -70,7 +70,7 @@ export const EN = {
 	'widgetConfig.dwellersSpriteError': 'Could not upload the character sprite.',
 	'widgetConfig.dwellersShowStreamer': 'Show streamer',
 	'widgetConfig.dwellersMovement': 'Characters move across the screen',
-	'widgetConfig.dwellersMovementSpeed': 'Time to move there and back, sec',
+	'widgetConfig.dwellersMovementSpeed': 'Screen crossing time, sec',
 	'widgetConfig.dwellersGameAbilities': 'Game-based abilities',
 	'widgetConfig.dwellersGameAbilityRules': 'Ability rules',
 	'widgetConfig.dwellersGameAbilityRulesHint': 'One line per game: part of game title=action. Actions: jump, dance, wave, or spin.',

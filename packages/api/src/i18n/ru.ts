@@ -71,7 +71,7 @@ export const RU = {
 	'widgetConfig.dwellersSpriteError': 'Не удалось загрузить спрайт персонажа.',
 	'widgetConfig.dwellersShowStreamer': 'Показывать стримера',
 	'widgetConfig.dwellersMovement': 'Персонажи двигаются по экрану',
-	'widgetConfig.dwellersMovementSpeed': 'Время прохода туда и обратно, сек',
+	'widgetConfig.dwellersMovementSpeed': 'Время прохода через экран, сек',
 	'widgetConfig.dwellersGameAbilities': 'Способности, зависящие от игры',
 	'widgetConfig.dwellersGameAbilityRules': 'Правила способностей',
 	'widgetConfig.dwellersGameAbilityRulesHint': 'Одна строка на игру: часть названия игры=действие. Действия: jump, dance, wave или spin.',
