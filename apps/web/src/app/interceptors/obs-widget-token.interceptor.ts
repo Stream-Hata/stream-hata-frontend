@@ -7,6 +7,7 @@ function isWidgetRead(path: string): boolean {
 		path === 'rgg-sync/dice' ||
 		path === 'rgg-sync/game' ||
 		path === 'rgg-sync/chat/recent' ||
+		path === 'rgg-sync/viewers' ||
 		path === 'rgg-sync/chat/badges' ||
 		path === 'rgg-sync/emotes' ||
 		path === 'rgg-sync/widgets' ||

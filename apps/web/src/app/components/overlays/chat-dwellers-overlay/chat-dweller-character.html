@@ -1,0 +1,48 @@
+<article
+  class="dweller"
+  [class.dweller-jump-active]="actionAnimations() && activeAction() === 'jump'"
+  [class.dweller-attack-active]="actionAnimations() && activeAction() === 'attack'"
+  [class.dweller-hit-active]="actionAnimations() && activeAction() === 'hit'"
+  [class.dweller-dance-active]="actionAnimations() && activeAction() === 'dance'"
+  [class.dweller-wave-active]="actionAnimations() && activeAction() === 'wave'"
+  [class.dweller-spin-active]="actionAnimations() && activeAction() === 'spin'"
+  [class.dweller-model-robot]="model() === 'robot'"
+  [class.dweller-model-ghost]="model() === 'ghost'"
+  [style]="style()"
+  [attr.aria-label]="dweller().name"
+>
+  @if (showMessages() && currentTime() >= dweller().messageVisibleAt && currentTime() < dweller().messageUntil) {
+    <div
+      class="dweller-bubble"
+      [class.bubble-anim-pop]="bubbleAnimation() === 'pop'"
+      [class.bubble-anim-float]="bubbleAnimation() === 'float'"
+      [class.bubble-anim-fade]="bubbleAnimation() === 'fade'"
+    >
+      <strong [style.color]="color()">{{ dweller().name }}</strong>
+      <span>{{ dweller().message }}</span>
+    </div>
+  }
+
+  <div class="dweller-art" aria-hidden="true">
+    <span class="dweller-antenna"></span>
+    <span class="dweller-ear dweller-ear-left"></span>
+    <span class="dweller-ear dweller-ear-right"></span>
+    <span class="dweller-arm dweller-arm-left"></span>
+    <span class="dweller-arm dweller-arm-right"></span>
+    <span class="dweller-body">
+      <span class="dweller-eyes"><i></i><i></i></span>
+      <span class="dweller-mouth"></span>
+      <span class="dweller-cheek dweller-cheek-left"></span>
+      <span class="dweller-cheek dweller-cheek-right"></span>
+    </span>
+    <span class="dweller-leg dweller-leg-left"></span>
+    <span class="dweller-leg dweller-leg-right"></span>
+  </div>
+
+  @if (showNames()) {
+    <div class="dweller-label">
+      <strong>{{ dweller().name }}</strong>
+      <span>{{ level() }}</span>
+    </div>
+  }
+</article>

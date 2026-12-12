@@ -8,6 +8,7 @@ import { WidgetConfigService } from '@api/widgets.service';
 import { catchError, map, of, switchMap, timer } from 'rxjs';
 import { AlertsOverlay } from '../alerts-overlay/alerts-overlay';
 import { AudioOverlay } from '../audio-overlay/audio-overlay';
+import { ChatDwellersOverlay } from '../chat-dwellers-overlay/chat-dwellers-overlay';
 import { ChatOverlay } from '../chat-overlay/chat-overlay';
 import { DiceOverlay } from '../dice-overlay/dice-overlay';
 import { DonationsOverlay } from '../donations-overlay/donations-overlay';
@@ -29,6 +30,7 @@ import { WheelOverlay } from '../wheel-overlay/wheel-overlay';
 		AlertsOverlay,
 		AudioOverlay,
 		ChatOverlay,
+		ChatDwellersOverlay,
 		DiceOverlay,
 		DonationsOverlay,
 		EventsOverlay,

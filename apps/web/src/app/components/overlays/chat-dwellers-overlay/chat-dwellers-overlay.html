@@ -1,0 +1,17 @@
+<main class="dweller-stage" [style]="stageStyle()">
+  <div class="dweller-ground" aria-hidden="true"></div>
+  @for (dweller of dwellers(); track dweller.id) {
+    <app-chat-dweller-character
+      [dweller]="dweller"
+      [color]="colorFor(dweller)"
+      [size]="sizeFor(dweller)"
+      [level]="levelFor(dweller)"
+      [model]="model()"
+      [currentTime]="currentTime()"
+      [showNames]="showNames()"
+      [showMessages]="showMessages()"
+      [actionAnimations]="actionAnimations()"
+      [bubbleAnimation]="bubbleAnimation()"
+      />
+    }
+  </main>

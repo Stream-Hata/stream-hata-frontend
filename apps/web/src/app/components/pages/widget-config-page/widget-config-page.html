@@ -327,6 +327,88 @@
                                               </div>
                                             }
 
+                                            @if (kind() === 'chat-dwellers') {
+                                              <div class="cfg-row cfg-row-column">
+                                                <span class="cfg-label">{{ 'widgetConfig.dwellersModel' | translate }}</span>
+                                                <tui-segmented [formControl]="genericForm.controls.dwellersModel">
+                                                  <button type="button">{{ 'widgetConfig.dwellersBlob' | translate }}</button>
+                                                  <button type="button">{{ 'widgetConfig.dwellersRobot' | translate }}</button>
+                                                  <button type="button">{{ 'widgetConfig.dwellersGhost' | translate }}</button>
+                                                </tui-segmented>
+                                              </div>
+                                              <div class="cfg-row cfg-row-column">
+                                                <span class="cfg-label">{{ 'widgetConfig.dwellersGrowth' | translate }}</span>
+                                                <tui-segmented [formControl]="genericForm.controls.dwellersSizeMode">
+                                                  <button type="button">{{ 'widgetConfig.dwellersStreak' | translate }}</button>
+                                                  <button type="button">{{ 'widgetConfig.dwellersPoints' | translate }}</button>
+                                                </tui-segmented>
+                                              </div>
+                                              <div class="cfg-row">
+                                                <span class="cfg-label">{{ 'widgetConfig.dwellersMax' | translate }}</span>
+                                                <tui-textfield class="cfg-control">
+                                                  <input tuiInputNumber [min]="4" [max]="30" [formControl]="genericForm.controls.dwellersMaxCharacters" />
+                                                </tui-textfield>
+                                              </div>
+                                              <div class="cfg-row">
+                                                <span class="cfg-label">{{ 'widgetConfig.dwellersMessageTime' | translate }}</span>
+                                                <tui-textfield class="cfg-control">
+                                                  <input tuiInputNumber [min]="2" [max]="30" [formControl]="genericForm.controls.dwellersMessageSeconds" />
+                                                </tui-textfield>
+                                              </div>
+                                              <div class="cfg-row">
+                                                <span class="cfg-label">{{ 'widgetConfig.dwellersBubbleDelay' | translate }}</span>
+                                                <tui-textfield class="cfg-control">
+                                                  <input tuiInputNumber [min]="0" [max]="30" [formControl]="genericForm.controls.dwellersBubbleDelaySeconds" />
+                                                </tui-textfield>
+                                              </div>
+                                              <div class="cfg-row">
+                                                <span class="cfg-label">{{ 'widgetConfig.dwellersActionDelay' | translate }}</span>
+                                                <tui-textfield class="cfg-control">
+                                                  <input tuiInputNumber [min]="0" [max]="30" [formControl]="genericForm.controls.dwellersActionDelaySeconds" />
+                                                </tui-textfield>
+                                              </div>
+                                              <div class="cfg-row">
+                                                <span class="cfg-label">{{ 'widgetConfig.dwellersIdleTime' | translate }}</span>
+                                                <tui-textfield class="cfg-control">
+                                                  <input tuiInputNumber [min]="1" [max]="60" [formControl]="genericForm.controls.dwellersIdleMinutes" />
+                                                </tui-textfield>
+                                              </div>
+                                              <div class="cfg-row">
+                                                <span class="cfg-label">{{ 'widgetConfig.dwellersShowNames' | translate }}</span>
+                                                <input type="checkbox" [formControl]="genericForm.controls.dwellersShowNames" tuiSwitch />
+                                              </div>
+                                              <div class="cfg-row">
+                                                <span class="cfg-label">{{ 'widgetConfig.dwellersTwitchColors' | translate }}</span>
+                                                <input type="checkbox" [formControl]="genericForm.controls.dwellersUseTwitchColors" tuiSwitch />
+                                              </div>
+                                              <div class="cfg-row">
+                                                <span class="cfg-label">{{ 'widgetConfig.dwellersShowMessages' | translate }}</span>
+                                                <input type="checkbox" [formControl]="genericForm.controls.dwellersShowMessages" tuiSwitch />
+                                              </div>
+                                              <div class="cfg-row">
+                                                <span class="cfg-label">{{ 'widgetConfig.dwellersActionAnimations' | translate }}</span>
+                                                <input type="checkbox" [formControl]="genericForm.controls.dwellersActionAnimations" tuiSwitch />
+                                              </div>
+                                              <div class="cfg-row cfg-row-column">
+                                                <span class="cfg-label">{{ 'widgetConfig.dwellersBubbleAnimation' | translate }}</span>
+                                                <tui-segmented [formControl]="genericForm.controls.dwellersBubbleAnimation">
+                                                  <button type="button">{{ 'widgetConfig.dwellersPop' | translate }}</button>
+                                                  <button type="button">{{ 'widgetConfig.dwellersFloat' | translate }}</button>
+                                                  <button type="button">{{ 'widgetConfig.dwellersFade' | translate }}</button>
+                                                  <button type="button">{{ 'widgetConfig.dwellersNone' | translate }}</button>
+                                                </tui-segmented>
+                                              </div>
+                                              <div class="cfg-row cfg-row-column">
+                                                <div class="cfg-text">
+                                                  <span class="cfg-label">{{ 'widgetConfig.dwellersCommands' | translate }}</span>
+                                                  <span class="jk-caption">{{ 'widgetConfig.dwellersCommandsHint' | translate }}</span>
+                                                </div>
+                                                <tui-textfield class="cfg-control">
+                                                  <textarea rows="5" maxlength="1200" [formControl]="genericForm.controls.dwellersCommands" tuiTextarea></textarea>
+                                                </tui-textfield>
+                                              </div>
+                                            }
+
                                             @if (kind() === 'streaks') {
                                               <div class="cfg-row">
                                                 <span class="cfg-label">{{ 'widgetConfig.minStreak' | translate }}</span>
