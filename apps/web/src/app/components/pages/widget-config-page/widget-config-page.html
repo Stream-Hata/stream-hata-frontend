@@ -414,6 +414,52 @@
                                                 <span class="cfg-label">{{ 'widgetConfig.dwellersShowNames' | translate }}</span>
                                                 <input type="checkbox" [formControl]="genericForm.controls.dwellersShowNames" tuiSwitch />
                                               </div>
+                                              @if (genericForm.controls.dwellersShowNames.value) {
+                                                <div class="cfg-row">
+                                                  <span class="dweller-name-preview"
+                                                    [style.color]="genericForm.controls.dwellersNameTwitch.value ? '#48d597' : genericForm.controls.dwellersNameColor.value"
+                                                    [style.font-size.px]="genericForm.controls.dwellersNameSize.value"
+                                                    [style.font-weight]="genericForm.controls.dwellersNameBold.value ? 700 : 400"
+                                                    [style.background]="nameBackground()"
+                                                  >StreamHata</span>
+                                                </div>
+                                                <div class="cfg-row">
+                                                  <span class="cfg-label">{{ 'widgetConfig.dwellersNameTwitch' | translate }}</span>
+                                                  <input type="checkbox" [attr.aria-label]="'widgetConfig.dwellersNameTwitch' | translate" [formControl]="genericForm.controls.dwellersNameTwitch" tuiSwitch />
+                                                </div>
+                                                <div class="cfg-row">
+                                                  <span class="cfg-label">{{ 'widgetConfig.dwellersNameColor' | translate }}</span>
+                                                  <tui-textfield class="cfg-control">
+                                                    <input tuiInputColor [attr.aria-label]="'widgetConfig.dwellersNameColor' | translate" [formControl]="genericForm.controls.dwellersNameColor" />
+                                                  </tui-textfield>
+                                                </div>
+                                                <div class="cfg-row">
+                                                  <span class="cfg-label">{{ 'widgetConfig.dwellersNameSize' | translate }}</span>
+                                                  <tui-textfield class="cfg-control">
+                                                    <input tuiInputNumber [min]="8" [max]="32" [attr.aria-label]="'widgetConfig.dwellersNameSize' | translate" [formControl]="genericForm.controls.dwellersNameSize" />
+                                                  </tui-textfield>
+                                                </div>
+                                                <div class="cfg-row">
+                                                  <span class="cfg-label">{{ 'widgetConfig.dwellersNameBold' | translate }}</span>
+                                                  <input type="checkbox" [attr.aria-label]="'widgetConfig.dwellersNameBold' | translate" [formControl]="genericForm.controls.dwellersNameBold" tuiSwitch />
+                                                </div>
+                                                <div class="cfg-row">
+                                                  <span class="cfg-label">{{ 'widgetConfig.dwellersNameBackground' | translate }}</span>
+                                                  <tui-textfield class="cfg-control">
+                                                    <input tuiInputColor [attr.aria-label]="'widgetConfig.dwellersNameBackground' | translate" [formControl]="genericForm.controls.dwellersNameBackground" />
+                                                  </tui-textfield>
+                                                </div>
+                                                <div class="cfg-row">
+                                                  <span class="cfg-label">{{ 'widgetConfig.dwellersNameOpacity' | translate }}</span>
+                                                  <tui-textfield class="cfg-control">
+                                                    <input tuiInputNumber [min]="0" [max]="100" [attr.aria-label]="'widgetConfig.dwellersNameOpacity' | translate" [formControl]="genericForm.controls.dwellersNameOpacity" />
+                                                  </tui-textfield>
+                                                </div>
+                                                <div class="cfg-row">
+                                                  <span class="cfg-label">{{ 'widgetConfig.dwellersShowLevel' | translate }}</span>
+                                                  <input type="checkbox" [attr.aria-label]="'widgetConfig.dwellersShowLevel' | translate" [formControl]="genericForm.controls.dwellersShowLevel" tuiSwitch />
+                                                </div>
+                                              }
                                               <div class="cfg-row">
                                                 <span class="cfg-label">{{ 'widgetConfig.dwellersTwitchColors' | translate }}</span>
                                                 <input type="checkbox" [formControl]="genericForm.controls.dwellersUseTwitchColors" tuiSwitch />

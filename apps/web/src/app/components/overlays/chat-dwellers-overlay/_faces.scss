@@ -1,0 +1,111 @@
+.dweller .dweller-art {
+	--ink: color-mix(in srgb, var(--dweller-color) 20%, #18102f);
+	--skin: color-mix(in srgb, var(--dweller-color) 72%, white);
+	isolation: isolate;
+}
+
+.dweller .dweller-body,
+.dweller .dweller-ear,
+.dweller .dweller-arm,
+.dweller .dweller-leg {
+	box-sizing: border-box;
+	border: 3px solid var(--ink);
+}
+
+.dweller .dweller-body {
+	z-index: 1;
+	border-radius: 48% 48% 39% 39% / 56% 56% 38% 38%;
+	background:
+		radial-gradient(ellipse 9px 5px at 28% 17%, #fff9 60%, transparent 75%),
+		radial-gradient(circle at 43% 30%, var(--skin), var(--dweller-color) 74%);
+	box-shadow: inset 1px 4px 0 #ffffff52, inset 0 -7px 0 #25113c30;
+}
+
+.dweller .dweller-leg {
+	bottom: 3px;
+	width: 22px;
+	height: 22px;
+	border-radius: 50% 50% 40% 40%;
+	box-shadow: inset 0 -4px 0 #24112c33;
+}
+
+.dweller .dweller-ear {
+	top: 12px;
+	height: 38px;
+	box-shadow: inset 0 0 0 4px var(--skin), inset 0 0 0 10px #ffacc6;
+}
+
+.dweller .dweller-eyes {
+	top: 21px;
+	left: 16px;
+	gap: 15px;
+}
+
+.dweller .dweller-eyes i {
+	width: 13px;
+	height: 18px;
+	background:
+		radial-gradient(circle at 35% 25%, white 2px, transparent 3px),
+		radial-gradient(circle at 65% 75%, #b8a1ff 1px, transparent 2px),
+		var(--ink);
+	box-shadow: 0 1px 0 #ffffff85;
+}
+
+.dweller .dweller-mouth {
+	top: 41px;
+	left: 30px;
+	width: 13px;
+	height: 9px;
+	border: 2px solid var(--ink);
+	border-radius: 3px 3px 12px 12px;
+	background: radial-gradient(ellipse at 50% 110%, #ff859f 48%, var(--ink) 52%);
+}
+
+.dweller .dweller-cheek {
+	width: 12px;
+	height: 7px;
+	background: #ff829ebd;
+}
+
+.dweller:not(.dweller-model-robot) .dweller-antenna {
+	display: none;
+}
+
+.dweller.dweller-model-robot .dweller-body {
+	border-radius: 21px;
+	background: linear-gradient(160deg, white, var(--skin) 46%, var(--dweller-color));
+}
+
+.dweller-model-robot .dweller-body:before {
+	content: '';
+	position: absolute;
+	border: 2px solid var(--ink);
+	border-radius: 14px;
+	background: linear-gradient(155deg, #45416a 32%, #231f40 33%);
+	inset: 10px 5px 19px;
+}
+
+.dweller-model-robot .dweller-eyes i {
+	width: 10px;
+	height: 15px;
+	border-radius: 4px;
+	background: #affff7;
+	box-shadow: 0 0 8px #51fff1;
+}
+
+.dweller-model-robot .dweller-body .dweller-mouth,
+.dweller-model-robot .dweller-cheek {
+	display: none;
+}
+
+.dweller.dweller-model-ghost .dweller-body {
+	bottom: 7px;
+	height: 88px;
+	border-radius: 52% 52% 18% 18%;
+	background: linear-gradient(155deg, white, var(--skin) 60%, var(--dweller-color));
+	clip-path: polygon(0 0, 100% 0, 100% 100%, 83% 86%, 67% 100%, 50% 86%, 33% 100%, 17% 86%, 0 100%);
+}
+
+.dweller-model-ghost .dweller-leg {
+	display: none;
+}

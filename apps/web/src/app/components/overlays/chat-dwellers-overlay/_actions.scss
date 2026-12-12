@@ -1,0 +1,126 @@
+:host(.performing.dweller-moving),
+:host(.performing) .dweller .dweller-facing,
+:host(.performing) .dweller .dweller-art > span,
+:host(.performing) .dweller .dweller-custom-sprite,
+:host(.dweller-moving) .dweller-jump-active .dweller-art > span {
+	animation-play-state: paused;
+}
+
+.dweller-jump-active .dweller-art {
+	animation: leap 850ms ease-out;
+}
+
+.dweller-jump-active .dweller-facing:before {
+	animation: footprint 850ms ease-in-out;
+}
+
+.dweller.dweller-jump-active .dweller-art .dweller-leg {
+	animation: tuck 850ms ease-in-out;
+}
+
+.dweller-attack-active .dweller-art {
+	animation: lunge 670ms ease-in-out;
+}
+
+.dweller.dweller-attack-active .dweller-art .dweller-arm-right {
+	z-index: 2;
+	transform-origin: left center;
+	animation: reach 670ms ease-in-out;
+}
+
+.dweller-hit-active .dweller-art {
+	animation: recoil 720ms ease-out;
+}
+
+.dweller-hit-active .dweller-body .dweller-eyes {
+	animation: wince 720ms ease-out;
+}
+
+.dweller-dance-active .dweller-art {
+	animation: groove 520ms ease-in-out 2;
+}
+
+.dweller.dweller-dance-active .dweller-art .dweller-arm {
+	animation: cheer 260ms ease-in-out 4 alternate;
+}
+
+.dweller-wave-active .dweller-art {
+	animation: greet 480ms ease-in-out 2;
+}
+
+.dweller.dweller-wave-active .dweller-art .dweller-arm-right {
+	z-index: 2;
+	transform-origin: left center;
+	animation: wave-hand 320ms ease-in-out 3;
+}
+
+.dweller-spin-active .dweller-art {
+	animation: twirl 920ms ease-in-out;
+}
+
+@keyframes leap {
+	13% { animation-timing-function: ease-in; scale: 1.16 0.73; }
+	21% { animation-timing-function: ease-out; translate: 0 -12px; scale: 0.84 1.19; }
+	49% { animation-timing-function: ease-in; translate: 0 max(-96px, -28vh); scale: 1.04 0.98; rotate: -7deg; }
+	77% { translate: 0 0; scale: 0.93 1.12; rotate: 3deg; }
+	83% { scale: 1.18 0.74; }
+	93% { scale: 0.97 1.05; }
+}
+
+@keyframes footprint {
+	50% { opacity: 0.32; scale: 0.48; }
+}
+
+@keyframes tuck {
+	18%, 78% { translate: 0 0; }
+	48% { translate: 0 -13px; rotate: 28deg; }
+}
+
+@keyframes lunge {
+	28% { translate: -12px 0; rotate: -14deg; scale: 1.08 0.9; }
+	44% { translate: 36px -6px; rotate: 17deg; }
+	63% { translate: 28px 0; rotate: 9deg; }
+	84% { translate: -3px 0; rotate: -4deg; }
+}
+
+@keyframes reach {
+	26% { scale: 0.65 1.2; }
+	44%, 55% { scale: 1.85 1.1; rotate: 8deg; }
+}
+
+@keyframes recoil {
+	12% { translate: -24px -11px; rotate: -24deg; }
+	38% { translate: -12px 0; scale: 1.15 0.8; }
+	60% { rotate: 9deg; }
+	80% { rotate: -4deg; }
+}
+
+@keyframes wince {
+	10%, 55% { scale: 1 0.14; }
+}
+
+@keyframes groove {
+	25% { translate: -9px -15px; rotate: -15deg; }
+	50% { scale: 1.12 0.83; }
+	75% { translate: 9px -15px; rotate: 15deg; }
+}
+
+@keyframes cheer {
+	to { translate: 0 -24px; rotate: 65deg; }
+}
+
+@keyframes greet {
+	50% { rotate: -9deg; translate: 0 -5px; }
+}
+
+@keyframes wave-hand {
+	0%, 100% { transform: translateY(-10px) rotate(-52deg); }
+	50% { transform: translateY(-10px) rotate(-116deg); }
+}
+
+@keyframes twirl {
+	15% { rotate: -16deg; scale: 1.12 0.82; }
+	48% { rotate: 170deg; translate: 0 -46px; scale: 0.9 1.05; }
+	82% { rotate: 370deg; translate: 0 0; scale: 1.15 0.8; }
+	100% { rotate: 360deg; }
+}

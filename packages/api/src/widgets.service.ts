@@ -53,6 +53,13 @@ export interface WidgetConfig {
 	dwellersBubbleDelaySeconds?: number;
 	dwellersActionDelaySeconds?: number;
 	dwellersIdleMinutes?: number;
+	dwellersNameTwitch?: boolean;
+	dwellersNameColor?: string;
+	dwellersNameSize?: number;
+	dwellersNameBold?: boolean;
+	dwellersNameBackground?: string;
+	dwellersNameOpacity?: number;
+	dwellersShowLevel?: boolean;
 	dwellersShowNames?: boolean;
 	dwellersUseTwitchColors?: boolean;
 	dwellersShowMessages?: boolean;

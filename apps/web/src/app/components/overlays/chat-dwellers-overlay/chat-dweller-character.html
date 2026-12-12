@@ -11,42 +11,46 @@
   [class.dweller-model-custom]="model() === 'custom'"
   [attr.aria-label]="dweller().name"
 >
-  @if (showMessages() && currentTime() >= dweller().messageVisibleAt && currentTime() < dweller().messageUntil) {
+  @if (showMessages() && dweller().message && currentTime() >= dweller().messageVisibleAt && currentTime() < dweller().messageUntil) {
     <div
       class="dweller-bubble"
       [class.bubble-anim-pop]="bubbleAnimation() === 'pop'"
       [class.bubble-anim-float]="bubbleAnimation() === 'float'"
       [class.bubble-anim-fade]="bubbleAnimation() === 'fade'"
     >
-      <strong [style.color]="color()">{{ dweller().name }}</strong>
+      <strong class="chat-name">{{ dweller().name }}</strong>
       <span>{{ dweller().message }}</span>
     </div>
   }
 
-  <div class="dweller-art" aria-hidden="true">
-    @if (model() === 'custom' && spriteUrl()) {
-      <img class="dweller-custom-sprite" [src]="spriteUrl()" alt="" />
-    } @else {
-      <span class="dweller-antenna"></span>
-      <span class="dweller-ear dweller-ear-left"></span>
-      <span class="dweller-ear dweller-ear-right"></span>
-      <span class="dweller-arm dweller-arm-left"></span>
-      <span class="dweller-arm dweller-arm-right"></span>
-      <span class="dweller-body">
-        <span class="dweller-eyes"><i></i><i></i></span>
-        <span class="dweller-mouth"></span>
-        <span class="dweller-cheek dweller-cheek-left"></span>
-        <span class="dweller-cheek dweller-cheek-right"></span>
-      </span>
-      <span class="dweller-leg dweller-leg-left"></span>
-      <span class="dweller-leg dweller-leg-right"></span>
-    }
+  <div class="dweller-facing" aria-hidden="true">
+    <div class="dweller-art">
+      @if (model() === 'custom' && spriteUrl()) {
+        <img class="dweller-custom-sprite" [src]="spriteUrl()" alt="" />
+      } @else {
+        <span class="dweller-antenna"></span>
+        <span class="dweller-ear dweller-ear-left"></span>
+        <span class="dweller-ear dweller-ear-right"></span>
+        <span class="dweller-arm dweller-arm-left"></span>
+        <span class="dweller-arm dweller-arm-right"></span>
+        <span class="dweller-body">
+          <span class="dweller-eyes"><i></i><i></i></span>
+          <span class="dweller-mouth"></span>
+          <span class="dweller-cheek dweller-cheek-left"></span>
+          <span class="dweller-cheek dweller-cheek-right"></span>
+        </span>
+        <span class="dweller-leg dweller-leg-left"></span>
+        <span class="dweller-leg dweller-leg-right"></span>
+      }
+    </div>
   </div>
 
   @if (showNames()) {
     <div class="dweller-label">
-      <strong>{{ dweller().name }}</strong>
-      <span>{{ level() }}</span>
+      <strong class="chat-name">{{ dweller().name }}</strong>
+      @if (showLevel()) {
+        <span>{{ level() }}</span>
+      }
     </div>
   }
 </article>

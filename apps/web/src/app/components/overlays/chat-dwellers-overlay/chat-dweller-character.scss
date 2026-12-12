@@ -1,3 +1,7 @@
+@use './actions';
+@use './gait';
+@use './faces';
+
 :host {
 	--dweller-color: #ff4f9a;
 	--dweller-size: 1;
@@ -11,7 +15,7 @@
 }
 
 :host(.dweller-moving) {
-	animation: dweller-roam var(--dweller-move-duration, 14s) ease-in-out var(--dweller-motion-delay, 0s) infinite alternate;
+	animation: dweller-roam var(--dweller-move-duration, 14s) linear var(--dweller-motion-delay, 0s) infinite alternate;
 }
 
 .dweller-bubble {
@@ -48,8 +52,12 @@
 	animation: bubble-fade 260ms ease-out both;
 }
 
-.dweller-bubble strong {
-	font-size: 11px;
+.dweller-bubble strong.chat-name,
+.dweller-label strong.chat-name {
+	color: var(--name-color, var(--dweller-color));
+	font-weight: var(--name-weight);
+	font-size: var(--name-size);
+	line-height: 1.2;
 }
 
 .dweller-art {
@@ -212,12 +220,13 @@
 	display: flex;
 	gap: 6px;
 	align-items: center;
-	max-width: 130px;
+	max-width: 150px;
 	margin-top: 6px;
 	padding: 3px 8px;
 	border: 1px solid color-mix(in srgb, var(--dweller-color) 60%, transparent);
 	border-radius: 99px;
-	background: rgb(17, 14, 27, 0.78);
+	background: color-mix(in srgb, var(--name-bg) var(--name-opacity), transparent);
+	color: var(--dweller-color);
 	font-size: 10px;
 }
 
@@ -256,65 +265,6 @@
 .dweller-model-ghost .dweller-cheek,
 .dweller-model-ghost .dweller-antenna {
 	display: none;
-}
-
-.dweller-jump-active .dweller-art {
-	animation: dweller-jump 680ms cubic-bezier(0.2, 0.85, 0.25, 1) both;
-}
-
-.dweller-attack-active .dweller-art {
-	animation: dweller-attack 520ms ease-in-out both;
-}
-
-.dweller-hit-active .dweller-art {
-	animation: dweller-hit 620ms ease-in-out both;
-}
-
-.dweller-dance-active .dweller-art {
-	animation: dweller-dance 900ms ease-in-out both;
-}
-
-.dweller-wave-active .dweller-arm-right {
-	transform-origin: left center;
-	animation: dweller-wave 600ms ease-in-out 2;
-}
-
-.dweller-spin-active .dweller-art {
-	animation: dweller-spin 750ms ease-in-out both;
-}
-
-@keyframes dweller-jump {
-	0%, 100% { transform: scale(var(--dweller-size)) translateY(0); }
-	40% { transform: scale(var(--dweller-size)) translateY(-90px) rotate(-8deg); }
-	70% { transform: scale(var(--dweller-size)) translateY(-12px) rotate(5deg); }
-}
-
-@keyframes dweller-attack {
-	0%, 100% { transform: scale(var(--dweller-size)) translateX(0); }
-	45% { transform: scale(var(--dweller-size)) translateX(44px) rotate(-8deg); }
-}
-
-@keyframes dweller-hit {
-	0%, 100% { transform: scale(var(--dweller-size)) translateX(0); }
-	25%, 65% { transform: scale(var(--dweller-size)) translateX(12px) rotate(7deg); }
-	45%, 85% { transform: scale(var(--dweller-size)) translateX(-10px) rotate(-6deg); }
-}
-
-@keyframes dweller-dance {
-	0%, 100% { transform: scale(var(--dweller-size)) translateY(0) rotate(0); }
-	25% { transform: scale(var(--dweller-size)) translateY(-18px) rotate(-12deg); }
-	50% { transform: scale(var(--dweller-size)) translateY(0) rotate(12deg); }
-	75% { transform: scale(var(--dweller-size)) translateY(-14px) rotate(-8deg); }
-}
-
-@keyframes dweller-wave {
-	0%, 100% { transform: rotate(-24deg); }
-	50% { transform: rotate(-115deg); }
-}
-
-@keyframes dweller-spin {
-	from { transform: scale(var(--dweller-size)) rotate(0); }
-	to { transform: scale(var(--dweller-size)) rotate(360deg); }
 }
 
 @keyframes dweller-roam {

@@ -178,6 +178,12 @@ export default class WidgetConfigPage {
 		});
 	}
 
+	nameBackground(): string {
+		const controls = this.genericForm.controls;
+
+		return `color-mix(in srgb, ${controls.dwellersNameBackground.value} ${controls.dwellersNameOpacity.value}%, transparent)`;
+	}
+
 	setDwellersSprite(event: Event): void {
 		const input = event.target as HTMLInputElement;
 		const file = input.files?.[0];
@@ -230,6 +236,13 @@ export default class WidgetConfigPage {
 		dwellersMessageSeconds: new FormControl(7, { nonNullable: true }),
 		dwellersBubbleDelaySeconds: new FormControl(0, { nonNullable: true }),
 		dwellersActionDelaySeconds: new FormControl(0, { nonNullable: true }),
+		dwellersNameTwitch: new FormControl(false, { nonNullable: true }),
+		dwellersNameColor: new FormControl('#F7F1FF', { nonNullable: true }),
+		dwellersNameSize: new FormControl(13, { nonNullable: true }),
+		dwellersNameBold: new FormControl(true, { nonNullable: true }),
+		dwellersNameBackground: new FormControl('#110E1B', { nonNullable: true }),
+		dwellersNameOpacity: new FormControl(78, { nonNullable: true }),
+		dwellersShowLevel: new FormControl(true, { nonNullable: true }),
 		dwellersShowNames: new FormControl(true, { nonNullable: true }),
 		dwellersUseTwitchColors: new FormControl(true, { nonNullable: true }),
 		dwellersShowMessages: new FormControl(true, { nonNullable: true }),

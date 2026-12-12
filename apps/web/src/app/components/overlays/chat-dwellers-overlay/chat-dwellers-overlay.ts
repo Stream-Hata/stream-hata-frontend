@@ -106,6 +106,13 @@ export class ChatDwellersOverlay {
 	readonly gameAbilities = computed(() => this.config().config.dwellersGameAbilities === true);
 	readonly currentTime = this.now.asReadonly();
 	readonly stageStyle = computed(() => ({
+		'--name-color': this.config().config.dwellersNameTwitch
+			? null
+			: this.config().config.dwellersNameColor ?? '#f7f1ff',
+		'--name-size': `${this.config().config.dwellersNameSize ?? 13}px`,
+		'--name-weight': this.config().config.dwellersNameBold === false ? '400' : '700',
+		'--name-bg': this.config().config.dwellersNameBackground ?? '#110e1b',
+		'--name-opacity': `${this.config().config.dwellersNameOpacity ?? 78}%`,
 		'--dweller-scale': String(this.config().config.scale ?? 1),
 		'--dweller-accent': this.config().config.accentColor ?? '#ff2ea6',
 	}));
@@ -243,7 +250,7 @@ export class ChatDwellersOverlay {
 			name: message.author.display_name || login,
 			isStreamer,
 			color: message.color ?? this.chatColors.get(message.author.id) ?? existing?.color ?? '',
-			message: message.text,
+			message: action.command ? '' : message.text,
 			messageVisibleAt: now + bubbleDelayMs,
 			messageUntil: now + bubbleDelayMs + messageDurationMs,
 			lastSeen: now,
@@ -345,7 +352,7 @@ export class ChatDwellersOverlay {
 		});
 	}
 
-	private parseAction(text: string): { kind: ChatDweller['action']; target?: string } {
+	private parseAction(text: string): { kind: ChatDweller['action']; command?: boolean; target?: string } {
 		const normalized = text.trim();
 		const commands = this.config().config.dwellersCommands ?? '!jump=jump\n!hit=hit\n!dance=dance\n!wave=wave';
 
@@ -365,12 +372,12 @@ export class ChatDwellersOverlay {
 			}
 
 			if (action !== 'hit') {
-				return { kind: action };
+				return { kind: action, command: true };
 			}
 
 			const target = /^[\s@]*([\p{L}\d_]+)/u.exec(suffix)?.[1];
 
-			return target ? { kind: 'hit', target: target.toLowerCase() } : { kind: 'idle' };
+			return { kind: target ? 'hit' : 'idle', command: true, target: target?.toLowerCase() };
 		}
 
 		if (this.gameAbilities()) {
