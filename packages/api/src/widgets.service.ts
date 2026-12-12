@@ -41,9 +41,14 @@ export interface WidgetConfig {
 	chatFontSize?: number;
 	chatFontFamily?: 'system' | 'arial' | 'serif' | 'mono';
 	chatCustomCss?: string;
-	dwellersModel?: 'blob' | 'robot' | 'ghost';
+	dwellersModel?: 'blob' | 'robot' | 'ghost' | 'custom';
+	dwellersSpriteUrl?: string;
+	dwellersMovement?: boolean;
+	dwellersMovementSpeed?: number;
+	dwellersGameAbilities?: boolean;
+	dwellersGameAbilityRules?: string;
 	dwellersSizeMode?: 'streak' | 'points';
-	dwellersMaxCharacters?: number;
+	dwellersShowStreamer?: boolean;
 	dwellersMessageSeconds?: number;
 	dwellersBubbleDelaySeconds?: number;
 	dwellersActionDelaySeconds?: number;

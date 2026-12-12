@@ -13,6 +13,15 @@ export interface Viewer {
 export interface ViewerListResponse {
 	total: number;
 	viewers: Viewer[];
+	activeChatters?: ActiveChatter[];
+	currentGame?: string;
+}
+
+export interface ActiveChatter {
+	userId: string;
+	login: string;
+	displayName: string;
+	isStreamer: boolean;
 }
 
 export interface ViewerWatchStreakEvent {

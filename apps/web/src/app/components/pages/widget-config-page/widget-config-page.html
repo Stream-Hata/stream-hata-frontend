@@ -13,10 +13,13 @@
           {{ 'widgetConfig.checkWebgl' | translate }}
         </button>
       }
-      <button appearance="primary" tuiButton type="button" (click)="save()">
-        {{ saved() ? 'Сохранено' : 'Сохранить' }}
+      <button appearance="primary" tuiButton type="button" [disabled]="saving()" (click)="save()">
+        {{ (saving() ? 'widgetConfig.savingSettings' : saved() ? 'widgetConfig.settingsSaved' : 'common.save') | translate }}
       </button>
     </div>
+    @if (saveError()) {
+      <p class="jk-caption" role="alert">{{ saveError() }}</p>
+    }
   </header>
 
   <div class="config-grid">
@@ -334,7 +337,24 @@
                                                   <button type="button">{{ 'widgetConfig.dwellersBlob' | translate }}</button>
                                                   <button type="button">{{ 'widgetConfig.dwellersRobot' | translate }}</button>
                                                   <button type="button">{{ 'widgetConfig.dwellersGhost' | translate }}</button>
+                                                  <button type="button">{{ 'widgetConfig.dwellersCustom' | translate }}</button>
                                                 </tui-segmented>
+                                              </div>
+                                              <div class="cfg-row cfg-row-column">
+                                                <span class="cfg-label">{{ 'widgetConfig.dwellersSprite' | translate }}</span>
+                                                <input #dwellerSpriteInput hidden type="file" accept="image/avif,image/jpeg,image/png,image/webp,image/gif" (change)="setDwellersSprite($event)" />
+                                                <div class="scene-background-actions">
+                                                  <button type="button" appearance="secondary" tuiButton [disabled]="dwellersSpriteUploading()" (click)="dwellerSpriteInput.click()">
+                                                    {{ dwellersSpriteUploading() ? ('common.loading' | translate) : ('widgetConfig.uploadDwellersSprite' | translate) }}
+                                                  </button>
+                                                  @if (genericForm.controls.dwellersSpriteUrl.value) {
+                                                    <button type="button" appearance="flat" tuiButton (click)="genericForm.controls.dwellersSpriteUrl.setValue('')">{{ 'common.delete' | translate }}</button>
+                                                  }
+                                                </div>
+                                                @if (genericForm.controls.dwellersSpriteUrl.value) {
+                                                  <img class="dwellers-sprite-preview" [src]="genericForm.controls.dwellersSpriteUrl.value" alt="" />
+                                                }
+                                                @if (dwellersSpriteError()) { <span class="error-text" role="alert">{{ dwellersSpriteError() }}</span> }
                                               </div>
                                               <div class="cfg-row cfg-row-column">
                                                 <span class="cfg-label">{{ 'widgetConfig.dwellersGrowth' | translate }}</span>
@@ -342,12 +362,6 @@
                                                   <button type="button">{{ 'widgetConfig.dwellersStreak' | translate }}</button>
                                                   <button type="button">{{ 'widgetConfig.dwellersPoints' | translate }}</button>
                                                 </tui-segmented>
-                                              </div>
-                                              <div class="cfg-row">
-                                                <span class="cfg-label">{{ 'widgetConfig.dwellersMax' | translate }}</span>
-                                                <tui-textfield class="cfg-control">
-                                                  <input tuiInputNumber [min]="4" [max]="30" [formControl]="genericForm.controls.dwellersMaxCharacters" />
-                                                </tui-textfield>
                                               </div>
                                               <div class="cfg-row">
                                                 <span class="cfg-label">{{ 'widgetConfig.dwellersMessageTime' | translate }}</span>
@@ -368,11 +382,34 @@
                                                 </tui-textfield>
                                               </div>
                                               <div class="cfg-row">
-                                                <span class="cfg-label">{{ 'widgetConfig.dwellersIdleTime' | translate }}</span>
+                                                <span class="cfg-label">{{ 'widgetConfig.dwellersShowStreamer' | translate }}</span>
+                                                <input type="checkbox" [formControl]="genericForm.controls.dwellersShowStreamer" tuiSwitch />
+                                              </div>
+                                              <div class="cfg-row">
+                                                <span class="cfg-label">{{ 'widgetConfig.dwellersMovement' | translate }}</span>
+                                                <input type="checkbox" [formControl]="genericForm.controls.dwellersMovement" tuiSwitch />
+                                              </div>
+                                              <div class="cfg-row">
+                                                <span class="cfg-label">{{ 'widgetConfig.dwellersMovementSpeed' | translate }}</span>
                                                 <tui-textfield class="cfg-control">
-                                                  <input tuiInputNumber [min]="1" [max]="60" [formControl]="genericForm.controls.dwellersIdleMinutes" />
+                                                  <input tuiInputNumber [min]="4" [max]="40" [formControl]="genericForm.controls.dwellersMovementSpeed" />
                                                 </tui-textfield>
                                               </div>
+                                              <div class="cfg-row">
+                                                <span class="cfg-label">{{ 'widgetConfig.dwellersGameAbilities' | translate }}</span>
+                                                <input type="checkbox" [formControl]="genericForm.controls.dwellersGameAbilities" tuiSwitch />
+                                              </div>
+                                              @if (genericForm.controls.dwellersGameAbilities.value) {
+                                                <div class="cfg-row cfg-row-column">
+                                                  <div class="cfg-text">
+                                                    <span class="cfg-label">{{ 'widgetConfig.dwellersGameAbilityRules' | translate }}</span>
+                                                    <span class="jk-caption">{{ 'widgetConfig.dwellersGameAbilityRulesHint' | translate }}</span>
+                                                  </div>
+                                                  <tui-textfield class="cfg-control">
+                                                    <textarea rows="4" maxlength="1200" [formControl]="genericForm.controls.dwellersGameAbilityRules" tuiTextarea></textarea>
+                                                  </tui-textfield>
+                                                </div>
+                                              }
                                               <div class="cfg-row">
                                                 <span class="cfg-label">{{ 'widgetConfig.dwellersShowNames' | translate }}</span>
                                                 <input type="checkbox" [formControl]="genericForm.controls.dwellersShowNames" tuiSwitch />

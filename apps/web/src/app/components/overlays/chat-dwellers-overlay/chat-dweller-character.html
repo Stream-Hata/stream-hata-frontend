@@ -8,6 +8,8 @@
   [class.dweller-spin-active]="actionAnimations() && activeAction() === 'spin'"
   [class.dweller-model-robot]="model() === 'robot'"
   [class.dweller-model-ghost]="model() === 'ghost'"
+  [class.dweller-model-custom]="model() === 'custom'"
+  [class.dweller-moving]="movement()"
   [style]="style()"
   [attr.aria-label]="dweller().name"
 >
@@ -24,19 +26,23 @@
   }
 
   <div class="dweller-art" aria-hidden="true">
-    <span class="dweller-antenna"></span>
-    <span class="dweller-ear dweller-ear-left"></span>
-    <span class="dweller-ear dweller-ear-right"></span>
-    <span class="dweller-arm dweller-arm-left"></span>
-    <span class="dweller-arm dweller-arm-right"></span>
-    <span class="dweller-body">
-      <span class="dweller-eyes"><i></i><i></i></span>
-      <span class="dweller-mouth"></span>
-      <span class="dweller-cheek dweller-cheek-left"></span>
-      <span class="dweller-cheek dweller-cheek-right"></span>
-    </span>
-    <span class="dweller-leg dweller-leg-left"></span>
-    <span class="dweller-leg dweller-leg-right"></span>
+    @if (model() === 'custom' && spriteUrl()) {
+      <img class="dweller-custom-sprite" [src]="spriteUrl()" alt="" />
+    } @else {
+      <span class="dweller-antenna"></span>
+      <span class="dweller-ear dweller-ear-left"></span>
+      <span class="dweller-ear dweller-ear-right"></span>
+      <span class="dweller-arm dweller-arm-left"></span>
+      <span class="dweller-arm dweller-arm-right"></span>
+      <span class="dweller-body">
+        <span class="dweller-eyes"><i></i><i></i></span>
+        <span class="dweller-mouth"></span>
+        <span class="dweller-cheek dweller-cheek-left"></span>
+        <span class="dweller-cheek dweller-cheek-right"></span>
+      </span>
+      <span class="dweller-leg dweller-leg-left"></span>
+      <span class="dweller-leg dweller-leg-right"></span>
+    }
   </div>
 
   @if (showNames()) {

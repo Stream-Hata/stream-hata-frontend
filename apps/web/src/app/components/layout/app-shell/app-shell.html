@@ -211,21 +211,6 @@
           <main class="page" [class.page-route-enter]="routeTransition()">
             <router-outlet />
           </main>
-          @if (showScrollToTop()) {
-            <button
-              class="scroll-to-top"
-              type="button"
-              appearance="primary"
-              tuiButton
-              [attr.aria-label]="i18n.t('shell.scrollToTop')"
-              (click)="scrollToTop()"
-              animate.enter="scroll-to-top-enter"
-              animate.leave="scroll-to-top-leave"
-            >
-              <tui-icon icon="@tui.arrow-up" />
-              <span class="sr-only">{{ i18n.t('shell.scrollToTop') }}</span>
-            </button>
-          }
         </div>
       </div>
     </div>
@@ -298,6 +283,22 @@
               <tui-icon [icon]="dockOpen() ? '@tui.x' : '@tui.user-round'" />
             </button>
           </div>
+        }
+
+        @if (showScrollToTop()) {
+          <button
+            class="scroll-to-top"
+            type="button"
+            appearance="primary"
+            tuiButton
+            [attr.aria-label]="i18n.t('shell.scrollToTop')"
+            (click)="scrollToTop()"
+            animate.enter="scroll-to-top-enter"
+            animate.leave="scroll-to-top-leave"
+          >
+            <tui-icon icon="@tui.arrow-up" />
+            <span class="sr-only">{{ i18n.t('shell.scrollToTop') }}</span>
+          </button>
         }
 
         @if (desktop && catVisible()) {

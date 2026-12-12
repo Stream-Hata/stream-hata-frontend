@@ -1,5 +1,6 @@
 import type { WidgetConfig } from '@api/widgets.service';
 import type { AlertEvent, AlertSettings } from '@shared/types/automation';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, effect, inject, Injector, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -139,6 +140,8 @@ export default class WidgetConfigPage {
 	readonly hotbarConfig = signal<WidgetConfig>({});
 	readonly sceneBackgroundUploading = signal(false);
 	readonly sceneBackgroundError = signal('');
+	readonly dwellersSpriteUploading = signal(false);
+	readonly dwellersSpriteError = signal('');
 	readonly hotbarSlots = computed(() => this.hotbarConfig().hotbarSlots ?? []);
 	readonly chatAnimationIndex = () =>
 		({ slide: 0, fade: 1, none: 2 }[this.genericForm.controls.chatAnimationStyle.value] ?? 0);
@@ -175,6 +178,27 @@ export default class WidgetConfigPage {
 		});
 	}
 
+	setDwellersSprite(event: Event): void {
+		const input = event.target as HTMLInputElement;
+		const file = input.files?.[0];
+		input.value = '';
+		if (!file) return;
+
+		this.dwellersSpriteUploading.set(true);
+		this.dwellersSpriteError.set('');
+		this.media.upload(file).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+			next: (result) => {
+				this.genericForm.controls.dwellersSpriteUrl.setValue(result.url);
+				this.genericForm.controls.dwellersModel.setValue('custom');
+				this.dwellersSpriteUploading.set(false);
+			},
+			error: () => {
+				this.dwellersSpriteError.set(this.i18n.t('widgetConfig.dwellersSpriteError'));
+				this.dwellersSpriteUploading.set(false);
+			},
+		});
+	}
+
 	setHotbarConfig(config: WidgetConfig): void {
 		this.hotbarConfig.set(config);
 	}
@@ -195,13 +219,17 @@ export default class WidgetConfigPage {
 		chatFontSize: new FormControl(14, { nonNullable: true }),
 		chatFontFamily: new FormControl<'system' | 'arial' | 'serif' | 'mono'>('system', { nonNullable: true }),
 		chatCustomCss: new FormControl('', { nonNullable: true }),
-		dwellersModel: new FormControl<'blob' | 'robot' | 'ghost'>('blob', { nonNullable: true }),
+		dwellersModel: new FormControl<'blob' | 'robot' | 'ghost' | 'custom'>('blob', { nonNullable: true }),
+		dwellersSpriteUrl: new FormControl('', { nonNullable: true }),
+		dwellersMovement: new FormControl(true, { nonNullable: true }),
+		dwellersMovementSpeed: new FormControl(14, { nonNullable: true }),
+		dwellersGameAbilities: new FormControl(false, { nonNullable: true }),
+		dwellersGameAbilityRules: new FormControl('minecraft=jump\nfortnite=dance\nvalorant=wave', { nonNullable: true }),
 		dwellersSizeMode: new FormControl<'streak' | 'points'>('streak', { nonNullable: true }),
-		dwellersMaxCharacters: new FormControl(16, { nonNullable: true }),
+		dwellersShowStreamer: new FormControl(true, { nonNullable: true }),
 		dwellersMessageSeconds: new FormControl(7, { nonNullable: true }),
 		dwellersBubbleDelaySeconds: new FormControl(0, { nonNullable: true }),
 		dwellersActionDelaySeconds: new FormControl(0, { nonNullable: true }),
-		dwellersIdleMinutes: new FormControl(10, { nonNullable: true }),
 		dwellersShowNames: new FormControl(true, { nonNullable: true }),
 		dwellersUseTwitchColors: new FormControl(true, { nonNullable: true }),
 		dwellersShowMessages: new FormControl(true, { nonNullable: true }),
@@ -254,6 +282,8 @@ export default class WidgetConfigPage {
 
 		this.genericForm.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
 			this.genericConfig.update((config) => ({ ...config, ...value }) as WidgetConfig);
+			this.saved.set(false);
+			this.saveError.set('');
 		});
 
 		this.widgetConfig
@@ -606,6 +636,8 @@ export default class WidgetConfigPage {
 	}
 
 	readonly saved = signal(false);
+	readonly saving = signal(false);
+	readonly saveError = signal('');
 	readonly elapsed = computed(() => {
 		const value = this.store.state()?.timerState.time;
 
@@ -796,15 +828,24 @@ export default class WidgetConfigPage {
 			});
 		}
 
+		this.saving.set(true);
+		this.saveError.set('');
 		this.widgetConfig
 			.save(this.kind(), config as WidgetConfig)
 			.pipe(takeUntilDestroyed(this.destroyRef))
-			.subscribe();
-
-		this.saved.set(true);
-
-		timer(1500)
-			.pipe(takeUntilDestroyed(this.destroyRef))
-			.subscribe(() => this.saved.set(false));
+			.subscribe({
+				next: (response) => {
+					this.genericConfig.set(response.config);
+					this.saved.set(true);
+					timer(1500).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.saved.set(false));
+				},
+				error: (error: unknown) => {
+					this.saving.set(false);
+					this.saveError.set(error instanceof HttpErrorResponse
+						? String(error.error?.error ?? error.error?.message ?? error.message)
+						: this.i18n.t('widgetConfig.saveSettingsError'));
+				},
+				complete: () => this.saving.set(false),
+			});
 	}
 }

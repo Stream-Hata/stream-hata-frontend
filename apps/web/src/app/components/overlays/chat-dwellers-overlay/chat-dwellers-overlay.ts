@@ -1,6 +1,6 @@
 import type { WidgetConfig } from '@api/widgets.service';
 import type { LiveChatMessage } from '@shared/types/chat';
-import type { Viewer } from '@shared/types/viewer';
+import type { ActiveChatter, Viewer, ViewerListResponse } from '@shared/types/viewer';
 import type { ChatDweller } from './chat-dweller.model';
 import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -13,7 +13,31 @@ import { ChatDwellerCharacter } from './chat-dweller-character';
 type ChatCommandAction = 'jump' | 'hit' | 'dance' | 'wave' | 'spin';
 
 const FALLBACK_COLORS = ['#ff4f9a', '#8b72ff', '#35c7ff', '#48d597', '#ffb84d', '#fb6f59'];
-const EMPTY_VIEWERS = { total: 0, viewers: [] as Viewer[] };
+const BOT_LOGINS = new Set([
+	'nightbot',
+	'streamelements',
+	'streamlabs',
+	'moobot',
+	'fossabot',
+	'wizebot',
+	'botrix',
+	'sery_bot',
+	'commanderroot',
+	'soundalerts',
+	'stay_hydrated_bot',
+	'data_bot',
+	'ohbot',
+	'phantombot',
+	'kickbot',
+	'pretzelrocks',
+	'creatisbot',
+	'streamholics',
+	'own3d',
+	'own3dpro',
+	'botisimo',
+	'mixitupbot',
+]);
+const EMPTY_VIEWERS: ViewerListResponse = { total: 0, viewers: [] };
 
 function hash(value: string): number {
 	let result = 0;
@@ -45,6 +69,7 @@ export class ChatDwellersOverlay {
 	private readonly widgetConfig = inject(WidgetConfigService);
 	private readonly destroyRef = inject(DestroyRef);
 	private readonly seenMessageIds = new Set<string>();
+	private readonly chatColors = new Map<string, string>();
 	private initialized = false;
 	private readonly now = signal(Date.now());
 
@@ -72,9 +97,11 @@ export class ChatDwellersOverlay {
 	readonly dwellers = signal<ChatDweller[]>([]);
 	readonly model = computed(() => this.config().config.dwellersModel ?? 'blob');
 	readonly showNames = computed(() => this.config().config.dwellersShowNames !== false);
+	readonly showStreamer = computed(() => this.config().config.dwellersShowStreamer !== false);
 	readonly showMessages = computed(() => this.config().config.dwellersShowMessages !== false);
 	readonly actionAnimations = computed(() => this.config().config.dwellersActionAnimations !== false);
 	readonly bubbleAnimation = computed(() => this.config().config.dwellersBubbleAnimation ?? 'pop');
+	readonly gameAbilities = computed(() => this.config().config.dwellersGameAbilities === true);
 	readonly currentTime = this.now.asReadonly();
 	readonly stageStyle = computed(() => ({
 		'--dweller-scale': String(this.config().config.scale ?? 1),
@@ -82,6 +109,8 @@ export class ChatDwellersOverlay {
 	}));
 
 	constructor() {
+		effect(() => this.syncActiveChatters(this.viewerState().activeChatters ?? []));
+
 		effect(() => {
 			const response = this.recentMessages();
 
@@ -92,8 +121,12 @@ export class ChatDwellersOverlay {
 			if (!this.initialized) {
 				for (const message of response.messages) {
 					this.seenMessageIds.add(message.message_id);
+					if (message.author.id && message.color) {
+						this.chatColors.set(message.author.id, message.color);
+					}
 				}
 				this.initialized = true;
+				this.applyKnownColors();
 
 				return;
 			}
@@ -120,8 +153,6 @@ export class ChatDwellersOverlay {
 			.subscribe(() => {
 				const now = Date.now();
 				this.now.set(now);
-				const inactiveMs = Math.max(1, this.config().config.dwellersIdleMinutes ?? 10) * 60_000;
-				this.dwellers.update((items) => items.filter((item) => now - item.lastSeen < inactiveMs));
 			});
 	}
 
@@ -159,7 +190,13 @@ export class ChatDwellersOverlay {
 		}
 
 		const login = message.author.login || message.author.id;
+		if (BOT_LOGINS.has(login.toLowerCase())) {
+			return;
+		}
 		const previous = this.dwellers();
+		if (message.color) {
+			this.chatColors.set(message.author.id, message.color);
+		}
 		const existing = previous.find((item) => item.id === message.author.id);
 		const position = existing?.position ?? this.nextPosition(login, previous);
 		const now = Date.now();
@@ -167,27 +204,26 @@ export class ChatDwellersOverlay {
 		const config = this.config().config;
 		const bubbleDelayMs = Math.min(30, Math.max(0, config.dwellersBubbleDelaySeconds ?? 0)) * 1000;
 		const messageDurationMs = Math.max(2, config.dwellersMessageSeconds ?? 7) * 1000;
-		const maxCharacters = Math.min(30, Math.max(4, config.dwellersMaxCharacters ?? 16));
+		const isStreamer = Boolean(message.author.id === message.broadcaster?.id || existing?.isStreamer);
+		if (isStreamer && !this.showStreamer()) {
+			return;
+		}
 		const next: ChatDweller = {
 			id: message.author.id,
 			login,
 			name: message.author.display_name || login,
-			color: message.color ?? existing?.color ?? '',
+			isStreamer,
+			color: message.color ?? this.chatColors.get(message.author.id) ?? existing?.color ?? '',
 			message: message.text,
 			messageVisibleAt: now + bubbleDelayMs,
 			messageUntil: now + bubbleDelayMs + messageDurationMs,
 			lastSeen: now,
 			position,
+			row: existing?.row ?? 0,
 			action: 'idle',
 			actionUntil: 0,
 		};
-		let dwellers = previous.filter((item) => item.id !== next.id);
-		dwellers.push(next);
-		dwellers = dwellers
-			.sort((first, second) => second.lastSeen - first.lastSeen)
-			.slice(0, maxCharacters)
-			.sort((first, second) => first.position - second.position);
-		this.dwellers.set(dwellers);
+		this.dwellers.set(this.layoutDwellers([...previous.filter((item) => item.id !== next.id), next]));
 
 		if (action.kind !== 'idle') {
 			const actionDelayMs = Math.min(30, Math.max(0, config.dwellersActionDelaySeconds ?? 0)) * 1000;
@@ -195,6 +231,51 @@ export class ChatDwellersOverlay {
 				.pipe(takeUntilDestroyed(this.destroyRef))
 				.subscribe(() => this.applyAction(message.author.id, action.kind, action.target));
 		}
+	}
+
+	private syncActiveChatters(chatters: ActiveChatter[]): void {
+		const existing = new Map(this.dwellers().map((dweller) => [dweller.id, dweller]));
+		const visible = chatters.filter((chatter) =>
+			!BOT_LOGINS.has(chatter.login.toLowerCase()) && (this.showStreamer() || !chatter.isStreamer),
+		);
+		const next = visible.map((chatter) => {
+			const previous = existing.get(chatter.userId);
+
+			return {
+				id: chatter.userId,
+				login: chatter.login,
+				name: chatter.displayName || chatter.login,
+				isStreamer: chatter.isStreamer,
+				color: this.chatColors.get(chatter.userId) ?? previous?.color ?? '',
+				message: previous?.message ?? '',
+				messageVisibleAt: previous?.messageVisibleAt ?? 0,
+				messageUntil: previous?.messageUntil ?? 0,
+				lastSeen: Date.now(),
+				position: previous?.position ?? 50,
+				row: previous?.row ?? 0,
+				action: previous?.action ?? 'idle',
+				actionUntil: previous?.actionUntil ?? 0,
+			};
+		});
+
+		this.dwellers.set(this.layoutDwellers(next));
+	}
+
+	private applyKnownColors(): void {
+		this.dwellers.update((dwellers) => dwellers.map((dweller) => ({
+			...dweller,
+			color: this.chatColors.get(dweller.id) ?? dweller.color,
+		})));
+	}
+
+	private layoutDwellers(dwellers: ChatDweller[]): ChatDweller[] {
+		const columns = 12;
+
+		return dwellers.map((dweller, index) => ({
+			...dweller,
+			position: 4 + ((index % columns) * 92) / (columns - 1),
+			row: Math.floor(index / columns),
+		}));
 	}
 
 	private applyAction(authorId: string, action: ChatDweller['action'], targetLogin?: string): void {
@@ -249,6 +330,22 @@ export class ChatDwellersOverlay {
 			const target = /^[\s@]*([\p{L}\d_]+)/u.exec(suffix)?.[1];
 
 			return target ? { kind: 'hit', target: target.toLowerCase() } : { kind: 'idle' };
+		}
+
+		if (this.gameAbilities()) {
+			const game = this.viewerState().currentGame?.trim().toLowerCase();
+			const rules = this.config().config.dwellersGameAbilityRules ?? '';
+
+			for (const line of rules.split('\n')) {
+				const [rawGame, rawAction] = line.split('=', 2);
+				const gameMatch = rawGame?.trim().toLowerCase();
+				const action = rawAction?.trim().toLowerCase() as ChatCommandAction | undefined;
+
+				if (game && gameMatch && game.includes(gameMatch) && action &&
+					['jump', 'dance', 'wave', 'spin'].includes(action)) {
+					return { kind: action };
+				}
+			}
 		}
 
 		return { kind: 'idle' };

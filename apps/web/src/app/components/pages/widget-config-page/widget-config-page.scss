@@ -65,6 +65,12 @@
 	flex-wrap: wrap;
 }
 
+.dwellers-sprite-preview {
+	object-fit: contain;
+	width: 120px;
+	height: 120px;
+}
+
 .cfg-slider {
 	flex-shrink: 0;
 	width: 180px;

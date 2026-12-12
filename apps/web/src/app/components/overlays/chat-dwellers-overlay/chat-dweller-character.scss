@@ -2,12 +2,16 @@
 	--dweller-color: #ff4f9a;
 	--dweller-size: 1;
 	position: absolute;
-	bottom: 26px;
+	bottom: var(--dweller-bottom, 26px);
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 	width: 150px;
 	transform: translateX(-50%);
+}
+
+:host(.dweller-moving) {
+	animation: dweller-roam var(--dweller-move-duration, 14s) ease-in-out var(--dweller-motion-delay, 0s) infinite alternate;
 }
 
 .dweller-bubble {
@@ -55,6 +59,16 @@
 	filter: drop-shadow(0 11px 6px rgb(0, 0, 0, 0.18));
 	transform: scale(var(--dweller-size));
 	transform-origin: bottom center;
+}
+
+.dweller-model-custom .dweller-art {
+	filter: drop-shadow(0 11px 6px rgb(0 0 0 / 18%));
+}
+
+.dweller-custom-sprite {
+	object-fit: contain;
+	width: 100%;
+	height: 100%;
 }
 
 .dweller-body {
@@ -303,6 +317,11 @@
 	to { transform: scale(var(--dweller-size)) rotate(360deg); }
 }
 
+@keyframes dweller-roam {
+	from { left: 0%; }
+	to { left: 100%; }
+}
+
 @keyframes bubble-pop {
 	from { opacity: 0; transform: translate(-50%, 8px) scale(0.88); }
 	to { opacity: 1; transform: translate(-50%, 0) scale(1); }
@@ -316,4 +335,10 @@
 @keyframes bubble-fade {
 	from { opacity: 0; }
 	to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:host(.dweller-moving) {
+		animation: none;
+	}
 }

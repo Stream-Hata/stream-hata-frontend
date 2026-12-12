@@ -12,6 +12,9 @@
       [showMessages]="showMessages()"
       [actionAnimations]="actionAnimations()"
       [bubbleAnimation]="bubbleAnimation()"
+      [spriteUrl]="config().config.dwellersSpriteUrl ?? ''"
+      [movement]="config().config.dwellersMovement !== false"
+      [movementSpeed]="config().config.dwellersMovementSpeed ?? 14"
       />
     }
   </main>
