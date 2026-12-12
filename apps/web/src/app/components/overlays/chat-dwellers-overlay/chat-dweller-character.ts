@@ -2,6 +2,10 @@ import type { ChatDweller, DwellerAction } from './chat-dweller.model';
 import { Component, computed, input } from '@angular/core';
 
 @Component({
+	host: {
+		'[class.dweller-moving]': 'movement()',
+		'[style]': 'style()',
+	},
 	selector: 'app-chat-dweller-character',
 	styleUrl: './chat-dweller-character.scss',
 	templateUrl: './chat-dweller-character.html',
@@ -32,17 +36,7 @@ export class ChatDwellerCharacter {
 		'--dweller-size': String(this.size()),
 		'--dweller-bottom': `${26 + this.dweller().row * 136}px`,
 		'--dweller-move-duration': `${Math.min(40, Math.max(4, this.movementSpeed()))}s`,
-		'--dweller-motion-delay': `-${(this.hash(this.dweller().id) % 7000) / 1000}s`,
+		'--dweller-motion-delay': `-${(this.dweller().position / 100) * Math.min(40, Math.max(4, this.movementSpeed()))}s`,
 		'left': `${String(this.dweller().position)}%`,
 	}));
-
-	private hash(value: string): number {
-		let result = 0;
-
-		for (const character of value) {
-			result = (result * 31 + character.charCodeAt(0)) >>> 0;
-		}
-
-		return result;
-	}
 }

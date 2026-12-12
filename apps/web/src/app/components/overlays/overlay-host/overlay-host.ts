@@ -96,6 +96,8 @@ export default class OverlayHost implements OnDestroy {
 			'--widget-accent': this.globalSettings().accent ?? config.accentColor ?? '#ff2ea6',
 			'--accent-primary': this.globalSettings().accent ?? config.accentColor ?? '#ff2ea6',
 			'--widget-scale': String(config.scale ?? 1),
+			// A transformed wrapper would constrain the fixed stage to its empty content box.
+			'transform': this.kind() === 'chat-dwellers' ? 'none' : null,
 		};
 	});
 

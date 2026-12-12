@@ -9,8 +9,6 @@
   [class.dweller-model-robot]="model() === 'robot'"
   [class.dweller-model-ghost]="model() === 'ghost'"
   [class.dweller-model-custom]="model() === 'custom'"
-  [class.dweller-moving]="movement()"
-  [style]="style()"
   [attr.aria-label]="dweller().name"
 >
   @if (showMessages() && currentTime() >= dweller().messageVisibleAt && currentTime() < dweller().messageUntil) {

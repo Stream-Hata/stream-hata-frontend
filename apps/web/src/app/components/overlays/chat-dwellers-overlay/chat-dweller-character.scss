@@ -318,8 +318,8 @@
 }
 
 @keyframes dweller-roam {
-	from { left: 0%; }
-	to { left: 100%; }
+	from { left: min(80px, 50%); }
+	to { left: max(calc(100% - 80px), 50%); }
 }
 
 @keyframes bubble-pop {

@@ -7,7 +7,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ChatLiveService } from '@api/chat-live.service';
 import { TwitchService } from '@api/twitch.service';
 import { WidgetConfigService } from '@api/widgets.service';
-import { catchError, of, switchMap, timer } from 'rxjs';
+import { catchError, EMPTY, exhaustMap, of, timeout, timer } from 'rxjs';
 import { ChatDwellerCharacter } from './chat-dweller-character';
 
 type ChatCommandAction = 'jump' | 'hit' | 'dance' | 'wave' | 'spin';
@@ -71,6 +71,7 @@ export class ChatDwellersOverlay {
 	private readonly seenMessageIds = new Set<string>();
 	private readonly chatColors = new Map<string, string>();
 	private initialized = false;
+	private readonly broadcaster = signal<ActiveChatter | null>(null);
 	private readonly now = signal(Date.now());
 
 	readonly config = toSignal(
@@ -80,16 +81,17 @@ export class ChatDwellersOverlay {
 
 	private readonly recentMessages = toSignal(
 		timer(0, 1500).pipe(
-			switchMap(() => this.chat.recent(100).pipe(
-				catchError(() => of(null)),
+			exhaustMap(() => this.chat.recent(100).pipe(
+				timeout(10000),
+				catchError(() => EMPTY),
 			)),
 		),
-		{ initialValue: null as { messages: LiveChatMessage[] } | null },
+		{ initialValue: null },
 	);
 
 	private readonly viewerState = toSignal(
 		timer(0, 15000).pipe(
-			switchMap(() => this.twitch.getViewers().pipe(catchError(() => of(EMPTY_VIEWERS)))),
+			exhaustMap(() => this.twitch.getViewers().pipe(timeout(12000), catchError(() => EMPTY))),
 		),
 		{ initialValue: EMPTY_VIEWERS },
 	);
@@ -110,48 +112,31 @@ export class ChatDwellersOverlay {
 
 	constructor() {
 		effect(() => {
-			const state = this.viewerState();
-			this.showStreamer();
-			untracked(() => this.syncActiveChatters(state.activeChatters ?? []));
+			const chatters = this.viewerState().activeChatters;
+			const streamer = this.broadcaster();
+			const showStreamer = this.showStreamer();
+
+			untracked(() => {
+				const roster = chatters ?? this.dwellers().map((item) => ({
+					userId: item.id,
+					login: item.login,
+					displayName: item.name,
+					isStreamer: item.isStreamer,
+				}));
+				const participants = streamer
+					? [streamer, ...roster.filter((item) => item.userId !== streamer.userId)]
+					: roster;
+
+				this.syncActiveChatters(participants, showStreamer);
+			});
 		});
 
 		effect(() => {
 			const response = this.recentMessages();
 
-			untracked(() => {
-				if (!response) {
-					return;
-				}
-
-				if (!this.initialized) {
-					for (const message of response.messages) {
-						this.seenMessageIds.add(message.message_id);
-						if (message.author.id && message.color) {
-							this.chatColors.set(message.author.id, message.color);
-						}
-					}
-					this.initialized = true;
-					this.applyKnownColors();
-
-					return;
-				}
-
-				for (const message of response.messages) {
-					if (this.seenMessageIds.has(message.message_id)) {
-						continue;
-					}
-
-					this.seenMessageIds.add(message.message_id);
-					this.handleMessage(message);
-				}
-
-				if (this.seenMessageIds.size > 500) {
-					this.seenMessageIds.clear();
-					for (const message of response.messages) {
-						this.seenMessageIds.add(message.message_id);
-					}
-				}
-			});
+			if (response) {
+				untracked(() => this.receiveMessages(response.messages ?? []));
+			}
 		});
 
 		timer(0, 250)
@@ -190,7 +175,45 @@ export class ChatDwellersOverlay {
 			: viewer?.watchStreak ?? 0;
 	}
 
-	private handleMessage(message: LiveChatMessage): void {
+	private receiveMessages(messages: LiveChatMessage[]): void {
+		const now = Date.now();
+
+		for (const message of messages) {
+			const channel = message.broadcaster;
+			if (channel?.id && !this.broadcaster()) {
+				this.broadcaster.set({
+					userId: channel.id,
+					login: channel.login,
+					displayName: channel.display_name || channel.login,
+					isStreamer: true,
+				});
+			}
+
+			const key = message.message_id || JSON.stringify([message.author.id, message.sent_at, message.text]);
+			if (this.seenMessageIds.has(key)) {
+				continue;
+			}
+
+			this.seenMessageIds.add(key);
+			if (this.seenMessageIds.size > 500) {
+				const oldest = this.seenMessageIds.values().next().value;
+				if (oldest !== undefined) this.seenMessageIds.delete(oldest);
+			}
+
+			if (!this.initialized) {
+				if (message.color) this.chatColors.set(message.author.id, message.color);
+				const age = now - Date.parse(message.sent_at);
+				if (!(age >= -5000 && age <= 10000)) continue;
+			}
+
+			this.handleMessage(message, this.initialized);
+		}
+
+		if (!this.initialized) this.applyKnownColors();
+		this.initialized = true;
+	}
+
+	private handleMessage(message: LiveChatMessage, allowActions: boolean): void {
 		if (message.event_type || !message.author.id || !message.text.trim()) {
 			return;
 		}
@@ -204,7 +227,7 @@ export class ChatDwellersOverlay {
 			this.chatColors.set(message.author.id, message.color);
 		}
 		const existing = previous.find((item) => item.id === message.author.id);
-		const position = existing?.position ?? this.nextPosition(login, previous);
+		const position = existing?.position ?? 50;
 		const now = Date.now();
 		const action = this.parseAction(message.text);
 		const config = this.config().config;
@@ -229,9 +252,11 @@ export class ChatDwellersOverlay {
 			action: 'idle',
 			actionUntil: 0,
 		};
-		this.dwellers.set(this.layoutDwellers([...previous.filter((item) => item.id !== next.id), next]));
+		this.dwellers.set(existing
+			? previous.map((item) => item.id === next.id ? next : item)
+			: this.layoutDwellers([...previous, next]));
 
-		if (action.kind !== 'idle') {
+		if (allowActions && action.kind !== 'idle') {
 			const actionDelayMs = Math.min(30, Math.max(0, config.dwellersActionDelaySeconds ?? 0)) * 1000;
 			timer(actionDelayMs)
 				.pipe(takeUntilDestroyed(this.destroyRef))
@@ -239,12 +264,12 @@ export class ChatDwellersOverlay {
 		}
 	}
 
-	private syncActiveChatters(chatters: ActiveChatter[]): void {
+	private syncActiveChatters(chatters: ActiveChatter[], showStreamer: boolean): void {
 		const existing = new Map(this.dwellers().map((dweller) => [dweller.id, dweller]));
 		const visible = chatters.filter((chatter) =>
-			!BOT_LOGINS.has(chatter.login.toLowerCase()) && (this.showStreamer() || !chatter.isStreamer),
+			!BOT_LOGINS.has(chatter.login.toLowerCase()) && (showStreamer || !chatter.isStreamer),
 		);
-		const next = visible.map((chatter) => {
+		const next: ChatDweller[] = visible.map((chatter) => {
 			const previous = existing.get(chatter.userId);
 
 			return {
@@ -256,13 +281,21 @@ export class ChatDwellersOverlay {
 				message: previous?.message ?? '',
 				messageVisibleAt: previous?.messageVisibleAt ?? 0,
 				messageUntil: previous?.messageUntil ?? 0,
-				lastSeen: Date.now(),
+				lastSeen: previous?.lastSeen ?? 0,
 				position: previous?.position ?? 50,
 				row: previous?.row ?? 0,
 				action: previous?.action ?? 'idle',
 				actionUntil: previous?.actionUntil ?? 0,
 			};
 		});
+
+		// Twitch may report a join after the first message.
+		const ids = new Set(next.map((item) => item.id));
+		for (const item of existing.values()) {
+			if (!ids.has(item.id) && (showStreamer || !item.isStreamer) && Date.now() - item.lastSeen < 75000) {
+				next.push(item);
+			}
+		}
 
 		this.dwellers.set(this.layoutDwellers(next));
 	}
@@ -276,10 +309,12 @@ export class ChatDwellersOverlay {
 
 	private layoutDwellers(dwellers: ChatDweller[]): ChatDweller[] {
 		const columns = 12;
+		const lastRowSize = dwellers.length % columns || columns;
 
 		return dwellers.map((dweller, index) => ({
 			...dweller,
-			position: 4 + ((index % columns) * 92) / (columns - 1),
+			position: ((index % columns) + 0.5) * 100 /
+				(index >= dwellers.length - lastRowSize ? lastRowSize : columns),
 			row: Math.floor(index / columns),
 		}));
 	}
@@ -361,22 +396,5 @@ export class ChatDwellersOverlay {
 		return this.viewerState().viewers.find((viewer) =>
 			viewer.userId === dweller.id || viewer.login.toLowerCase() === dweller.login.toLowerCase(),
 		);
-	}
-
-	private nextPosition(login: string, dwellers: ChatDweller[]): number {
-		const slots = 24;
-		const occupied = new Set(dwellers.map((item) => item.position));
-		const start = hash(login) % slots;
-
-		for (let offset = 0; offset < slots; offset++) {
-			const slot = (start + offset) % slots;
-			const position = 4 + (slot * 92) / (slots - 1);
-
-			if (!occupied.has(position)) {
-				return position;
-			}
-		}
-
-		return 50;
 	}
 }
