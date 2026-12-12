@@ -2,7 +2,7 @@ import type { WidgetConfig } from '@api/widgets.service';
 import type { LiveChatMessage } from '@shared/types/chat';
 import type { ActiveChatter, Viewer, ViewerListResponse } from '@shared/types/viewer';
 import type { ChatDweller } from './chat-dweller.model';
-import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ChatLiveService } from '@api/chat-live.service';
 import { TwitchService } from '@api/twitch.service';
@@ -109,43 +109,49 @@ export class ChatDwellersOverlay {
 	}));
 
 	constructor() {
-		effect(() => this.syncActiveChatters(this.viewerState().activeChatters ?? []));
+		effect(() => {
+			const state = this.viewerState();
+			this.showStreamer();
+			untracked(() => this.syncActiveChatters(state.activeChatters ?? []));
+		});
 
 		effect(() => {
 			const response = this.recentMessages();
 
-			if (!response) {
-				return;
-			}
+			untracked(() => {
+				if (!response) {
+					return;
+				}
 
-			if (!this.initialized) {
+				if (!this.initialized) {
+					for (const message of response.messages) {
+						this.seenMessageIds.add(message.message_id);
+						if (message.author.id && message.color) {
+							this.chatColors.set(message.author.id, message.color);
+						}
+					}
+					this.initialized = true;
+					this.applyKnownColors();
+
+					return;
+				}
+
 				for (const message of response.messages) {
+					if (this.seenMessageIds.has(message.message_id)) {
+						continue;
+					}
+
 					this.seenMessageIds.add(message.message_id);
-					if (message.author.id && message.color) {
-						this.chatColors.set(message.author.id, message.color);
+					this.handleMessage(message);
+				}
+
+				if (this.seenMessageIds.size > 500) {
+					this.seenMessageIds.clear();
+					for (const message of response.messages) {
+						this.seenMessageIds.add(message.message_id);
 					}
 				}
-				this.initialized = true;
-				this.applyKnownColors();
-
-				return;
-			}
-
-			for (const message of response.messages) {
-				if (this.seenMessageIds.has(message.message_id)) {
-					continue;
-				}
-
-				this.seenMessageIds.add(message.message_id);
-				this.handleMessage(message);
-			}
-
-			if (this.seenMessageIds.size > 500) {
-				this.seenMessageIds.clear();
-				for (const message of response.messages) {
-					this.seenMessageIds.add(message.message_id);
-				}
-			}
+			});
 		});
 
 		timer(0, 250)
